@@ -5,6 +5,49 @@ description: "New features, fixes, and improvements for the AirCloud platform."
 mode: "wide"
 ---
 
+<Update label="November 2026">
+
+## Replica timeline improvements, usage exports, past credits and invoice details, and sorting models by price
+
+**A clearer replica timeline**
+
+The replica timeline in the runtime overview now stays readable however many replicas you run. See the [Monitoring](/docs/air-container/monitoring) guide for details.
+
+- **Drawn by slot**: Instead of one row per replica, there is one row per slot that replicas ran in at the same time, so the card stays compact even with hundreds of replicas.
+- **Short-lived replicas grouped**: Replicas that ran only briefly are grouped into a hatched band. Click the band to list them or zoom into just that range.
+- **Summary and list**: A summary shows the number of replicas in the period, how many are running and terminated, and the median lifetime, and a new list lets you search and sort every replica.
+
+**Usage and settlement: queries and exports**
+
+- **Periods down to the time**: Pick a time as well as a date for the usage and settlement period. The query stays in the URL, so you can share it as is.
+- **Choose the granularity**: Export per record, or as hourly, daily, or monthly totals.
+- **Names instead of IDs**: Exported files show projects, containers, and instance types by name rather than ID.
+- **Period boundaries fixed**: Fixed usage, settlement, and payment history periods being cut at 9:00 AM Korea time instead of midnight.
+
+**Credits and invoices**
+
+- **Past grants**: Credit breakdown now also lists credits that are fully used or expired as past grants, with the granted, used, and expired amounts.
+- **Invoice details**: Click an invoice to see usage for the period, any amount carried over from a previous invoice, the exchange rate applied, tax, and the amount due.
+- **Carried-over invoices**: When an unpaid amount is carried over into the next invoice, the earlier invoice is marked "Rolled into next invoice" and does not need to be paid separately.
+- **Invoice emails**: A reminder email is sent 3 days before the payment due date, and you can resend an invoice email from the invoice list.
+
+**Air API and API keys**
+
+- **Sort by price**: Sort the model catalog by input or output price, low to high.
+- **Prices on model cards**: Model cards show input, cache read, and output prices side by side.
+- **Copy the URL from the key screen**: When creating or editing an API key, copy an Air API model's OpenAI-compatible URL right there. Your organization's discount rate is shown too.
+- **API key list**: Fixed the project API key list not showing every key once a project had more than 50.
+
+**Other improvements**
+
+- **Schedule run times**: Fixed Scheduled Scaling schedules running 9 hours off from the time you set.
+- **Revert to the previous image**: After changing a container's image, revert to the previous one from the image card in container settings.
+- **Replica limits**: Organizations with an approved limit increase can set more replicas than the instance type's default maximum.
+- **Open ComfyUI**: Containers created from the ComfyUI template have an **Open ComfyUI** button on their detail page.
+- **Open docs in AI tools**: Copy a docs page as Markdown or open it in ChatGPT or Claude, and connect the docs MCP server to Cursor or VS Code.
+
+</Update>
+
 <Update label="October 2026">
 
 ## Live logs and log alerts, Slack, Discord, and webhook channels, and payments for US organizations
