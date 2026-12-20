@@ -1,79 +1,108 @@
 ---
 title: "Troubleshooting"
-description: "Diagnose and resolve common deployment and runtime issues"
-icon: "wrench"
+description: "Find causes and fixes when a workspace, job, or serve won't start or you can't connect."
 ---
 
-If you encounter issues after deploying a container, follow the steps below to identify and resolve the problem.
+When you get stuck with a workspace, job, or serve, use the message on screen to find the cause and fix it. Find the section that matches your symptom and work through the table.
 
-## Check Runtime Logs
+## The start button is blocked
 
-If a deployment fails or behaves unexpectedly, **Runtime Logs** are the best place to start. You can view logs in real time or download them for further analysis.
+| What you see | Cause | Fix |
+|---|---|---|
+| You need credits to start anything | Your organization has no balance. | Add credits or enter a promo code. If you can't add credits, ask an organization owner. |
+| Not enough credits: You need at least 100 C to start it. | Workspaces and serves start only with a balance of 100 C or more. | Top up to at least 100 C and start again. |
+| Organization credit is not enough | A prepaid organization's balance is zero or less, so creating or starting was refused. | Add credits. |
+| Not Enough Available Replicas: You can start up to N right now. | You tried to run more GPU replicas than your organization can use. | Select **Start with N** to start fewer, or send **Request more replicas**. |
+| All replicas available to your organization are in use, so the container cannot start. | You're already using your limit for this GPU. | Stop another running serve or workspace, or ask for a higher limit. |
+| The workspace was created but couldn't start | It was created, but starting was blocked by one of the causes above. | Fix the cause, then select **Start workspace** on its page. |
 
-## Common Checks
+See [Credits and billing](/docs/console/billing) to add credits and [Requests](/docs/console/requests) to ask for a higher limit.
 
-Before investigating further, verify the following:
+## It stays in Starting or Stopped
 
-- The container image URL is correct.
-- Registry credentials are valid for private registries.
-- The configured port matches the application's listening port.
-- The startup command is correct.
-- The health check endpoint responds successfully.
-- All required environment variables are configured.
+| What you see | Cause | Fix |
+|---|---|---|
+| It starts as soon as a matching GPU frees up. | The GPU you chose has no free machine right now (workspace). | It starts when one frees up, and GPU charges don't apply while it waits. If you don't want to wait, stop it and start again later. |
+| Waiting for an available device. It will deploy automatically. | The GPU you chose has no free machine right now (serve). | Leave it and it deploys automatically. You can sign up for **Notify me when free** on the create page. |
+| It stays on Allocating → Starting container for a few minutes | The first start takes time while the container image downloads. | Wait a few minutes. Starting continues even if you leave the page. |
+| Preparing a volume copy | The workspace the release came from holds the GPU on the same machine, so the copy is moving to a free machine. | It starts by itself when the move finishes. Stopping the workspace makes it start sooner. |
+| A job failed while waiting for a GPU | Jobs fail if no GPU frees up within 15 minutes. | Choose another GPU or run it again later. With retries set, it queues again. |
 
-## Check the Container Status
+See [Job runs](/docs/air-container/jobs/runs) for job status in detail.
 
-### READY
+## It turns Deployment failed or Unhealthy
 
-The container has been created but is not running. Click **Start Container** to run it. Containers in **READY** are not billed.
+Select **Error Details** on the serve's error card to see the cause. The common causes are below.
 
-### DEPLOY FAILED
+| What you see | Cause | Fix |
+|---|---|---|
+| Couldn't pull the image. Check the image name and credentials. | The image address is wrong, or a private image's credentials are missing or wrong. | Check the image name and tag. For a private image, add the registry credentials. |
+| Network error while pulling the image. | The connection dropped while downloading the image. | Start it again in a moment. |
+| Container failed to start. | The start command exited right away or can't run. | Check the start command and image, then try again. Look at the last output on the **Logs** tab. |
+| Container isn't responding. | The health check path doesn't return 200. | Check that the app answers on the configured port and health check path. If loading the model takes long, raise the readiness timeout. |
+| Deployment kept failing. | Starting failed several times for the same reason. | Check the image and resource settings. |
+| Container exited unexpectedly. | The process exited while running. | Check the output right before it exited in **Logs**. If it ran out of memory (OOM), use a GPU with more memory. |
 
-Open the **Error Details** chip next to the status. It names the diagnosed cause and what to do about it — see [Deployment Error Codes](/docs/reference/error-codes) for the full list. The dialog also links straight to the container's runtime logs.
+Workspaces show a status card on the overview.
 
-Common causes include:
+| What you see | Fix |
+|---|---|
+| The workspace couldn't start | Files in `/workspace` are untouched. Fix the cause in **View settings**, then select **Restart workspace**. |
+| The workspace isn't responding | The container is being brought up again. Wait a moment. |
+| No workspace is running | It's marked as on, but no container is running. Select **Restart workspace** to bring it up again with `/workspace` attached. |
+| GPU memory is almost full | Shut down the kernels of notebooks you aren't using (**Kernel** › **Shut Down Kernel**), or restart the workspace. |
 
-- Invalid container image URL.
-- Registry authentication failure.
-- Invalid startup command.
-- Requested resources exceeding what the device can provide.
+Change serve settings in [Serve settings](/docs/air-container/serve/settings).
 
-Containers in **DEPLOY FAILED** are not billed.
+## You can't connect
 
-### UNHEALTHY
+| Symptom | Cause | Fix |
+|---|---|---|
+| Opening the web IDE shows "This account is not the endpoint owner…" | A workspace's web IDE and web terminal open only for the person who created it. | Ask the creator, or create your own workspace. Members who can change serves and have a key attached can also use SSH. |
+| **Open** is disabled and shows "Available once it starts." | The workspace isn't running. | Start it, and open it once the status is **Running**. |
+| "You need permission to change serves to open the terminal." | You don't have permission to change serves in the project. | Ask an organization admin for permission. |
+| An extra port's address doesn't open | The app listens only on `127.0.0.1`. | Restart the app on `0.0.0.0`. |
+| Serve calls or console test calls are blocked | Once the IP allowlist has a range, every address outside it is blocked, including console test calls. | Add your IP to the list or clear the list. |
+| Serve calls are refused with `401` or `403` | There's no API key, or the serve isn't in the key's access list. | Check the error table in [Authentication](/docs/get-started/authentication). |
 
-The container is running but failing its health checks. **Error Details** is available here too.
+For SSH problems, see the common problems in [Connect with SSH](/docs/air-container/ssh).
 
-Common causes include:
+## Logs are empty
 
-- Application startup failures.
-- Incorrect port configuration.
-- Invalid health check configuration — for a slow-loading model, raise the health check timeout.
+| Symptom | Cause | Fix |
+|---|---|---|
+| The replica list shows **no logs** | The app wrote nothing to standard output or standard error. Sometimes output is buffered and never flushed. | Check that the app logs to standard output. For Python, the platform sets `PYTHONUNBUFFERED=1` by default so output is sent right away. In other languages, flush after writing. |
+| **No logs found** | The deployment failed, so the container never came up. | Check the cause on the overview's error card. |
+| Older logs don't appear | You can view logs from the last 7 days, up to 50,000 lines. | Have the app save logs you need to keep to a volume. |
 
-Containers in **UNHEALTHY** are not billed.
+## Packages don't install
 
-## Container Won't Start
+Check the install result on the workspace's **Environment** tab.
 
-If the container stays in **READY** or takes a long time to deploy, the GPU may have no free capacity. Check the availability badge on the GPU, and see [GPU Availability and Limits](/docs/reference/gpu-availability-and-limits) — you can join the waitlist or pick another GPU.
+| What you see | Cause | Fix |
+|---|---|---|
+| Last install failed | Installing the packages in your environment file hit an error. Packages from the previous install are still in place. | Check the error with **View log**, fix the environment file, then select **Apply now**. |
+| Automatic install skipped | The volume is mounted remotely (NFS), so startup didn't install packages. | Install with **Apply now**, or stop the workspace and start it again 2–3 minutes later. Once it attaches as a local volume, packages install automatically. |
 
-## Modify Container Settings
+## Files disappeared
 
-Most container settings require the container to be stopped. Exceptions are the container name, the replica count, and the persistent volume size, which can be changed while it runs.
+Files on the container disk (`/tmp`, the home folder, and so on) are lost when it stops or restarts. Save files you need in `/workspace` or an attached [volume](/docs/storage/volumes). For jobs, `/workspace` is a copy of the release, so changed files are gone when the job ends; save results to the output volume (`/data/runs`).
 
-Before applying configuration changes, we recommend checking the current deployment status and endpoint health.
+## Everything stopped at once
 
-## Related Documentation
+When a prepaid organization's balance drops below zero, running jobs, serves, and workspaces stop automatically, and you get a notification and email. [Add credits](/docs/console/billing), then start them again.
 
-<Columns cols={2}>
-  <Card title="Deploy a Container" icon="container" href="/docs/air-container/deploy-a-container" cta="Deploy a Container" arrow="true">
-    Learn how to deploy containers and configure deployment settings.
-  </Card>
+## Management API and CLI errors
 
-  <Card title="Autoscaling and Scheduled Scaling" icon="activity" href="/docs/air-container/autoscaling-and-scheduling" cta="View Guide" arrow="true">
-    Learn how to configure Autoscaling and Scheduled Scaling.
-  </Card>
+| Response | Fix |
+|---|---|
+| `403 USER_TOKEN_REQUIRED` | Use a user token (`aircloud login` or a personal token) instead of an API key. |
+| `401 UNAUTHENTICATED` | Sign in again or create a new personal token. |
+| `400` Select a project with the X-Aircloud-Project header | Choose a project with `aircloud projects use <project_id>`. |
+| `429 RATE_LIMITED` | Wait a moment and try again. |
 
-  <Card title="Contact and Feedback" icon="mail" href="/docs/support/contact-and-feedback" cta="Contact Us" arrow="true">
-    Contact the AirCloud team if the issue persists.
-  </Card>
-</Columns>
+See [Authentication](/docs/get-started/authentication) and [Error codes](/docs/reference/error-codes) for details.
+
+## Still stuck
+
+Ask Air Assistant in the console, or let us know through [Contact and feedback](/docs/support/contact-and-feedback). Include the workspace or serve ID and the message you saw so we can look into it faster.

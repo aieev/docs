@@ -5,6 +5,42 @@ description: "New features, fixes, and improvements for the AirCloud platform."
 mode: "wide"
 ---
 
+<Update label="December 2026">
+
+## The new AirCloud beta
+
+The new AirCloud is now open in beta, with development, training, and deployment in one place. Start at [console.ap3.aieev.cloud](https://console.ap3.aieev.cloud/console). It uses its own accounts and credits, separate from the current AirCloud. If you're new, start with the [Quickstart](/docs/get-started/quickstart).
+
+**Workspaces, jobs, and serves**
+
+Air Container now comes in three kinds, each for a different purpose. See the [Air Container overview](/docs/air-container) for details.
+
+- **Workspaces**: Open a development environment such as Jupyter or VS Code on a GPU, and keep your work on a volume.
+- **Releases**: Save a workspace environment as a release, then create a job or a serve straight from it.
+- **Jobs**: Runs that stop when they finish, such as training or batch work. You get run and attempt history, retries, and scheduled runs.
+- **Serves**: Deployments that stay on, such as a model or an API. You get an endpoint URL, autoscaling, scheduled scaling, and log alerts.
+- **Get a recommendation**: Paste a model URL or a run command, and the console fills in the GPU and settings for you.
+
+**Storage and keys**
+
+- **Volumes**: Attach one volume to workspaces, jobs, and serves, and upload or download files from the Files tab or with an S3 key.
+- **One place for keys**: Manage API keys, SSH keys, and S3 keys together on the project's **Keys** page.
+
+**CLI and management API**
+
+- **CLI sign-in and personal tokens**: Sign in from your browser with `aircloud login`, and use a personal token in scripts and CI. You can also see and disconnect signed-in devices in the console.
+- **A wider management API**: At `https://api.ap3.aieev.cloud/external/api/v1`, you can create and delete serves and workspaces, and manage jobs, volumes, SSH keys, templates, and instance types. Call the management API with a user token, and use API keys to call your serves. See the [API reference](/api-reference/introduction).
+
+**Organizations and accounts**
+
+- **Roles and permissions**: Create roles that fit your organization beyond owner and member, and add or remove permissions per person.
+- **Project monitoring**: Overlay a project's GPU usage and cost on one screen.
+- **Change your password**: Change your password yourself in account settings.
+
+Air API is coming soon to the new AirCloud. The entries below, from November 2026 and earlier, describe the current AirCloud.
+
+</Update>
+
 <Update label="November 2026">
 
 ## Replica timeline improvements, usage exports, past credits and invoice details, and sorting models by price

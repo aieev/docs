@@ -1,0 +1,143 @@
+---
+title: "Connect with SSH"
+description: "Register an SSH key and connect to workspaces and serves from your terminal, VS Code, or Cursor."
+---
+
+With SSH, you can get into a workspace or serve container from your terminal, VS Code, Cursor, or a coding agent. Follow this page to register an SSH key, connect with the `aircloud` CLI, and hook up your editor.
+
+AirCloud SSH has no open host or port. You get in through a tunnel opened by the `aircloud` CLI, so plain `ssh` alone can't connect; you need the CLI.
+
+## Before you start
+
+- A workspace or serve created from a template with the **SSH access** badge
+- Permission to change serves in that project
+- Python 3.10 or later on your computer
+
+## Connect with SSH for the first time
+
+<Steps>
+  <Step title="Create an SSH key">
+    If you don't have an SSH key on your computer, create one. If you already have one, skip to the next step.
+
+    ```bash
+    ssh-keygen -t ed25519 -C "my-laptop"
+    ```
+
+    The public key is saved at `~/.ssh/id_ed25519.pub`. The file without `.pub` is your private key; never upload it anywhere.
+  </Step>
+  <Step title="Register the public key and attach it">
+    In the project menu, open **Keys**, go to the **SSH Keys** tab, and select **Add SSH key**.
+
+    1. Under **Name**, enter a name you'll recognize (for example, `macbook-pro`).
+    2. Under **Public key**, paste the single line from `~/.ssh/id_ed25519.pub`. `ssh-ed25519`, `ecdsa-sha2-*`, and `ssh-rsa` keys are supported.
+    3. Under **Inject into**, choose the workspaces or serves you'll connect to.
+
+    {/* SCREENSHOT: ssh-add-key-dialog | /console/projects/<project_id>/keys/ssh | 「SSH 공개 키 추가」 창. 이름, 공개 키, 키를 넣을 대상에 워크스페이스 하나가 골라진 상태 */}
+    <Frame>
+      <img src="/images/console/en/ssh-add-key-dialog.webp" alt="Add SSH public key dialog with name, public key and target workspace" />
+    </Frame>
+
+    You can also choose SSH keys under **Access** when you create a workspace (under the advanced settings for a serve). Then the key is in from the first start.
+  </Step>
+  <Step title="Restart to apply the key">
+    Keys are injected when the container starts. If you attached a key to something already running, restart it for the key to take effect.
+
+    Expand **Connecting for the first time? See setup** on the workspace's **Connect** card to see how many keys are attached.
+  </Step>
+  <Step title="Install the CLI and sign in">
+    ```bash
+    pip install -U "aircloud-cli>=0.3"
+    aircloud login
+    aircloud projects use <project_id>
+    ```
+
+    `aircloud login` opens your browser; sign in with your console account. See [CLI](/docs/cli/index) for installation details.
+  </Step>
+  <Step title="Connect">
+    ```bash
+    aircloud ssh <endpoint_id>
+    ```
+
+    Replace `<endpoint_id>` with the ID or name of the workspace or serve. You can copy this command from the workspace's **Connect** card. You sign in as the `root` user.
+  </Step>
+</Steps>
+
+### Common options
+
+| Command | What it does |
+|---|---|
+| `aircloud ssh <endpoint_id> -i ~/.ssh/<key file>` | Connects with a private key that isn't in the default path. |
+| `aircloud ssh <endpoint_id> --replica <replica>` | Picks the replica to get into on a serve with several replicas. |
+| `aircloud ssh <endpoint_id> -- nvidia-smi` | Runs a single command without opening a shell. |
+
+See [CLI commands](/docs/cli/commands) for `aircloud cp` to copy files and other commands.
+
+## Connect with VS Code, Cursor, or ssh
+
+To use standard SSH tools such as the `ssh` command, `scp`, or VS Code Remote-SSH, add a config entry to `~/.ssh/config` once. The CLI does it for you.
+
+```bash
+aircloud ssh-config <endpoint_id> --install --alias <alias>
+```
+
+Without `--alias`, the alias is `aircloud-<name>`. The workspace overview shows this command with the alias filled in under **Once, in a terminal on your computer**, so copying it from there is easiest.
+
+{/* SCREENSHOT: ssh-connect-setup | /console/projects/<project_id>/workspaces/<endpoint_id> | 연결 카드에서 「처음 연결한다면 설정 방법 보기」를 펼친 상태. 연결된 SSH 키 수, 처음 한 번 실행할 명령, VS Code 데스크톱·Cursor 버튼이 보이게 */}
+<Frame>
+  <img src="/images/console/en/ssh-connect-setup.webp" alt="SSH setup steps expanded on the connect card with the one-time command and VS Code and Cursor buttons" />
+</Frame>
+
+After that, connect with the alias.
+
+```bash
+ssh <alias>
+scp ./data.csv <alias>:/workspace/
+```
+
+- **VS Code**: install the Remote-SSH extension and choose the alias in **Connect to Host**. You can also select **VS Code desktop** on the workspace overview to open it directly.
+- **Cursor**: select **Cursor** on the workspace overview, or connect to the same alias with Remote-SSH.
+
+To remove the config entry, run `aircloud ssh-config <endpoint_id> --uninstall`.
+
+<Tip>
+You can also paste a config block into `~/.ssh/config` yourself with **Copy SSH config** on the overview. That block doesn't verify the host key, though, so prefer `aircloud ssh-config --install`.
+</Tip>
+
+## Host key pinning and reissue
+
+AirCloud creates and pins a separate SSH host key for each workspace and serve. `aircloud ssh` verifies this key every time it connects, and `aircloud ssh-config --install` writes the pinned key to `~/.ssh/aircloud_known_hosts` so plain `ssh` verifies it too.
+
+If you suspect a host key has leaked, you can reissue it with the management API. The console and CLI have no button or command for this.
+
+<Steps>
+  <Step title="Stop the target">
+    You can reissue only for a stopped workspace or serve. If it's on, you get `400` (Stop the endpoint before reissuing its SSH host key).
+  </Step>
+  <Step title="Send the reissue request">
+    Send the request with a user token. You need permission to change serves.
+
+    ```bash
+    curl -X POST https://api.ap3.aieev.cloud/external/api/v1/endpoints/<endpoint_id>/ssh-host-key/reissue \
+      -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+    ```
+
+    The response includes the new public key (`ssh_host_public_key`) and its fingerprint (`ssh_host_key_fingerprint`).
+  </Step>
+  <Step title="Start it and reinstall the config">
+    Start the target again to put the new key in place. Then run `aircloud ssh-config <endpoint_id> --install` again to update `~/.ssh/aircloud_known_hosts` with the new key.
+  </Step>
+</Steps>
+
+## Common problems
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Permission denied (publickey)` | The key isn't attached to this target, or it was attached while running and hasn't taken effect. | Check that the target is listed under **Inject into**, then restart it. Meanwhile, `aircloud exec <endpoint_id>` opens a shell without a key. |
+| "This is a private key. Do not upload it…" | You pasted a private key instead of the public key. | Paste the contents of the file ending in `.pub`. |
+| "This key is already registered in this project." | The same public key is already registered. | Use **Edit key** on the registered key and add the target under **Inject into**. |
+| "This template doesn't support SSH." | The template you chose doesn't include SSH. | Create a new one from a template with the **SSH access** badge. |
+| `403 USER_TOKEN_REQUIRED` | You tried to connect with an API key. The SSH tunnel doesn't accept API keys. | Sign in with `aircloud login` or use a personal token. |
+| `Host key verification failed.` | The host key was reissued and your computer still has the old one. | Run `aircloud ssh-config <endpoint_id> --install` again. |
+| The **VS Code desktop** button doesn't connect | `~/.ssh/config` has no entry, or the alias differs. | Run the `aircloud ssh-config … --install --alias …` command from the overview as is. |
+
+For other problems, see [Troubleshooting](/docs/air-container/troubleshooting).

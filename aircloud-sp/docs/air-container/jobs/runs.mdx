@@ -1,0 +1,149 @@
+---
+title: Check runs
+description: See a job's run status, logs, and metrics, run it again or stop it, and find out why a run failed.
+---
+
+On the job detail page, you can see how far a run has gotten and check its logs and metrics. You can also run it again with the same settings, run it with changed settings, or find out why it failed.
+
+## Runs and attempts
+
+You can run one job many times. Runs started with **Run now** or by a [schedule](/docs/air-container/jobs/schedules) pile up in the job's run history with numbers like `#1` and `#2`.
+
+- **Run**: one time the job ran. Deleted runs keep their numbers, so numbers may skip.
+- **Attempt**: one time a container was started within a run. If you set max retries, a failed run is tried again, and each retry adds an attempt.
+
+The job detail page shows the latest run by default. To see another run, click **Switch run** on the **Metrics** or **Logs** tab.
+
+## View the job list
+
+Open **Jobs** in your project to see the job list. Each row shows the name, latest run, run history, GPU, and tags.
+
+- **Search by name, image or command**: find jobs by name, image, or command.
+- **Filter by status**: choose from **All**, **Running**, **Preparing**, **Failed**, **Succeeded**, **Stopped**, and **Ready**.
+- **Sort**: sort by **Most recent run** or **Name**.
+- **Tags**: filter by tag, or select several jobs and tag them at once.
+
+Use the buttons at the end of a row to **Start**, **Stop**, or **Run now**. Click **More** for **Duplicate and edit** and **Add schedule**.
+
+## Read the status
+
+The status chips in the list group the detailed statuses.
+
+| List status | Detailed status | Meaning |
+|---|---|---|
+| Ready | Ready | The job was created without running. Click **Start** to run it. |
+| Preparing | Queued | It will start looking for a GPU shortly. |
+| | Waiting for resources | It's waiting for a GPU. If none frees up within 15 minutes, it fails without charge. |
+| | Starting | A GPU is reserved and the image is being pulled. Large images can take a few minutes. |
+| Running | Running | The command is running. |
+| Succeeded | Succeeded | The command exited successfully. |
+| Failed | Failed | The command exited with an error or couldn't run. See [Find why a run failed](#find-why-a-run-failed) below. |
+| Stopped | Stopping, Stopped | You stopped it. Billing stops once it's stopped. |
+
+For the status values used by the API and CLI, see [Status values](/docs/reference/status).
+
+## Follow progress on the overview
+
+When you open a job, the **Overview** tab comes first. The card at the top sums up the current situation in one line, such as "Waiting for a GPU", "Running", or "Succeeded". While it runs, the card also shows how long it has run and how much time is left before the time limit.
+
+Below the card, you can see:
+
+- **Recent logs**: updates every 10 seconds while the job runs. A finished run shows its last log lines.
+- **Each attempt**: if the run was retried, the result of each attempt and a link to its logs.
+- **Run configuration**: the image, GPU, command, working directory, volume, failure handling, and environment variables. Environment variable values are hidden.
+
+{/* SCREENSHOT: job-detail-overview | /console/projects/:id/jobs/:jobId | 실행 중인 작업의 상황 카드와 최근 로그, 실행 구성까지 보이게 */}
+<Frame>
+  <img src="/images/console/en/job-detail-overview.webp" alt="Overview of a running job with the status card, recent logs and run configuration" />
+</Frame>
+
+### Find result files
+
+When a run ends, the overview shows where its results were kept.
+
+- If you attached a volume, you see that the results are kept on the volume, along with **View files**. Click it to open the volume's files. To work with volume files, see [Upload and download files](/docs/storage/files).
+- If you didn't attach a volume, you see "No output files were kept." Files written inside the container were removed with the run. To keep results, duplicate the job with a volume attached.
+
+To deploy a trained model right away, click **Deploy as serve**. The [Create a serve](/docs/air-container/serve/create) form opens with the GPU and volume from this run filled in.
+
+## View logs
+
+On the **Logs** tab, you can see the logs of the selected run. If the run was retried, pick an attempt on the left. New lines appear live while the job runs, and you can download the logs as a file.
+
+If you don't see logs yet, wait a moment. Collection can lag by tens of seconds. To get notified when certain text appears, click **Log alerts** and create a rule. See [Log alerts](/docs/air-container/serve/log-alerts) for details.
+
+## View metrics
+
+On the **Metrics** tab, you can see charts of resource usage, such as GPU, CPU, and network, over the time the selected run ran. The default range is **Full run**.
+
+- Runs shorter than 2 minutes may have no samples for some metrics because of the collection interval.
+- Runs past the retention period have no metrics.
+
+## Run again
+
+There are three ways to run the same job again.
+
+| Option | When to use it | Result |
+|---|---|---|
+| **Start** | To run a job created without running for the first time | The first run appears in the run history. |
+| **Run now** | To run once more with the same configuration as the latest run | One more run is added to the job's run history. |
+| **Duplicate and edit** | To run with a different name, GPU, command, image, or environment variable values | A new job is created with its own run history. |
+
+- **Run now** isn't blocked even if the previous run is still going. Both runs are billed.
+- With **Duplicate and edit**, everything you can't change there (volume, tags, time limit, retries, and the rest) is copied from the original.
+
+## Stop a run
+
+<Steps>
+  <Step title="Click stop">
+    Click **Stop run** at the top of the job detail page, or **Stop** on the job's row in the list.
+  </Step>
+  <Step title="Confirm">
+    Confirm in the "Stop this run?" dialog. The running container stops, and the status moves through **Stopping** to **Stopped**.
+  </Step>
+</Steps>
+
+Stopping can't be undone. To run it again, click **Run now**. A run you stop yourself isn't retried even if you set max retries. A job that hasn't run has nothing to stop, so delete it instead.
+
+## Delete a run
+
+On the job detail page, click **More actions** and select **Delete run**. Type `DELETE` in the confirmation dialog to delete it.
+
+- You can delete only finished runs and jobs that haven't run. Stop a run in progress first.
+- If the job has a schedule, delete the schedule first.
+- A deleted run can't be restored. Its usage charges stay on record.
+
+## Change settings
+
+You can change a job's settings on the **Settings** tab. What you can change depends on the run's state.
+
+| State | What you can change | When it applies |
+|---|---|---|
+| Ready | All settings | When it starts |
+| In progress | Name, tags, failure handling (retries, time limit) | Name and tags right away, failure handling from the next attempt |
+| Ended | Name, tags | Right away |
+
+To run a finished run with other settings, use **Duplicate and edit**.
+
+## Find why a run failed
+
+When a run fails, the overview card shows the cause and what to do. Click **Edit and run** on the card to fix the settings and run it again.
+
+| Message on screen | Cause | What to do |
+|---|---|---|
+| Stopped: out of memory | The process ran out of memory and was killed. | Switch to a larger GPU or use a smaller batch size. |
+| The command exited with an error | The command exited with a non-zero code. | Check the last log lines for the cause. |
+| Couldn't pull the image | The image address or registry credentials are wrong. | Fix the address and credentials, then run again. |
+| Couldn't start the container | The command or executable wasn't found, or the image's CPU architecture doesn't match. | Check the command and that the image is built for linux/amd64. |
+| Stopped at the time limit | An attempt ran past its time limit. | Raise the time limit and run again. |
+| No GPU became available | No GPU freed up within 15 minutes. You weren't charged. | Try again later or switch to another GPU. |
+| Stopped: out of credits | Your organization ran out of credits. | [Add credits](/docs/console/billing), then run again. |
+| Couldn't attach the volume | The volume couldn't be attached. | Check the volume's status, and contact us if it keeps happening. |
+| Lost contact with the machine | The machine running the job disconnected and the run was lost. | Run it again. |
+| Failed due to a platform error | It failed on AirCloud's side. | Run it again, and [contact us](/docs/support/contact-and-feedback) if it keeps happening. |
+
+If you set max retries, a failed run is tried again automatically. Runs you stopped yourself or that stopped because credits ran out aren't retried. Retried runs are billed too.
+
+## Get notified
+
+You get a console notification when a run succeeds or fails. When a run fails, you can also get an email, depending on your notification settings. Choose what you receive in [Notifications](/docs/console/notifications).

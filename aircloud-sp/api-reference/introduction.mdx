@@ -1,30 +1,228 @@
 ---
-title: "Overview"
-description: "Use the AirCloud External API to programmatically manage your endpoints."
+title: "AirCloud API overview"
+sidebarTitle: "Overview"
+description: "Manage serves, workspaces, jobs and volumes from code with a user token."
 ---
 
-The AirCloud External API provides programmatic access to your container endpoints. Integrate GPU infrastructure into your applications, workflows, and automation systems.
+With the AirCloud API, you can do from scripts and CI what you do in the console. The `aircloud` CLI calls this API too.
 
-## Available resources
+## What you can do
 
-- **Endpoints**: Start, stop, scale, and monitor container endpoints.
-- **Replicas**: View live replica status for active endpoints.
-- **Logs**: Access endpoint log files and their contents.
+| Group | What it does |
+|---|---|
+| Authentication | Check your token and find the projects you can use. |
+| Endpoints | Create, start, stop and configure serves and workspaces. |
+| Replicas and logs | See running replicas and read their logs. |
+| Jobs | Create and cancel jobs, and check their runs, logs and costs. |
+| Usage | See what the project's jobs cost over a period. |
+| Volumes | Create and grow volumes, and upload and download files. |
+| SSH keys | Register SSH public keys and link them to endpoints. |
+| Catalog | Look up instance types and templates. |
+
+The API calls both serves and workspaces **endpoints**, so paths and response fields say `endpoint`. Tell them apart with `is_managed`: it is `true` for a workspace and `false` for a serve.
+
+## Base URL
+
+Every path goes after this URL.
+
+```text
+https://api.ap3.aieev.cloud/external/api/v1
+```
 
 ## Authentication
 
-All requests require an [API key](/docs/get-started/quickstart) in the request headers. Pass your API key as a Bearer token in the `Authorization` header.
+Send a **user token** in the `Authorization` header of every request. Only `GET /auth/config` works without a token.
 
-```bash
-Authorization: Bearer YOUR_API_KEY
+```http
+Authorization: Bearer <YOUR_PERSONAL_TOKEN>
 ```
 
-<Note>
-  API Keys can only access the projects and endpoints specified at creation time.
-</Note>
+There are two kinds of user token.
 
-## Important notes
+| Token | Where to get it | Scope | Lifetime |
+|---|---|---|---|
+| Personal token (`acpat_…`) | In the console, **Account** › **CLI & tokens** › **Create token** | The one project you choose when you create it, with the same permissions as your account there. | 30 days |
+| Login token | `aircloud login` | Every project you belong to. You pick the project on each request. | The CLI refreshes it for you. |
 
-- Replica scaling is only available when the endpoint is **active**.
-- Endpoints with autoscaling enabled cannot be manually scaled.
-- Endpoint settings can only be patched (PATCH) when the endpoint is **inactive**.
+For curl, scripts and CI, a personal token is the easiest choice. You can see a personal token only right after you create it, so store it somewhere safe right away.
+
+<Warning>
+Project API keys (`sk-…`) don't work with this API (403 `USER_TOKEN_REQUIRED`). Use API keys only to call the serves and workspaces you deploy. See [Call a serve](/docs/air-container/serve/call).
+</Warning>
+
+To choose the right credential, see [Authentication](/docs/get-started/authentication). To create and delete tokens, see [CLI and tokens](/docs/console/cli-and-tokens).
+
+## Choose a project
+
+Endpoints, jobs, volumes and other resources live in a project. How you choose the project depends on your token.
+
+- **Personal token**: the token's project is used. You don't need a header.
+- **Login token**: send the project ID in the `X-Aircloud-Project` header. Without it, you get 400 `BAD_REQUEST`.
+
+```http
+X-Aircloud-Project: <PROJECT_ID>
+```
+
+Find project IDs with `GET /projects`. If you send a different project ID with a personal token, you get 403 `PERMISSION_DENIED`.
+
+## Make your first call
+
+Start with `GET /me` to check that your token works.
+
+```bash
+curl https://api.ap3.aieev.cloud/external/api/v1/me \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+```
+
+```json
+{
+  "organization_id": "org-Q7mN2pXa9KcD",
+  "project_id": "proj-a1B2c3D4e5F6",
+  "user_id": "2a4c6e8f-1b3d-4f5a-9c7e-0d2f4a6c8e1b",
+  "api_key_id": null,
+  "authenticated_via": "personal_token",
+  "email": "you@example.com"
+}
+```
+
+Then list the serves and workspaces in the project.
+
+```bash
+curl "https://api.ap3.aieev.cloud/external/api/v1/endpoints?size=20" \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+```
+
+```json
+{
+  "items": [
+    {
+      "id": "3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
+      "name": "my-api",
+      "endpoint_type": "container",
+      "is_active": true,
+      "status": "RUNNING",
+      "num_replicas": 1,
+      "enable_autoscaling": false,
+      "is_managed": false,
+      "serving_endpoint_url": "https://api.ap3.aieev.cloud/endpoints/my-api",
+      "tags": [],
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-20T09:05:00Z"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "size": 20,
+  "pages": 1
+}
+```
+
+With a login token, add the project header.
+
+```bash
+curl "https://api.ap3.aieev.cloud/external/api/v1/endpoints?size=20" \
+  -H "Authorization: Bearer <YOUR_LOGIN_TOKEN>" \
+  -H "X-Aircloud-Project: <PROJECT_ID>"
+```
+
+## Errors
+
+When a request fails, you get an error in `application/problem+json` format (RFC 9457). Use `code` to tell errors apart. `detail` is for people and its wording can change.
+
+| Field | Description |
+|---|---|
+| `type` | Path that names the kind of error, for example `/errors/not-found`. |
+| `title` | Short name of the kind of error. |
+| `status` | HTTP status code. |
+| `detail` | Explanation of this error. Usually in English. |
+| `code` | Error code. Use this value in your code. |
+| `instance` | Path of the request that failed. |
+| `trace_id` | Request trace ID. Same as the `x-request-id` response header. |
+| `context` | Extra information for some errors. May be absent. |
+| `errors` | Items that failed validation (422). Each has `field`, `code` and `message`. |
+
+When request values fail validation, you get 422 `VALIDATION_FAILED`.
+
+```json
+{
+  "type": "/errors/validation-failed",
+  "title": "Validation Failed",
+  "status": 422,
+  "detail": "name: Field required",
+  "code": "VALIDATION_FAILED",
+  "instance": "/external/api/v1/endpoints",
+  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+  "errors": [
+    { "field": "name", "code": "missing", "message": "Field required" }
+  ]
+}
+```
+
+These are the errors you'll see most.
+
+| Status | `code` | Meaning |
+|---|---|---|
+| 400 | `BAD_REQUEST` | No project is selected, or the request can't be done in the current state. |
+| 401 | `UNAUTHENTICATED` | The token is missing, invalid, or expired. |
+| 402 | `INSUFFICIENT_BALANCE` | The organization's credit balance is not enough. |
+| 403 | `USER_TOKEN_REQUIRED` | You sent an API key instead of a user token. |
+| 403 | `PERMISSION_DENIED` | You don't have access to this project or resource. |
+| 404 | `NOT_FOUND` | The resource doesn't exist in this project. |
+| 409 | `QUOTA_EXCEEDED` | The replica count is over your quota. |
+| 422 | `VALIDATION_FAILED` | Request values are not in the right form. |
+| 429 | `RATE_LIMITED` | Too many requests. |
+
+Each operation's page lists the errors it can return. For every error code, see [Error codes](/docs/reference/error-codes). If you can't find the cause, send the `trace_id` through [Contact and feedback](/docs/support/contact-and-feedback) so we can look it up quickly.
+
+## Rate limits
+
+Each user can send up to 10 requests per second and 600 per minute, counting all of their tokens together.
+
+Over the limit, you get 429 `RATE_LIMITED` with a `Retry-After` header. Wait that many seconds, then retry.
+
+## Retry job creation safely
+
+Add an `Idempotency-Key` header to `POST /jobs`. If you resend the request after a network error, only one job is created.
+
+```bash
+curl https://api.ap3.aieev.cloud/external/api/v1/jobs \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: train-2026-12-20-001" \
+  -d '{"name": "train", "instance_type_id": "<INSTANCE_TYPE_ID>", "registry_url": "myorg/train:1.0", "registry_type": "docker_hub", "image_is_public": true, "command": ["python", "train.py"]}'
+```
+
+- Use 1–255 printable ASCII characters for the key.
+- For 24 hours, resending with the same key and body returns the job created first, with an `Idempotent-Replayed: true` header.
+- The same key with a different body returns 422.
+
+## Paginate lists
+
+List operations split results in one of two ways.
+
+**`page` and `size`**: `GET /endpoints`, `GET /instance-types`, `GET /ssh-keys`
+
+- `page` starts at 1.
+- For `GET /endpoints` and `GET /instance-types`, `size` is 50 by default and at most 2000. The response is an object with `items`, `total`, `page`, `size` and `pages`.
+- For `GET /ssh-keys`, `size` is 100 by default and at most 500. The response is a list, not an object.
+
+**`limit` and `offset`**: job operations
+
+| Operation | `limit` | Total count |
+|---|---|---|
+| `GET /jobs` | 1–200. Leave it out to get every job. | In the `X-Total-Count` header when you send `limit`. |
+| `GET /jobs/{job_id}/runs` | 50 by default, at most 200 | In the `X-Total-Count` header. |
+| `GET /jobs/{job_id}/logs` | 1000 by default, at most 5000 | When `has_more` is `true`, send `next_offset` as `offset` to get the next lines. |
+
+Volume, project and template lists come back all at once.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Get started with the CLI" icon="terminal" href="/docs/cli">
+    Do the same with `aircloud` commands.
+  </Card>
+  <Card title="CLI and tokens" icon="key-round" href="/docs/console/cli-and-tokens">
+    Create and manage personal tokens.
+  </Card>
+</CardGroup>

@@ -1,0 +1,79 @@
+---
+title: "Templates"
+icon: "layers"
+description: "Deploy quickly with preconfigured container environments"
+---
+
+<Warning>
+  This page is for the **current AirCloud (ap-1)** at `ap-1.aieev.cloud:3000`. For the new AirCloud, switch the version at the bottom of the sidebar.
+</Warning>
+
+Templates are preconfigured container configurations for commonly used AI and ML environments. Instead of manually configuring the container image, ports, and environment variables each time, you can simply select a template to deploy your environment in just a few clicks.
+
+## Official Templates
+
+Official templates provided by AirCloud are available from **Select Template** during container creation. The picker groups them by what you are trying to do, and you can search by name.
+
+| Grouping | Values |
+| --- | --- |
+| **Core workload** | PyTorch, TensorFlow, other deep learning, vLLM, Hugging Face TGI, Ollama, ComfyUI, Stable Diffusion WebUI, other serving, general workspace, other dev environment |
+| **Interface** | Jupyter, VS Code, or none (a serving API) |
+| **Variants** | What differs within the same workload and interface — for example CUDA version, Python version, or a bundled tool |
+
+Templates whose image runs `sshd` are marked as supporting **SSH access**, which works alongside Jupyter or VS Code once you register an SSH key for the container.
+
+<Note>
+  The list of available templates may change over time. Refer to the container creation page for the latest templates.
+</Note>
+
+## My Templates
+
+You can save an existing container configuration as a reusable template, allowing you to quickly deploy the same environment in future deployments.
+
+### Save a Template
+
+1. From the **Air Container** list, click the **⋮** menu in the upper-right corner of the container card you want to save.
+
+![Template Card Eng](/images/template-card-eng.png)
+
+2. Select **Save as Template**.
+3. Enter the template information and click **Save**.
+
+![Template Modal Eng592](/images/template-modal-eng592.png)
+
+| Field | Description |
+| --- | --- |
+| **Template Name** | A name used to identify the template. (Required) |
+| **Description** | A brief description of the template. It appears on the template card in the picker. (Optional) |
+| **Icon** | An icon shown on the template card. |
+
+After saving, the template will appear under the **My Templates** filter during container creation.
+
+<Note>
+  Templates are shared with all members who have access to the current Project. Only the person who created a template or a project manager can delete it, and built-in templates cannot be deleted.
+</Note>
+
+## Use a Template
+
+Select a template during the image configuration step when deploying a container.
+
+1. Click **Select Template** on the container creation page.
+2. Filter by framework or search by template name.
+3. Select the desired template and click **Save**.
+4. Continue configuring ports, environment variables, resources, and other deployment settings.
+
+<Tip>
+  If this is your first deployment, we recommend starting with an official template to verify your environment. You can later switch to a custom container image if needed.
+</Tip>
+
+## Related Documentation
+
+<Columns cols={2}>
+  <Card title="Deploy a Container" icon="container" href="/legacy/docs/air-container/deploy-a-container" cta="Deploy a Container" arrow="true">
+    Learn the complete deployment workflow after selecting a template.
+  </Card>
+
+  <Card title="Access and Connect" icon="link" href="/legacy/docs/air-container/access-and-connect" cta="View Guide" arrow="true">
+    Learn how to connect to deployed containers using the Web Terminal, AirCloud CLI, or SSH.
+  </Card>
+</Columns>

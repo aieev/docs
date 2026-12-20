@@ -1,82 +1,75 @@
 ---
-title: "Concepts"
-description: "Core concepts for understanding AirCloud"
-icon: "lightbulb"
+title: "Core concepts"
+description: "The terms you'll see most in AirCloud, such as organization, project, workspace, and credits."
 ---
 
-This page introduces the core concepts you should understand when getting started with AirCloud.
+This page collects the terms that come up most in the AirCloud console and docs. You'll learn what each one is and how they fit together.
 
-<Info>
-  If you are new to AirCloud, we recommend reviewing the [Quickstart](/docs/get-started/quickstart) first to understand the overall flow
-</Info>
+## Organizations and projects
 
-## Organization
+An **organization** is the top level of AirCloud. Credits, billing, and members are managed per organization. An account can belong to only one organization.
 
-An Organization is the top-level unit that groups users and projects. Create an Organization based on a team, company, or operating entity. Member invitations and permission management are also handled at the Organization level.
+A **project** divides work inside an organization. Workspaces, jobs, serves, volumes, and keys all belong to a project. Create a project per research topic or service to keep resources and costs apart.
 
-<Warning>
-  Each account can belong to only one Organization. Once you create or join an Organization, you cannot be invited to another Organization. If you need to change your Organization, please contact your administrator.
-</Warning>
+```text
+Organization ── credits, billing, members
+ └─ Project ── workspaces, jobs, serves, volumes, keys
+```
 
-## Project
+See [Members](/docs/console/members) for invitations and roles, and [Organization](/docs/console/organization) for organization settings.
 
-A Project is a workspace for deploying and operating Air API and Air Container. Usage, endpoints, and monitoring data are all managed at the Project level. You can create multiple Projects within a single Organization to separate environments by service or team.
+## Workspaces, jobs, and serves
 
-## Air API
+There are three ways to run something on a GPU. They differ in what they do and how they stop.
 
-Air API allows you to integrate AI models through an API without setting up infrastructure yourself. After selecting a model in your Project and generating a secret key, you can start testing immediately using code examples or the Playground.
+| | Workspace | Job | Serve |
+|---|---|---|---|
+| What it does | A development environment where you write and run code yourself | A run that produces a result, such as training or evaluation | Keeps a model or app running and callable as an API |
+| When it stops | When you stop it | When the command finishes | When you stop it |
+| How you reach it | Web IDE, web terminal, SSH | Logs and a result volume | Its endpoint |
+| Use it when | You experiment and debug | You hand off long training or batch processing | Other services need to call your model |
 
-## Air Container
+See the [Air Container overview](/docs/air-container/index) for more on choosing.
 
-Air Container allows you to deploy your own container images to AirCloud. It gives you control over the full deployment environment, including GPU resources, runtime libraries, port settings, and autoscaling. This option is suitable for custom model servers or complex pipelines that need to run as-is.
+## Releases
 
-## Endpoint
+A **release** is a copy of the code and installed packages in a workspace's `/workspace`, frozen at that moment. It doesn't change as you keep working in the workspace. When you run a job or deploy a serve from a [release](/docs/air-container/workspaces/releases), it runs with the same code and packages you developed with.
 
-An Endpoint is a URL used to send external requests to a deployed service. Both Air API and Air Container are accessed through their respective Endpoints. Within a Project, you can view status, usage, logs, and scheduling settings for each Endpoint.
+## Volumes
 
-## Replica
+A **volume** is storage that keeps your data when a container stops. Creating a workspace also creates a `/workspace` volume, where your code and packages live. You can attach more volumes for datasets or training results.
 
-A Replica is a copy of the same service running concurrently. Increasing the number of Replicas allows the service to handle more requests at the same time. Replicas can be adjusted manually or automatically through autoscaling.
+Files outside a [volume](/docs/storage/volumes) (`/tmp`, the home folder, and so on) are on the container disk and are lost when it stops.
 
-## Autoscaling
+## Replicas
 
-Autoscaling automatically increases or decreases the number of Replicas based on request traffic. By setting minimum and maximum values, you can reduce costs during low-traffic periods and automatically expand capacity when traffic increases.
+A **replica** is one running container of a serve or workspace. A workspace always has one replica. With [autoscaling](/docs/air-container/serve/scaling), a serve can run several replicas to match its traffic.
 
-## AirCloud Zero and AirCloud Plus
+## Endpoints
 
-AirCloud Zero and AirCloud Plus are two infrastructure options provided by AirCloud. They differ fundamentally in how nodes are organized and how resources are allocated.
+An **endpoint** is the address you call a serve at. Creating a serve gives it an address like `https://api.ap3.aieev.cloud/endpoints/<alias>/...`. Private serves are [called with an API key](/docs/air-container/serve/call).
 
-**AirCloud Zero** is a distributed cloud pool built by crowdsourcing resources from various participants, such as PC cafés, mining operators, and individuals with idle compute resources. Because resources are allocated on a Spot basis, AirCloud Zero can be used at a lower cost than AirCloud Plus. However, interruptions may occur when resources are reclaimed, making it suitable for workloads that can tolerate interruptions. AirCloud Zero is currently being prepared for launch and will be available soon.
+## Keys and personal tokens
 
-**AirCloud Plus** is a distributed cloud pool composed of dedicated AI compute nodes operated and managed directly by AIEEV. Resources are allocated on an On-demand or Reserved basis, allowing workloads to run reliably without interruption. It is suitable for production services that require continuous operation or workloads where predictable performance is important.
+AirCloud uses a different credential for each job.
 
-<Note>
-  🛡️ **AirCloud Plus — ISO 27001 Certified**
+| Credential | What it's for | Where to create it |
+|---|---|---|
+| API key | Calling the serves and workspaces you allow | **Keys** › **API Keys** in the project |
+| SSH key | Getting into a workspace or serve over SSH from your computer | **Keys** › **SSH Keys** in the project |
+| S3 key | Reading and writing volume files with S3-compatible tools | **Keys** › **S3 Keys** in the project |
+| Personal token | Managing serves, jobs, and workspaces with the CLI and management API | **CLI & tokens** in the account menu |
 
-  Suitable for workloads with enterprise-grade security and compliance requirements.
-</Note>
+API keys can't call the management API. To manage serves, jobs, or workspaces from scripts or the CLI, use a personal token or sign in with `aircloud login`. See [Authentication](/docs/get-started/authentication) for details.
 
-| Item | AirCloud Zero (Coming Soon) | AirCloud Plus |
-| :-: | :-: | :-: |
-| Infrastructure | Crowdsourced idle resources, such as PC cafés and mining operators | Dedicated AI compute nodes operated directly by AIEEV |
-| Allocation model | Spot — interruptions may occur | On-demand / Reserved — stable allocation |
-| Relative pricing | Lower cost | Higher than Zero |
-| Suitable workloads | Cost-sensitive workloads that can tolerate interruptions | Production workloads that require stability and uninterrupted operation |
-| Security certification | — | 🛡️ ISO 27001 |
-| Availability | Coming soon | Available now |
+## Credits and billing
 
-## Recommended Next
+You pay for AirCloud in **credits (C)**. 1 C equals 1 KRW, and charges come out of your organization's balance.
 
-<Columns cols={3}>
-  <Card title="Billing" icon="credit-card" href="/docs/console/billing" cta="Explore billing" arrow="true">
-    Learn about credits, payment methods, Auto Top-up, and invoice management.
-  </Card>
+| Resource | How it's billed |
+|---|---|
+| Workspaces, serves | The GPU's hourly price while running. Charges stop when you stop it. |
+| Jobs | Billed in 10-minute units (10 minutes minimum) and stops when the job ends. Waiting for a GPU isn't charged. |
+| Volumes | Billed by created size, even while the container is off. |
 
-  <Card title="Air API" icon="sparkles" href="/docs/air-api" cta="Start with API" arrow="true">
-    Learn how to quickly test and integrate models through the API.
-  </Card>
-
-  <Card title="Air Container" icon="box" href="/docs/air-container" cta="Deploy a container" arrow="true">
-    Learn how to deploy container images and configure resources and autoscaling.
-  </Card>
-</Columns>
+The hourly price shown on the create page is the price you pay. For prepaid organizations, running jobs, serves, and workspaces stop when the balance drops below zero, so keep enough credits. [GPUs and pricing](/docs/reference/gpu-and-pricing), [Credits and billing](/docs/console/billing)

@@ -1,48 +1,48 @@
 ---
-title: "AirCloud란?"
+title: "AirCloud 소개"
+description: "GPU에서 코드를 짜고, 학습을 돌리고, 모델을 서비스로 띄우는 클라우드예요."
 icon: "cloud"
 ---
 
-[AirCloud](https://ap-1.aieev.cloud:3000/ko/get-started)(에어클라우드)는 AI 추론 워크로드(inference workload)를 빠르고 유연하게 배포하고 운영할 수 있도록 설계된 완전 분산형 GPU Cloud Platform입니다. 사용자는 API 기반으로 모델을 빠르게 연동할 수도 있고, 컨테이너 단위로 애플리케이션과 런타임을 직접 배포해 원하는 환경을 구성할 수도 있습니다.
+AirCloud에서는 GPU 개발 환경을 열어 코드를 짜고, 학습처럼 끝나는 일을 돌리고, 완성한 모델을 계속 켜 두고 호출할 수 있어요. 장비를 직접 마련하거나 관리하지 않아도 되고, 쓴 만큼만 크레딧으로 내요.
 
-## 배포 방식 선택
+<Note>
+새 AirCloud는 베타 서비스예요. 기존 AirCloud(ap-1)와는 계정과 크레딧이 따로라서, 새 AirCloud를 쓰려면 [새 콘솔](https://console.ap3.aieev.cloud/ko/console)에서 따로 가입해 주세요. 기존 AirCloud 문서는 사이드바 아래 버전 메뉴의 **기존 AirCloud (ap-1)**에서 볼 수 있어요.
+</Note>
 
-<Columns cols={2}>
-  <Card title="Air API" icon="sparkles" href="/docs/ko/air-api" cta="API로 시작하기" arrow="true">
-    인프라를 직접 관리하지 않고 API 형태로 AI 모델을 빠르게 연동하는 방식입니다. 고품질 오픈소스 모델을 빠르게 통합하고 싶거나, 운영 부담 없이 사용량 기반으로 추론 워크로드를 운영하려는 경우에 적합합니다.
-  </Card>
+## 할 수 있는 일
 
-  <Card title="Air Container" icon="box" href="/docs/ko/air-container/deploy-a-container" cta="컨테이너 배포하기" arrow="true">
-    사용자가 직접 준비한 컨테이너 이미지를 AirCloud에 배포하는 방식입니다. 커스텀 CUDA 환경, 파인튜닝 모델 서빙, 복잡한 파이프라인 구성 등 GPU 환경과 런타임을 완전히 제어해야 하는 경우에 적합합니다.
-  </Card>
-</Columns>
+AirCloud의 실행 단위는 세 가지예요. 개발, 학습, 배포 순서로 이어서 쓸 수 있어요.
 
-## 인프라 옵션 선택
+| 대상 | 무엇을 하나요 | 언제 멈추나요 |
+|---|---|---|
+| **워크스페이스** | JupyterLab, VS Code 같은 GPU 개발 환경을 열고 코드를 직접 돌려요. | 직접 중지할 때까지 켜져 있어요. |
+| **작업** | 학습, 평가, 데이터 처리처럼 결과를 얻는 실행을 돌려요. | 명령이 끝나면 알아서 멈춰요. |
+| **서브** | 모델이나 내 컨테이너를 계속 켜 두고 API로 호출해요. | 직접 중지할 때까지 요청을 받아요. |
 
-<Columns cols={2}>
-  <Card title="AirCloud Zero" icon="cloud">
-    비용 효율이 중요한 경우에 적합한 분산형 인프라 옵션입니다.
-  </Card>
+워크스페이스에서 만든 코드와 패키지는 **릴리즈**로 고정해 두고, 그대로 작업으로 돌리거나 서브로 배포할 수 있어요. 흐름은 [Air Container 개요](/docs/ko/air-container/index)에서 자세히 볼 수 있어요.
 
-  <Card title="AirCloud Plus" icon="shield-check">
-    안정성과 예측 가능한 성능이 중요한 경우에 적합한 전용 인프라 옵션입니다.
-  </Card>
-</Columns>
+## 함께 쓰는 것
 
-두 옵션의 인프라 구성 방식, 할당 방식, 상세 비교는 [개념 페이지](/docs/ko/get-started/concepts#aircloud-zero제로와-aircloud-plus플러스)를 참고하세요.
+- **[볼륨](/docs/ko/storage/volumes)**: 컨테이너를 멈춰도 데이터가 남는 저장 공간이에요. 워크스페이스의 `/workspace`도 볼륨이에요.
+- **[키](/docs/ko/project/keys)**: 서브를 호출하는 API 키, 컨테이너에 들어가는 SSH 키, 스토리지에 접근하는 S3 키가 있어요.
+- **[CLI와 관리 API](/docs/ko/cli/index)**: `aircloud` CLI나 관리 API로 서브와 워크스페이스를 스크립트에서 다룰 수 있어요.
+
+[Air API](/docs/ko/air-api)(서버 없이 모델 호출)는 새 AirCloud에서 준비 중이에요.
 
 ## 다음 단계
 
-<Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/docs/ko/get-started/quickstart" cta="빠르게 시작하기" arrow="true">
-    계정 생성, 기본 설정, 첫 사용 흐름을 확인합니다.
+<Columns cols={2}>
+  <Card title="빠른 시작" icon="rocket" href="/docs/ko/get-started/quickstart">
+    가입부터 첫 워크스페이스를 열어 보기까지 따라 해 보세요.
   </Card>
-
-  <Card title="인증" icon="key" href="/docs/ko/get-started/authentication" cta="인증 설정하기" arrow="true">
-    API 키 발급 및 인증 설정 방법을 확인합니다.
+  <Card title="핵심 개념" icon="lightbulb" href="/docs/ko/get-started/concepts">
+    조직, 프로젝트, 크레딧처럼 자주 나오는 말을 정리했어요.
   </Card>
-
-  <Card title="Support" icon="life-buoy" href="/docs/ko/support/contact-and-feedback" cta="지원 문서 보기" arrow="true">
-    사용 중 도움이 필요한 경우 지원 문서를 확인합니다.
+  <Card title="Air Container 개요" icon="box" href="/docs/ko/air-container/index">
+    워크스페이스, 작업, 서브 중 무엇을 쓸지 골라 보세요.
+  </Card>
+  <Card title="인증" icon="key" href="/docs/ko/get-started/authentication">
+    콘솔, CLI, 서브 호출에 쓰는 자격 증명을 구분해 보세요.
   </Card>
 </Columns>

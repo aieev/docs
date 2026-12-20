@@ -1,0 +1,103 @@
+---
+title: "Connect to a workspace"
+description: "Get into a running workspace with the web IDE, web terminal, SSH, or extra ports."
+---
+
+You can open a running workspace in the browser right away, or get in over SSH from the terminal and editor on your computer. Use this page to pick the right way in and open it.
+
+## Choose how to connect
+
+The **Connect** card on the workspace overview lists the ways in, one per row. Ways the template doesn't support don't appear.
+
+| Way in | Use it when | Who can use it |
+|---|---|---|
+| Web IDE | You want to work in JupyterLab, VS Code, or ComfyUI in the browser | The person who created the workspace |
+| Web terminal | You want to run shell commands in the browser without installing anything | The person who created the workspace |
+| SSH | You want to use your terminal, VS Code, Cursor, or a coding agent | Project members who can change serves and have an SSH key attached |
+| Extra ports | You want to open a web app running in the container, such as Gradio or TensorBoard | Depends on the access you set for each port |
+
+Every way in works only while the workspace is **Running**. When it's off, you see **Available once it starts.**
+
+{/* SCREENSHOT: workspace-connect-card | /console/projects/<project_id>/workspaces/<endpoint_id> | 실행중 워크스페이스 개요의 연결 카드. 웹 IDE 줄의 열기, 웹 터미널, 내 컴퓨터에서 SSH로 줄이 보이게 */}
+<Frame>
+  <img src="/images/console/en/workspace-connect-card.webp" alt="Connect card of a running workspace with web IDE, web terminal and SSH" />
+</Frame>
+
+## Open the web IDE
+
+Select **Open** on the first row of the **Connect** card (for example, **JupyterLab · Browser**) to open the web IDE in a new tab. You can also use **Copy address** and open it later.
+
+| Interface | What you can do |
+|---|---|
+| JupyterLab | Run notebooks, download models, install packages yourself |
+| VS Code | A browser editor and terminal |
+| ComfyUI | Generate images with a node graph editor |
+
+The web IDE opens only for the sign-in of the person who created the workspace. Other members of the same project are denied access. To work together, have each person create a workspace, or use SSH.
+
+<Tip>
+A notebook kernel keeps its GPU memory after a cell finishes. If the overview shows "GPU memory is almost full," shut down the kernels of notebooks you aren't using (**Kernel** › **Shut Down Kernel**).
+</Tip>
+
+## Open the web terminal
+
+Select **Open** on the **Web terminal** row to open a shell in the browser. It starts in `/workspace`.
+
+You need permission to change serves in the project to open the web terminal. Without it, you see "You need permission to change serves to open the terminal." Check your permissions in [Members](/docs/console/members).
+
+## Get in with SSH
+
+To get in from your computer, register an SSH key, attach it to the workspace, and connect with the `aircloud` CLI. The **SSH from your computer** row on the **Connect** card has a command you can use right away.
+
+```bash
+aircloud ssh <endpoint_id>
+```
+
+If this is your first time, expand **Connecting for the first time? See setup** to check which keys are attached and get the setup commands. The **VS Code desktop** and **Cursor** buttons work only after you finish the SSH setup.
+
+See [Connect with SSH](/docs/air-container/ssh) for the full process, from registering a key to connecting VS Code and host keys.
+
+## Open a web app on an extra port
+
+You can open web apps running in the container, each at its own address per port. Manage them on the **Extra ports** card below the overview. Changes apply right away, without a restart.
+
+<Steps>
+  <Step title="Run the app on 0.0.0.0">
+    Run the app inside the workspace on `0.0.0.0`. Apps listening only on `127.0.0.1` (localhost) can't be reached at an address. This example serves the files in `/workspace` on port 8080.
+
+    ```bash
+    python -m http.server 8080 --bind 0.0.0.0 --directory /workspace
+    ```
+  </Step>
+  <Step title="Add the port">
+    If the app's port appears under **Open in the container** on the **Extra ports** card, select **Add**. If it doesn't, enter a name and port and select **Add port**.
+  </Step>
+  <Step title="Set access and open it">
+    Set the access for each port and select **Open**. The address looks like `https://<name>-<port>.port.ap3.aieev.cloud`.
+  </Step>
+</Steps>
+
+| Access | Who can open it |
+|---|---|
+| Private · login | Users with access to this workspace, after they sign in. |
+| Owner only · login | Only your own sign-in. You sign in again every hour. |
+| Public | Anyone with the address, without signing in. |
+
+- Ports range from 1 to 65535, and you can list up to 20. Port 22 is reserved for SSH.
+- Names use letters, digits, `.`, `_`, or `-`, up to 32 characters.
+- Ports with the **Template** badge are used by the template and can't be removed. You can still change their access.
+
+<Warning>
+When a port is public, anyone with the address can open it without signing in. Keep apps with personal data or admin pages private.
+</Warning>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Connect with SSH" icon="terminal" href="/docs/air-container/ssh">
+    Register an SSH key and connect with VS Code or Cursor.
+  </Card>
+  <Card title="Create a release" icon="tag" href="/docs/air-container/workspaces/releases">
+    Freeze your code and use it in a job or serve.
+  </Card>
+</Columns>

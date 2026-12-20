@@ -1,48 +1,48 @@
 ---
-title: "What is AirCloud?"
+title: "Introduction"
+description: "A cloud where you write code on GPUs, run training, and serve models."
 icon: "cloud"
 ---
 
-[AirCloud](https://ap-1.aieev.cloud:3000/get-started) is a fully distributed GPU Cloud Platform designed to deploy and operate AI inference workloads quickly and flexibly. Users can integrate models quickly through APIs, or deploy container images directly to build the runtime environment they need.
+AirCloud lets you open a GPU development environment, run work that finishes on its own such as training, and keep a finished model running so other services can call it. You don't need to buy or manage machines, and you pay in credits only for what you use.
 
-## Choose your deployment method
+<Note>
+The new AirCloud is in beta. It has separate accounts and credits from the current AirCloud (ap-1), so sign up separately in the [new console](https://console.ap3.aieev.cloud/console) to use it. Docs for the current AirCloud are under **Current AirCloud (ap-1)** in the version menu at the bottom of the sidebar.
+</Note>
 
-<Columns cols={2}>
-  <Card title="Air API" icon="sparkles" href="/docs/air-api" cta="Start with APIs" arrow="true">
-    Integrate AI models through APIs without managing infrastructure directly. Ideal when you want to quickly integrate high-quality open-source models or run inference workloads on a usage-based basis without operational overhead.
-  </Card>
+## What you can do
 
-  <Card title="Air Container" icon="box" href="/docs/air-container/deploy-a-container" cta="Deploy a container" arrow="true">
-    Deploy container images you prepare directly onto AirCloud. Ideal when you need full control over the GPU environment and runtime — for custom CUDA environments, fine-tuned model serving, or complex pipeline configurations.
-  </Card>
-</Columns>
+AirCloud runs your work in three ways. You can use them in order: develop, train, then deploy.
 
-## Choose your infrastructure option
+| | What it does | When it stops |
+|---|---|---|
+| **Workspace** | Opens a GPU development environment such as JupyterLab or VS Code where you run code yourself. | When you stop it. |
+| **Job** | Runs something that produces a result, such as training, evaluation, or data processing. | When the command finishes. |
+| **Serve** | Keeps a model or your own container running and callable as an API. | When you stop it. |
 
-<Columns cols={2}>
-  <Card title="AirCloud Zero" icon="cloud">
-    A distributed infrastructure option well suited for workloads where cost efficiency matters most.
-  </Card>
+You can freeze the code and packages from a workspace as a **release**, then run it as a job or deploy it as a serve exactly as it is. See the [Air Container overview](/docs/air-container/index) for the full flow.
 
-  <Card title="AirCloud Plus" icon="shield-check">
-    A dedicated infrastructure option well suited for workloads that require stability and predictable performance.
-  </Card>
-</Columns>
+## What you use alongside
 
-For a detailed comparison of infrastructure configuration, allocation methods, and more, see the [Concepts page](/docs/get-started/concepts).
+- **[Volumes](/docs/storage/volumes)**: storage that keeps your data when a container stops. A workspace's `/workspace` is a volume.
+- **[Keys](/docs/project/keys)**: API keys to call serves, SSH keys to get into containers, and S3 keys to reach storage.
+- **[CLI and management API](/docs/cli/index)**: manage serves and workspaces from scripts with the `aircloud` CLI or the management API.
+
+[Air API](/docs/air-api) (calling models without running a server) is coming soon to the new AirCloud.
 
 ## Next steps
 
-<Columns cols={3}>
-  <Card title="Quickstart" icon="rocket" href="/docs/get-started/quickstart" cta="Get started" arrow="true">
-    Review account setup, basic configuration, and the first steps to get started.
+<Columns cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/docs/get-started/quickstart">
+    Sign up and open your first workspace.
   </Card>
-
-  <Card title="Authentication" icon="key" href="/docs/get-started/authentication" cta="Set up authentication" arrow="true">
-    Learn how to generate API keys and configure authentication.
+  <Card title="Core concepts" icon="lightbulb" href="/docs/get-started/concepts">
+    Learn the terms you'll see most, such as organization, project, and credits.
   </Card>
-
-  <Card title="Support" icon="life-buoy" href="/docs/support/contact-and-feedback" cta="Get help" arrow="true">
-    Check the support documentation if you need help while using AirCloud.
+  <Card title="Air Container overview" icon="box" href="/docs/air-container/index">
+    Choose between a workspace, a job, and a serve.
+  </Card>
+  <Card title="Authentication" icon="key" href="/docs/get-started/authentication">
+    See which credential to use for the console, the CLI, and serve calls.
   </Card>
 </Columns>

@@ -1,198 +1,125 @@
 ---
-title: "Organization Management"
-icon: "building"
-description: "Manage members, usage, long-term rentals, and organization settings"
+title: "Organizations and projects"
+description: "Sign up, create an organization or join one by invitation, and split your resources into projects."
 ---
 
-An **Organization** is the top-level management unit in AirCloud. Members, Projects, usage, and billing are all managed at the Organization level.
+To use AirCloud, you first need to belong to an organization. Follow this page to create an account, create a new organization or join one you were invited to, and set up your first project.
 
-<Card title="Best Practices for Managing Your Organization" type="tip">
-  - Create separate Projects for **API testing** and **production workloads**.
-  - Define member roles and project access permissions to keep your organization secure.
-  - Regularly review usage and billing to avoid unexpected costs.
-  - Verify your available credits and billing status before deploying workloads.
-</Card>
+## Organizations and projects
 
-## Invite Members
+An **organization** is the top-level unit for one team. Credits, billing, members, notifications, and long-term rentals are all managed per organization.
 
-You can invite members to your Organization and assign roles. Permissions are determined by each member's assigned role.
+A **project** groups workspaces, jobs, serves, volumes, and keys inside an organization. Split projects by team or task to keep resources and costs separate. Which projects each member can see is also set per project.
 
-![Member Eng](/images/member-eng.png)
+| | Organization | Project |
+|---|---|---|
+| Contains | Projects, members, credits, long-term rentals | Workspaces, jobs, serves, volumes, keys |
+| How many | One per account | Many per organization |
+| Managed in | Organization area | Project area |
 
-| Role | Description |
-| :-- | :-- |
-| **Owner** | Full administrative access to the Organization, including member management, billing, credits, and creating or deleting Projects. |
-| **Member** | Can access assigned Projects and use AirCloud services, but cannot modify Organization settings or access billing features. |
+<Warning>
+An account can belong to only one organization. Once you create one, you can no longer accept invitations from other organizations. If your team already has an organization, wait for an invitation instead of creating your own.
+</Warning>
 
-To invite a member:
+## Sign up and sign in
 
-1. Open the **Members** tab in the Organization page.
-2. Click **\+ Invite** in the upper-right corner.
+1. Go to the [console](https://console.ap3.aieev.cloud/console).
+2. On the sign-in screen, select **Create an account** to sign up with email, or sign in with Google or GitHub.
+3. Accounts that don't belong to an organization yet land on "How would you like to start?".
 
-![Invite Members](/docs/images/quickstart/quickstart-invite-team.png)
+Accounts that already belong to an organization go straight to the organization overview. If there is only one project, that project opens instead.
 
-Then complete the following steps:
+If you forgot your password, select **Forgot Password?** on the sign-in screen.
 
-1. **Email Address** — Enter the email address of the member to invite. Multiple email addresses can be entered, separated by commas.
-2. **Role** — Select either **Owner** or **Member**.
-3. **Project Access** — Choose which Projects the member can access. You can grant access to all Projects or select individual Projects.
-4. **Send Invitation** — Click **Invite** to send an invitation email.
+## Create a new organization
 
-<Card title="Before Inviting Members" type="warning">
-  - **Each AirCloud account can belong to only one Organization.** Members who already belong to another Organization cannot be invited.
-  - The invited user must register using the same email address that received the invitation.
-  - If the invited user is already signed in to another account, they should sign out before accepting the invitation to avoid authentication issues.
-</Card>
+Follow these steps when your team doesn't have an organization yet. The person who creates an organization becomes its owner.
 
-## Usage Management
+<Steps>
+  <Step title="Choose how to start">
+    On "How would you like to start?", select **Create workspace**. Despite the name, it takes you to the screen for creating a new organization.
+  </Step>
+  <Step title="Enter organization details">
+    | Field | Description |
+    |---|---|
+    | **Organization Name** | Required. Up to 100 characters |
+    | **Organization Description** | Optional. Up to 255 characters |
+    | **Organization Currency** | KRW or USD. The default is KRW |
 
-### Usage
+    The currency sets how credit amounts are shown, VAT, and which payment methods you can use. You can change it later in [Organization settings](/docs/console/settings).
 
-![Image](/images/image-21.png)
+    Select **Create**.
+  </Step>
+  <Step title="Create your first project">
+    On "Let's Name Your First Project", enter a **Project Name** (for example, Tech Demo or LLM Research) and select **Create**. **Project Description** is optional.
+  </Step>
+  <Step title="Get started">
+    On "Welcome to Air Cloud!", pick one affiliation (Student, Professor/Researcher, Research Institute, or Not participating) and select **Start Air Cloud**.
 
-The **Usage** page provides an overview of your Organization's spending over time. Container and API usage is measured every 10 minutes; actual credit deductions are available on the **Settlement** tab.
+    If you have a promo code, enter it under **Have a promo code?** on this screen. To use a code, you need to agree to receive promotional and marketing emails.
+  </Step>
+</Steps>
 
-#### View Options
+When the console opens, your organization and first project are ready. Next, [add credits](/docs/console/billing) and create a [workspace](/docs/air-container/workspaces/create) or a [serve](/docs/air-container/serve/create).
 
-Expand **Options** at the top of the page to configure the following:
+## Join by invitation
 
-| Option | Description |
-| :-- | :-- |
-| **Date Range** | Set a custom start and end date, or pick a preset — **Today, 7D, 1M, 3M, 6M, 1Y, or All time**. |
-| **Granularity** | Aggregate the chart and table by **Daily** or **Monthly**. |
-| **Service** | Filter by **All**, **Air Container**, or **Air API**. |
-| **Unused Items** | Choose whether to **Include** or **Exclude** items with no usage in the results. |
+If your team already has an organization, ask an owner or someone with the Manage members permission to invite you. For how to send invitations, see [Members and permissions](/docs/console/members#invite-members).
 
-#### Summary Cards
+### Wait on the start screen
 
-| Card | Description |
-| :-- | :-- |
-| **TOTAL SPEND** | Total spend across the selected period. |
-| **ON DEMAND** | Cost from on-demand GPU usage. |
-| **RESERVED** | Cost from long-term rental usage. |
-| **API CALL** | Cost from Air API calls. |
+1. On "How would you like to start?", select **Wait for an invitation**.
+2. Select **Copy email address** and share the address with your admin. The invitation must be sent to this address.
+3. While the screen is open, it checks for invitations every minute. To check right away, select **Check now**.
+4. When an invitation arrives, you see the organization, who invited you, and how many days are left. Select **Join** to enter the organization.
 
-#### Usage Trend
+To turn down an invitation, select **Decline**. To join later, you'll need a new invitation.
 
-The chart displays Air Container and Air API usage cost, excluding RESERVED cost. The table below breaks down usage by Organization for each day (or month) in the selected range.
+### Join from the invitation email
 
-### Settlement
+Select the link in the invitation email to open the invitation screen.
 
-![Image](/images/image-22.png)
+1. If you aren't signed in, select **Sign in**. If you don't have an account for the invited address yet, select **Create an account with this email** first.
+2. Review the invitation and select **Accept invitation**.
 
-The **Settlement** page records the credits actually **deducted or credited** to your Organization. While Usage shows cost measured every 10 minutes, Settlement reflects how that usage was actually billed.
+You can accept an invitation only with the account for the invited email address. If you're signed in with another account, you see "You're signed in with a different account". Select **Sign in with a different account** and sign in with the invited account.
 
-#### View Options
+Invitation links work for 7 days. Here's what to do for each screen you might see when you open one.
 
-| Option | Description |
-| :-- | :-- |
-| **Date Range** | Set a custom start and end date, or use a preset (Today, 7D, 1M, 3M, 6M, 1Y, All time). |
-| **View Unit** | Choose **Organization**, **Project**, or **Container**. Selecting Project or Container reveals a tag list to filter down to specific items. |
-| **Unused Items** | Choose whether to **Include** or **Exclude** items with no usage. |
-| **Usage Type** | Options depend on the selected View Unit<br /><br />\* **Organization**: Reserved / On Demand / API Call<br />\* **Project**: On Demand / API Call<br />\* **Container**: On Demand. |
-| **Transaction Type** | Filter by **All**, **Deposit**, or **Withdrawal**. |
+| Screen | Why | What to do |
+|---|---|---|
+| This invitation has expired | It expired or was canceled | Ask the organization owner to invite you again |
+| Invalid invitation link | The link is wrong or was deleted | Ask the organization owner for a new invitation |
+| Invitation already accepted | You already joined | Select **Go to console** |
+| You already belong to an organization | An account belongs to only one organization | Leave your current organization first. See [Delete or leave an organization](/docs/console/organization-deletion) |
+| This invitation is no longer valid | It was declined or canceled | Ask for a new invitation |
+| Membership is no longer active | You were deactivated or removed | Contact the organization owner |
 
-<Tip>
-  To see how much a specific container cost, set **View Unit** to **Container**. Deleted containers are included, which is useful for historical cost analysis.
-</Tip>
+When you accept, you start with the role and projects chosen in the invitation.
 
-#### Aggregate View vs. Item View
+## Create a project
 
-Use the toggle in the upper-right to switch between two ways of viewing Settlement data.
+To add more projects, you need the Create projects permission. Owners always have it.
 
-| View | Description |
-| :-- | :-- |
-| **Aggregate View** | Groups transactions by type — RESERVED, ON DEMAND, and API CALL. Each group is collapsible and includes a totals row. |
-| **Item View** | Lists individual transactions recorded at 10-minute intervals. Each row can be expanded to show detailed billing information. |
+{/* SCREENSHOT: project-create | /console/overview | 머리의 프로젝트 메뉴에서 연 「프로젝트 생성」 창. 프로젝트 이름, 설명, 멤버 접근 목록이 보이게 */}
+<Frame>
+  <img src="/images/console/en/project-create.webp" alt="Create project dialog with name, description and member access" />
+</Frame>
 
-**Aggregate View columns**
+1. Select ⇅ next to the project name in the header, then select **New project**. You can also use **Create project** in search (⌘K).
+2. In "Create project", enter a project name. The description is optional.
+3. Under **Member access**, choose who can see this project. Select **Select All** to choose everyone.
+4. Select **Continue**.
 
-| Group | Columns |
-| :-- | :-- |
-| **RESERVED** | Payment Date, GPU Model, Quantity, Applied Period, Amount, Status |
-| **ON DEMAND** | Organization, GPU Type, Usage Time, Amount |
-| **API CALL** | Organization, Model, Calls, Tokens, Amount |
+Chosen members start with their role's default permissions, and you get every permission as the creator. Owners can see every project without being chosen. Members you don't choose can't see the project. You can change this later on the Members tab of [Project settings](/docs/project/settings).
 
-**Item View columns**
+## Switch projects
 
-| Column | Description |
-| :-- | :-- |
-| **Payment Date** | Time the transaction was deducted or credited. |
-| **Type** | Transaction type (Deposit or Withdrawal). |
-| **Usage Type** | Billing type, such as On Demand, Reserved, or API Call. |
-| **Interval** | Billing period for the transaction (for example, `2026-07-22 11:20:00 ~ 2026-07-22 11:30:00`). |
-| **Credits** | Credits deducted or granted for the interval. |
+Select ⇅ next to the project name in the header to open **Switch project**. Projects are listed in the order you last opened them, and you can type in **Find project...** to search. You can also select a project from the list on the organization overview.
 
-Click the chevron on a row to expand its detail and see the fields below.
+## If you were removed
 
-![Image](/images/image-23.png)
+If an admin removes you from the organization, you see "Removed from Organization" the next time you open the console. You can no longer access that organization's resources.
 
-| Detail Field | Description |
-| :-- | :-- |
-| **GPU** | GPU model used. |
-| **Interval** | The 10-minute billing interval. |
-| **Hourly Rate** | Hourly rate for the GPU. |
-| **Job Type** | Workload type (for example, `SERVE_REPLICA`). |
-| **Amount** | Credits deducted for the interval. |
-| **Raw Description** | Original description recorded by the billing system. |
-
-#### Export Settlement Data
-
-Click **Export** in the upper-right corner to download the filtered Settlement data.
-
-You can configure:
-
-- **Date Range**
-- **Columns** (including custom column order)
-- **File Format** (`CSV`, `JSON`, or `TXT`)
-
-<Info>
-  Exporting a large number of transactions may take several minutes.
-</Info>
-
-## Long-term Rentals
-
-A **long-term rental** secures the GPUs you use regularly for a fixed term, starting from **one month**. While a rental is running, containers on the same GPU are already paid for up to the rented quantity, so no usage charges are added on top, and longer terms come with a lower hourly rate.
-
-Rentals belong to the Organization and are shared across all its Projects. Manage them from **Organization → Long-term Rentals**.
-
-<Card title="Long-term Rentals" icon="calendar-clock" href="/docs/console/long-term-rentals" arrow="true">
-  Terms, discounts, payment, status, cancellation, and how a rental applies to your containers.
-</Card>
-
-## Organization Settings
-
-The **Organization Settings** page allows Organization Owners to manage basic organization information, billing methods, and payment methods.
-
-Changes take effect only after clicking **Save**.
-
-| Field | Description |
-| :-- | :-- |
-| **Organization Name** | Name used to identify the Organization. |
-| **Description** | Brief description of the Organization. |
-| **Billing Method** | Prepaid or Postpaid. |
-| **Payment Method** | Registered payment method used for credits or invoices. |
-| **Organization ID** | Unique identifier assigned when the Organization is created. This value cannot be changed. |
-
-AirCloud uses a **prepaid** billing model by default. **Postpaid** billing is available for selected enterprise customers.
-
-| Billing Method | Description |
-| :-- | :-- |
-| **Prepaid** | Purchase credits in advance and consume them based on usage. |
-| **Postpaid** | Use the service first and receive an invoice according to the billing cycle. |
-
-For Postpaid billing, available credits are consumed first. Once the balance becomes negative, usage continues to accumulate as a negative balance. At the end of each month, an invoice is automatically generated for the outstanding amount. After payment is completed, the balance is reset to zero.
-
-Enabling **Automatic Payment** allows invoices to be paid automatically using the registered payment method.
-
-## Related Documentation
-
-<Columns cols={2}>
-  <Card title="Billing" icon="credit-card" href="/docs/console/billing" cta="View Documentation" arrow="true">
-    Learn how to purchase credits, configure Auto Top-up, and manage invoices.
-  </Card>
-
-  <Card title="Contact and Feedback" icon="mail" href="/docs/support/contact-and-feedback" cta="Contact Us" arrow="true">
-    Contact the AirCloud team or submit product feedback.
-  </Card>
-</Columns>
+- **Start over**: Go back to "How would you like to start?" to create a new organization or wait for an invitation from another one.
+- **Delete Account**: Permanently delete your account. You need to type `DELETE` to confirm, and it can't be undone.

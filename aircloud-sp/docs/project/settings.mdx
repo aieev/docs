@@ -1,0 +1,82 @@
+---
+title: "Project settings"
+sidebarTitle: "Project settings"
+description: "Create a project, change its name and description, choose its members, and delete it."
+---
+
+A project groups workspaces, jobs, serves, volumes and keys. You can create a project, change its basics and members, and delete a project you no longer need.
+
+Open project settings from **Management** › **Project Settings** in the project sidebar. It has a **General** tab and a **Members** tab. To change settings, you need **Project settings** in the project.
+
+## Create a project
+
+<Steps>
+  <Step title="Open the create dialog">
+    In the project menu in the console header, click **New project**. You can also click **Create project** on the organization overview.
+  </Step>
+  <Step title="Enter a name and description">
+    **Project name** is required and can be up to 100 characters. **Project Description** can be up to 255 characters.
+  </Step>
+  <Step title="Choose member access">
+    Under **Member access**, choose who can see this project. Chosen members start with their organization role's default permissions. You, as the creator, get every permission automatically.
+  </Step>
+</Steps>
+
+To create a project, you need **Create projects** in the organization. For how organizations and projects relate, see [Organizations and projects](/docs/console/organization).
+
+## Change the basics
+
+Under **Basics** on the **General** tab, you can change the project's **Icon**, **Name** and **Description**. When you change a value, a save bar appears at the bottom, and the change applies when you save.
+
+{/* SCREENSHOT: project-settings-general | /console/projects/:id/settings | 일반 탭의 기본 정보(아이콘·이름·설명·프로젝트 ID)와 프로젝트 삭제 줄이 보이게 */}
+<Frame>
+  <img src="/images/console/en/project-settings-general.webp" alt="General tab of project settings with basic info and project deletion" />
+</Frame>
+
+| Item | Details |
+|---|---|
+| **Icon** | The icon shown in project lists and the header. |
+| **Name** | Required, up to 100 characters. |
+| **Description** | Up to 255 characters. |
+| **Project ID** | The value the CLI and API use to find the project. It can't be changed. Use the button next to it to copy it. |
+
+The CLI and API look the project up by its ID, so your scripts and CLI settings keep working after a rename.
+
+## Manage members
+
+On the **Members** tab, choose who can access this project and with which permissions. Permissions start from each person's role defaults, and changes here apply only to this project.
+
+- Click **Add members** to add people from the organization. **Add all** adds every member who doesn't have access yet.
+- Choose **Reset to role defaults** in a row's menu to clear the permissions you changed in this project.
+- Choose **Remove access** in a row's menu to stop that member from entering this project.
+
+Invite people who aren't in the organization as organization members first. For roles and permissions in detail, see [Members and permissions](/docs/console/members).
+
+## Delete a project
+
+Deleting a project deletes all its serves, workspaces, jobs, volumes and API keys with it. This can't be undone.
+
+<Steps>
+  <Step title="Check what gets deleted">
+    On the **Delete project** row at the bottom of the **General** tab, check what is deleted with the project. The confirmation dialog tells you:
+
+    - Running serves, workspaces and jobs stop right away.
+    - Jobs in progress are cancelled.
+    - Volume data can't be recovered.
+    - API keys stop working right away.
+  </Step>
+  <Step title="Delete it">
+    Click **Delete project**, type the project name exactly in the dialog, and click **Delete project**.
+  </Step>
+</Steps>
+
+Deletion continues even if you close the browser.
+
+<Warning>
+  If a volume holds data you need, download it before you delete the project. See [Upload and download files](/docs/storage/files).
+</Warning>
+
+You can't delete a project in these cases:
+
+- It is the organization's only project. Create another project first.
+- You don't have **Project settings** together with **Read & edit** on **Serve**, **Job** and **Storage**.

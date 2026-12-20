@@ -1,0 +1,197 @@
+---
+title: Call a serve
+description: Prepare an API key and send requests to a serve's endpoint. Auth modes and error responses are covered too.
+---
+
+When you deploy a serve, it gets an endpoint address that takes requests. Follow this page to prepare an API key, call the serve with curl or Python, and find out why a request was rejected.
+
+## Before you begin
+
+- The serve must be **Running**. To create one, see [Create a serve](/docs/air-container/serve/create).
+- Serve calls use a **project API key** (`sk-…`). `aircloud login` tokens and personal tokens (`acpat_…`) are for the management API, not for calling serves. See [Authentication](/docs/get-started/authentication) for token types.
+
+## Prepare an API key
+
+If you picked **API keys** when you created the serve, use that key. To create a new one:
+
+<Steps>
+  <Step title="Create a secret key">
+    In your project, open **Keys**, go to **API Keys**, and click **Create secret key**. Give it a name that tells what it's for.
+  </Step>
+  <Step title="Choose the serves it can call">
+    Under **Access**, select the serves this key can call. A key with nothing selected can't call any serve.
+  </Step>
+  <Step title="Save the key">
+    The key is shown only once. Copy it and store it somewhere safe. If you lose it, you need to create a new key.
+  </Step>
+</Steps>
+
+You can change a key's name and access later, and changes take effect as soon as you save. See [Manage keys](/docs/project/keys) for details.
+
+## Find the endpoint address
+
+Copy the endpoint address from the **Overview** tab of the serve detail page. It looks like this:
+
+```text
+https://api.ap3.aieev.cloud/endpoints/<serve ID>/<path>
+```
+
+`<path>` is the path your app takes requests on inside the container. For example, if your app takes requests at `/predict`, send them to `https://api.ap3.aieev.cloud/endpoints/<serve ID>/predict`.
+
+While the serve is **Stopped**, the address shows **Issued after start**. The address is fixed by the serve ID, though, so you can wire it into your app in advance.
+
+## Call the serve
+
+Put the API key in the `Authorization: Bearer` header. The `x-api-key` header works too.
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "https://api.ap3.aieev.cloud/endpoints/<serve ID>/predict" \
+  -H "Authorization: Bearer <YOUR_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "hello"}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.ap3.aieev.cloud/endpoints/<serve ID>/predict",
+    headers={"Authorization": "Bearer <YOUR_API_KEY>"},
+    json={"input": "hello"},
+)
+print(response.status_code, response.json())
+```
+
+</CodeGroup>
+
+If you set a health check path, send a `GET` request to it first. It confirms the address, API key, and connection in one go.
+
+### Call a vLLM serve
+
+A serve running vLLM takes the OpenAI-compatible API. Set the OpenAI SDK's `base_url` to the endpoint address with `/v1` added. Use the model name from the start command as `model`.
+
+<CodeGroup>
+
+```bash curl
+curl "https://api.ap3.aieev.cloud/endpoints/<serve ID>/v1/chat/completions" \
+  -H "Authorization: Bearer <YOUR_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "Qwen/Qwen3.5-9B",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'
+```
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.ap3.aieev.cloud/endpoints/<serve ID>/v1",
+    api_key="<YOUR_API_KEY>",
+)
+response = client.chat.completions.create(
+    model="Qwen/Qwen3.5-9B",
+    messages=[{"role": "user", "content": "Hello!"}],
+)
+print(response.choices[0].message.content)
+```
+
+</CodeGroup>
+
+While the serve is running, **Example request** on the **Overview** tab has an example with this serve's address and model name filled in, ready to copy.
+
+## Try it from the console
+
+To check that requests get through without an API key, expand **Example request** on the **Overview** tab and use **Try it from the console**. It sends one request as you, to the same address your app uses.
+
+1. Choose the **Method** and **Path**, and enter a **Request body (JSON)** if needed.
+2. Click **Send** to see the response and how long it took.
+
+If there's no answer within 90 seconds, the request fails. On a first request, the model may still be loading.
+
+{/* SCREENSHOT: serve-test-call | /console/projects/:id/services/:serviceId | 개요 탭의 호출 예시를 펼치고 콘솔에서 호출해 보기로 보낸 응답까지 보이게 */}
+<Frame>
+  <img src="/images/console/en/serve-test-call.webp" alt="Call example on the serve overview with a test call response from the console" />
+</Frame>
+
+## Auth modes
+
+Each serve has an auth mode that decides which requests it accepts. Check the current mode under **Auth** in the configuration card on the **Overview** tab.
+
+| Auth | Meaning | How it's set |
+|---|---|---|
+| API key | Requests must carry an API key. | The default for serves made from an image. |
+| Console sign-in | Opens only after signing in with an AirCloud account. API keys work too. | Serves made from a template, or serves where you turned on web terminal access. |
+| None | Anyone who knows the address can call it. | Serves made from a release with **Access** set to **Public**. |
+
+You don't choose the auth mode on the serve form or the Settings tab. You can change `auth_mode` (`api_key`, `oidc`, `none`) with `PATCH /endpoints/{endpoint_id}` in the management API. It applies right away, even to a running serve, without a restart. See the [API reference](/api-reference/introduction) for details.
+
+## IP allowlist
+
+With an IP allowlist, a serve accepts requests only from the listed IP ranges. You can set it while creating the serve or on the **Settings** tab, and changes apply right away without a restart.
+
+- Add up to 50 IP addresses or CIDR ranges (for example, `203.0.113.0/24`). Both IPv4 and IPv6 work, and you can add a note to each entry.
+- Click **Add my IP** to add the address you're connecting from.
+- Leave the list empty to allow every IP.
+- An allowed address still needs its API key or sign-in.
+- If your address isn't on the list, **Try it from the console** is blocked too.
+
+## Open extra ports
+
+If you have web apps besides the main port, such as Gradio or TensorBoard, add them as extra ports. Each port gets its own address.
+
+```text
+https://<name>-<port>.port.ap3.aieev.cloud
+```
+
+- Add up to 20 ports between 1 and 65535. Port 22 is reserved for SSH.
+- The app must listen on `0.0.0.0` inside the container. An app that listens only on `127.0.0.1` can't be reached at the address.
+- With no ports listed, every port is open under the serve's auth mode. Once you add a port, only listed ports are open.
+- Changes apply right away without a restart.
+
+Choose **Access** for each port.
+
+| Access | Who can open it |
+|---|---|
+| Private · login | People with access to this serve, after they log in. |
+| Owner only · login | Only you, after you log in. You sign in again every hour. |
+| Public | Anyone with the address, without logging in. Keep apps with personal data or admin pages private. |
+
+## Error responses
+
+When AirCloud rejects a request before it reaches the serve, the response has an `x-aircloud-error` header. Without that header, the response came from the app inside the serve.
+
+The body format depends on the path.
+
+- `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`, `/v1/responses`, `/v1/models`, `/v1/audio/…`: OpenAI format (`{"error": {"message", "type", "code", "param"}}`)
+- Other paths: `application/problem+json` (`type`, `title`, `status`, `detail`, `code`)
+
+Here's the response when no API key is sent:
+
+```json
+{
+  "error": {
+    "code": "invalid_api_key",
+    "message": "No API key in the request. Send your API key in the Authorization header (Authorization: Bearer <key>).",
+    "param": null,
+    "type": "authentication_error"
+  }
+}
+```
+
+| Status | Code | Cause | What to do |
+|---|---|---|---|
+| 401 | `UNAUTHENTICATED` | The API key is missing or wrong. | Check that the key is in the `Authorization: Bearer` header. |
+| 401 | `API_KEY_INACTIVE` | The key is inactive or was deleted. | Activate the key or create a new one. |
+| 401 | `API_KEY_EXPIRED` | The key has expired. | Create a new key. |
+| 403 | `API_KEY_ENDPOINT_NOT_ALLOWED` | This serve isn't in the key's access list. | Edit the key and add the serve under **Access**. |
+| 403 | `PERMISSION_DENIED` | The request came from an address that isn't on the IP allowlist. The response includes the address it came from. | Add that address to the serve's IP allowlist. |
+| 403 | `ORGANIZATION_SUSPENDED` | The organization is suspended. | [Contact us](/docs/support/contact-and-feedback). |
+| 402 | `INSUFFICIENT_BALANCE` | The organization has no credits left. | [Add credits](/docs/console/billing). |
+| 404 | `NOT_FOUND` | The serve ID is wrong or the serve doesn't exist. | Check the serve ID in the address. |
+| 429 | `ENDPOINT_OVERLOADED` | More requests came in than the serve can handle. | Wait for the `Retry-After` header and send again, or [add replicas](/docs/air-container/serve/scaling). |
+| 502, 503 | `UPSTREAM_UNAVAILABLE` | AirCloud couldn't check the request for a moment. | Send it again shortly. |
+
+See all error codes in [Error codes](/docs/reference/error-codes).

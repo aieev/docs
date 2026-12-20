@@ -1,0 +1,126 @@
+---
+title: "Console tour"
+description: "Learn how the console is laid out and where to find each menu."
+icon: "layout-dashboard"
+---
+
+The console has three areas: organization, project, and account. Once you know the layout, you can go straight to the menu you need.
+
+The console lives at [console.ap3.aieev.cloud](https://console.ap3.aieev.cloud/console).
+
+## Layout
+
+The console has a header at the top, a sidebar on the left, and the main content in the middle. The sidebar menus change with where you are.
+
+{/* SCREENSHOT: console-org-overview | /console/overview | 조직 개요 화면. 머리(조직·프로젝트 이름, 통합 검색, 크레딧, 알림 종)와 조직 사이드바가 함께 보이게 */}
+<Frame>
+  <img src="/images/console/en/console-org-overview.webp" alt="Organization overview with the header and organization sidebar" />
+</Frame>
+
+### Organization area
+
+This area covers work that spans the whole organization. Anything managed per organization, such as credits, members, and notifications, lives here.
+
+| Menu | What it does | Who sees it |
+|---|---|---|
+| **Organization Overview** | Shows what needs attention, your credit balance, spend this month, and your projects at a glance | All members |
+| **Members & roles** | Invite members and manage roles and permissions | All members |
+| **Usage Management** | View usage and credit activity for the whole organization | Credit management permission |
+| **Credits & Billing** | Add credits and manage payment methods, payment history, and invoices | Credit management permission |
+| **Long-term Rentals** | Ask about long-term GPU rentals and view your rentals | All members |
+| **Notifications** | Manage notification history, settings, and integrations | All members |
+| **Requests & feedback** | Check the requests and feedback you sent, and replies from our team | All members |
+| **Organization Settings** | Change the organization name, country, and billing settings, or delete the organization | Organization settings or credit management permission |
+
+Menus you don't have permission for don't appear in the sidebar. See [Members and permissions](/docs/console/members) for how permissions work.
+
+### Project area
+
+When you open a project, the sidebar switches to menus for that project's resources.
+
+| Group | Menus |
+|---|---|
+| Basics | **Project Overview**, **Monitoring** |
+| Air Container | **Workspaces**, **Jobs**, **Serve** |
+| Air API | **Models** |
+| Storage | **Volumes** |
+| Management | **Keys**, **Project Settings** |
+
+Project menus also depend on permissions. For example, **Keys** appears only if you have the Manage keys permission. Air API is coming soon, so the **Models** menu shows a "Coming soon" badge. See [Air API](/docs/air-api) for details.
+
+Select **Back to organization** at the top of the sidebar to return to the organization area.
+
+### Account area
+
+Select **Account Settings** in the account menu at the top right to open the account area. Its sidebar has **Account Settings** and **CLI & tokens**. See [Account settings](/docs/console/account) and [CLI and tokens](/docs/console/cli-and-tokens).
+
+## Header
+
+The header stays at the top on every screen.
+
+### Left: where you are
+
+The logo, organization name, and project name show where you are. Select the logo to go to the organization overview. Select ⇅ next to a name to open its menu.
+
+- **Organization menu**: Jump to Overview, Members, Billing, or Settings. An account belongs to only one organization, so there is usually just one.
+- **Switch project**: Lists projects in the order you last opened them. Type in **Find project...** to search, or select **New project** to create one.
+- On a serve, workspace, or job detail screen, its name follows the project name. Use it to jump to another item in the same project.
+
+### Middle: search
+
+See [Use search](#use-search) below.
+
+### Right: credits, notifications, help, and account
+
+| Item | What it does |
+|---|---|
+| Credits | Your organization's credit balance, visible to all members. Select it to see the **Current hourly cost** and, **At this rate**, when the balance runs out |
+| **Air Assistant** | A chat panel where you can ask how to use AirCloud and about your resources. See [Air Assistant](/docs/console/air-assistant) |
+| Notification bell | Shows recent notifications. A red badge shows how many are unread |
+| **Help** | Links to Docs, Discord, Contact, and Send feedback |
+| Account | Your name and email, **Account Settings**, theme, language, and sign out |
+
+**Add credits**, auto top-up settings, and **View usage** in the credits menu appear only for people with the credit management permission. Postpaid organizations see **Usage to be invoiced** and **View invoices** instead of a balance. While a long-term rental is active, the number of reserved GPUs and "Not billed" also appear.
+
+## Use search
+
+Search finds resources, menus, and docs across the console in one place, and runs common actions right away.
+
+Select the **Search** box in the middle of the header, or press the shortcut.
+
+| OS | Shortcut |
+|---|---|
+| macOS | ⌘K |
+| Windows, Linux | Ctrl+K |
+
+{/* SCREENSHOT: console-search | /console/overview | ⌘K로 연 통합 검색 창. 검색어를 넣어 결과 종류 칩과 빠른 실행 목록이 함께 보이게 */}
+<Frame>
+  <img src="/images/console/en/console-search.webp" alt="Search dialog with result type chips and quick actions" />
+</Frame>
+
+### What you can find
+
+Search serves, workspaces, jobs, volumes, projects, models, keys (API keys and SSH keys), members, rentals, requests, and your feedback by name. Console menus and docs are included too. When results span several types, select a chip at the top to show one type only.
+
+For very large lists, search scans only part of the list and shows a "partial" badge. If you can't find something, search again on that list's own screen.
+
+### Quick actions
+
+You can start these right from search.
+
+- Create a serve, create a workspace, create a job
+- Create a project, invite members
+- Issue an API key, register an SSH key, create a volume
+
+If an action needs a project or serve, you pick one in the next step. Shortcuts to Documentation Home, Discord Community, Contact Us, Billing History, Organization Settings, Add credits, and notification integrations are also there.
+
+When you type a query, an "Ask" item appears at the bottom. Select it to send that query to Air Assistant.
+
+Items you opened recently appear again in search. Select **Clear** to remove them.
+
+## Get help
+
+- **Help** › **Docs**: Opens this documentation site.
+- **Help** › **Discord**: Ask the community.
+- **Help** › **Contact**: Opens the [contact page](https://www.aieev.com/contact).
+- **Help** › **Send feedback**: Leave feedback. Replies from our team appear in [Requests and feedback](/docs/console/requests).

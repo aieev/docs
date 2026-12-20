@@ -1,52 +1,67 @@
 ---
-title: "Account Settings"
-icon: "user-cog"
-description: "Manage your profile, password, and email preferences"
+title: "Account settings"
+description: "Change your name, password, language and theme, and email preferences, or delete your account."
 ---
 
-**Account Settings** covers the settings that belong to you personally, not to the Organization. Open it from your profile in the console header.
+Account settings apply only to you. Select **Account Settings** in the account menu at the top right to open them.
 
-## Profile Name
+{/* SCREENSHOT: account-settings | /console/account/settings | 계정 설정 화면. 프로필, 로그인(로그인 수단), 화면, 이메일 수신 칸이 차례로 보이게 */}
+<Frame>
+  <img src="/images/console/en/account-settings.webp" alt="Account settings with profile, sign-in, display and email preferences" />
+</Frame>
 
-The first and last name shown across the console and in notification emails.
+## Change your name
 
-## Password
+Under **Profile**, change your **First Name** and **Last Name**, then save. Your name is shown in the console and in notification emails.
 
-Enter your current password, then set a new one.
+## Check your sign-in details
 
-| Requirement | Value |
-| :-- | :-- |
-| Length | At least 8 characters |
-| Composition | At least 2 of: letters, numbers, special characters |
+**Sign-in** shows your account's email and sign-in methods.
+
+- Your email and login ID are account identifiers, so you can't change them yourself. If you need to, [contact us](/docs/support/contact-and-feedback).
+- **Sign-in methods** shows whether you have a password ("Set" or "None") and which Google or GitHub accounts are connected.
+
+## Change your password
+
+1. Under **Sign-in**, select **Change password**.
+2. Enter your **Current password**, **New password**, and **Confirm new password**. The new password needs at least 8 characters, with 2 or more of: letters, numbers, special characters.
+3. Select **Change password**.
+
+After you change your password, every device including this one is signed out shortly for security. Select **Sign in again** and sign in with your new password.
+
+| Message | What to do |
+|---|---|
+| Your current password is incorrect | Check your current password |
+| The password does not meet the requirements | Use at least 8 characters with 2 or more of: letters, numbers, special characters |
+| The new password is the same as your current one | Choose a different password |
+| Too many attempts | Try again later |
+
+Accounts created with Google or GitHub have no password to change here. Manage it on that service instead.
+
+If you forgot your password, sign out and select **Forgot Password?** on the sign-in screen to get a reset email.
+
+## Change language and theme
+
+Change these under **Display**.
+
+- **Language**: 한국어, English
+- **Theme**: Follow system, Light, Dark
+
+You can also change theme and language from the account menu.
+
+## Get product news by email
+
+Turn on **Receive marketing information** under **Email preferences** to get emails about new features, promotions, and events. Changes are saved immediately.
+
+This setting covers only news emails. Choose notification emails, such as serve failures and credits, in your [notification](/docs/console/notifications) settings.
+
+## Delete your account
 
 <Warning>
-  After the password changes, every device — including the one you are on — is signed out shortly afterward. Sign in again with the new password.
+Deleting your account permanently removes it and its data. It can't be undone.
 </Warning>
 
-If you signed up through social login (for example GitHub), there is no AirCloud password to change. Manage it on that service instead.
+1. At the bottom, under **Account Withdrawal**, select **Withdraw Account**.
+2. In "Confirm Account Withdrawal", select **Withdraw Account** again.
 
-## Email Preferences
-
-Choose whether to receive marketing email about new features, promotions, and events. The change is saved immediately.
-
-This is separate from notification email. Which product notifications reach your inbox is configured on the [Notifications](/docs/console/notifications) page, and transactional email — invitations, receipts, and invoices — is always sent.
-
-## Account Withdrawal
-
-Withdrawing permanently deletes your account and removes your data from the organizations and projects you belong to.
-
-<Warning>
-  If you are the last Owner of your Organization, withdrawing **also deletes the Organization**. To keep it, transfer ownership to another member first. See [Deleting an Organization](/docs/console/organization-deletion).
-</Warning>
-
-## Related Documentation
-
-<Columns cols={2}>
-  <Card title="Notifications" icon="bell" href="/docs/console/notifications" cta="Configure notifications" arrow="true">
-    Choose what you get notified about, and where.
-  </Card>
-
-  <Card title="Deleting an Organization" icon="triangle-alert" href="/docs/console/organization-deletion" cta="View Guide" arrow="true">
-    What has to be settled first, and what is removed.
-  </Card>
-</Columns>
+If you're the last owner of your organization, the organization is deleted too, after the same checks as deleting an organization. To keep the organization, select **Go to Members** first and make another member an owner. See [Delete or leave an organization](/docs/console/organization-deletion).

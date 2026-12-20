@@ -1,42 +1,95 @@
 ---
-title: "Air Container"
-description: "컨테이너 이미지를 배포하고 운영하는 방법"
+title: "Air Container 개요"
+description: "워크스페이스, 작업, 서브 중 무엇을 쓸지 고르고, 셋을 이어서 쓰는 흐름을 알아봐요."
 icon: "box"
 ---
 
-Air Container는 사용자가 직접 준비한 컨테이너 이미지를 AirCloud에 배포하고 운영할 수 있는 워크로드입니다. 런타임, 의존성, 포트, 환경 변수, 리소스, 오토스케일링 설정을 직접 제어해야 하는 경우에 적합합니다.
+Air Container는 GPU에서 컨테이너를 띄워 개발하고, 학습을 돌리고, 모델을 배포하는 기능이에요. 이 페이지를 읽으면 워크스페이스, 작업, 서브 중 무엇을 쓸지 고를 수 있어요.
 
-## 이런 경우에 적합합니다
+## 세 가지 실행 방식
 
-- 자체 모델 서버나 애플리케이션 이미지를 배포하려는 경우
-- GPU 스펙과 Replica 수를 직접 설정해야 하는 경우
-- Autoscaling과 Scheduled Scaling을 함께 운영하려는 경우
-- Air API보다 높은 수준의 운영 제어가 필요한 경우
-
-## Air Container로 할 수 있는 일
-
-<CardGroup cols={3}>
-  <Card title="컨테이너 배포" icon="container" href="/docs/ko/air-container/deploy-a-container">
-    Docker, GCP, AWS ECR, GitHub  등 다양한 레지스트리의 이미지를 배포합니다.
+<Columns cols={3}>
+  <Card title="워크스페이스" icon="code" href="/docs/ko/air-container/workspaces/create">
+    JupyterLab, VS Code 같은 GPU 개발 환경이에요. 직접 중지할 때까지 켜져 있어요.
   </Card>
-
-  <Card title="시작·정지·재시작" icon="power" href="/docs/ko/air-container/container-management">
-    필요에 따라 컨테이너를 시작, 정지, 재시작해 운영 비용을 효율적으로 관리합니다.
+  <Card title="작업" icon="list-check" href="/docs/ko/air-container/jobs/create">
+    학습, 평가처럼 끝나는 실행이에요. 명령이 끝나면 알아서 멈춰요.
   </Card>
-
-  <Card title="오토스케일링 및 스케줄링" icon="activity" href="/docs/ko/air-container/autoscaling-and-scheduling">
-    트래픽에 따른 자동 확장과 시간 기반 스케줄링 설정으로 컨테이너를 운영합니다.
+  <Card title="서브" icon="server" href="/docs/ko/air-container/serve/create">
+    모델이나 앱을 계속 켜 두고 엔드포인트로 호출해요.
   </Card>
+</Columns>
 
-  <Card title="모니터링" icon="radar" href="/docs/ko/air-container/monitoring">
-    GPU 사용량, 로그, 설정 등을 실시간으로 모니터링하고 문제를 빠르게 진단합니다.
-  </Card>
+## 무엇을 쓸지 고르기
 
-  <Card title="접속 및 연결" icon="terminal" href="/docs/ko/air-container/access-and-connect">
-    Web Terminal, aircloud CLI, SSH로 실행 중인 컨테이너에 접속합니다.
-  </Card>
+| 이런 일을 하고 싶다면 | 이걸 쓰세요 |
+|---|---|
+| 노트북을 열고 코드를 고쳐 가며 실험하고 싶어요 | 워크스페이스 |
+| 학습을 걸어 두고 끝나면 결과만 받고 싶어요 | 작업 |
+| 같은 처리를 매일 정해진 시각에 돌리고 싶어요 | 작업(정기 실행) |
+| 다른 서비스가 내 모델을 API로 불러 써야 해요 | 서브 |
+| 공개된 컨테이너 이미지나 Hugging Face 모델을 바로 띄우고 싶어요 | 서브 |
 
-  <Card title="영구 볼륨" icon="database" href="/docs/ko/air-container/shared-storage">
-    컨테이너를 중지하거나 재시작해도 데이터를 영구적으로 보존합니다.
+## 이어서 쓰는 흐름
+
+세 가지는 따로 써도 되고, 워크스페이스에서 시작해 이어서 써도 돼요.
+
+```text
+워크스페이스 ──(릴리즈 만들기)──▶ 릴리즈 ──┬──▶ 작업 실행
+  코드 작성, 패키지 설치              고정된 사본    └──▶ 서브 배포
+```
+
+1. 워크스페이스에서 코드를 짜고 필요한 패키지를 설치해요.
+2. 잘 돌아가면 **릴리즈**를 만들어 `/workspace`를 그대로 고정해요.
+3. 릴리즈로 작업을 실행하거나 서브를 배포해요. 개발할 때와 같은 코드와 패키지로 돌아가요.
+
+워크스페이스에서 계속 고쳐도 릴리즈는 바뀌지 않아요. 고친 내용을 반영하려면 [새 릴리즈를 만들어](/docs/ko/air-container/workspaces/releases) 다시 실행하거나 배포해 주세요.
+
+## 셋 모두에 해당하는 것
+
+### GPU 고르기
+
+만들기 화면의 GPU 카드에서 메모리(VRAM), 시간당 요금, 가용성을 함께 볼 수 있어요. 가용성은 **넉넉해요**, **조금 남았어요**, **거의 없어요**, **지금은 없어요**로 보여요.
+
+자리가 없는 GPU도 고를 수 있어요. 워크스페이스와 서브는 만들어 두면 자리가 나는 대로 시작하고, 시작하기 전에는 GPU 요금이 나가지 않아요. 작업은 15분 안에 자리가 나지 않으면 실패로 끝나요. 자리가 나면 알림을 받으려면 **자리 나면 알림 받기**를 눌러 주세요.
+
+### 볼륨
+
+컨테이너 디스크에 쓴 파일은 멈추면 사라져요. 남겨야 하는 코드, 데이터, 결과는 [볼륨](/docs/ko/storage/volumes)에 두세요. 워크스페이스는 `/workspace` 볼륨이 기본으로 붙고, 작업과 서브에는 필요한 볼륨을 붙일 수 있어요.
+
+### 과금
+
+| 대상 | 요금 |
+|---|---|
+| 워크스페이스, 서브 | 켜져 있는 동안 시간당 GPU 요금 |
+| 작업 | 10분 단위(최소 10분), 끝나면 멈춰요 |
+| 볼륨 | 만든 용량 기준, 꺼져 있어도 나가요 |
+
+GPU별 시간당 요금은 [GPU와 요금](/docs/ko/reference/gpu-and-pricing)에 있어요. 워크스페이스나 서브를 시작하려면 조직 잔액이 100 C 이상 있어야 해요.
+
+### 상태
+
+| 상태 | 뜻 |
+|---|---|
+| 대기중 | 꺼져 있어요. GPU 요금이 나가지 않아요. |
+| 시작중 | 장비를 배정받고 컨테이너를 띄우고 있어요. |
+| 실행중 | 켜져 있어요. 요금이 나가요. |
+| 중지중 | 멈추는 중이에요. |
+| 업데이트중 | 바꾼 설정을 적용하고 있어요. |
+| 배포 실패 | 시작하지 못했어요. 개요의 오류 카드에서 원인을 확인해 주세요. |
+| 비정상 | 켜져 있지만 응답하지 않아요. |
+
+상태별 자세한 설명은 [상태](/docs/ko/reference/status)에 있어요. 막혔을 때는 [문제 해결](/docs/ko/air-container/troubleshooting)을 봐 주세요.
+
+## 접속하기
+
+워크스페이스는 브라우저의 웹 IDE와 웹 터미널로 바로 열 수 있어요. 내 컴퓨터의 터미널, VS Code, Cursor에서 들어가려면 SSH를 쓰세요.
+
+<Columns cols={2}>
+  <Card title="워크스페이스에 접속하기" icon="plug" href="/docs/ko/air-container/workspaces/connect">
+    웹 IDE, 웹 터미널, 추가 포트로 들어가 보세요.
   </Card>
-</CardGroup>
+  <Card title="SSH로 접속하기" icon="terminal" href="/docs/ko/air-container/ssh">
+    SSH 키를 등록하고 내 컴퓨터에서 접속해 보세요.
+  </Card>
+</Columns>

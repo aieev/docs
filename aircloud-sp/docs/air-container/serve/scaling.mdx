@@ -1,0 +1,154 @@
+---
+title: Replicas and scaling
+description: Fix a serve's replica count or scale it with traffic, and schedule different counts for set times.
+---
+
+A replica is one container running the serve. More replicas take more requests at once, and you're billed for the replicas that are running. Read this page to fix the replica count or switch to autoscaling, and to change the count only at set times, such as business hours.
+
+## The Scaling tab
+
+The **Scaling** tab on the serve detail page has three cards.
+
+- The top card: shows how many replicas are running now, the current setting, and the expected cost. Click **View recent changes** to see, newest first, how the replica count went up and down, setting changes, and schedule windows that started or ended in the last 7 days.
+- **Replicas**: the base setting you normally use.
+- **Schedules**: settings to use instead of the base setting for set periods.
+
+## Fixed and autoscaling
+
+Choose a mode on the **Replicas** card.
+
+| Mode | What it does | Good for |
+|---|---|---|
+| **Fixed** | Always runs the same number. Cost stays the same. | Steady traffic, or when you want a fixed cost |
+| **Autoscaling** | Adds and removes replicas within a min–max range as traffic changes. | Traffic that changes a lot over time |
+
+You can set the replica count within your organization's GPU limit, shown on the card as "Up to N for your organization". If the limit is 1, autoscaling isn't available.
+
+<Note>
+For now, the minimum can't be 0 replicas. A serve with a persistent volume can't scale to 0 either. If a template sets the replica count, you can't change it here.
+</Note>
+
+## Change the replica count
+
+<Steps>
+  <Step title="Set the mode and count">
+    On the **Replicas** card of the **Scaling** tab, choose **Fixed** or **Autoscaling**. For fixed, set the count. For autoscaling, set **Min** and **Max**.
+  </Step>
+  <Step title="Choose the scale-up trigger">
+    If you chose autoscaling, set the **Scale-up trigger**. See [Choose the scale-up trigger](#choose-the-scale-up-trigger) below.
+  </Step>
+  <Step title="Save">
+    Check the summary sentence under the card and save.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: serve-scaling-replicas | /console/projects/:id/services/:serviceId/scaling | 레플리카 수 카드에서 오토스케일링을 고르고 최소·최대와 늘리는 기준이 보이게 */}
+<Frame>
+  <img src="/images/console/en/serve-scaling-replicas.webp" alt="Replica count card on the serve Scaling tab with autoscaling min, max and trigger" />
+</Frame>
+
+### When changes apply
+
+| What you change | Running serve | Stopped serve |
+|---|---|---|
+| Count, range, scale-up trigger, advanced settings | Applies as soon as you save. Running replicas don't restart. | Applies from the next start. |
+| Fixed ↔ autoscaling | Redeploys. Requests are briefly not served while replicas restart. Confirm in the "Redeploy and save?" dialog. | Applies from the next start. |
+
+You can also change the replica count with the management API. For a running serve with autoscaling off, send `num_replicas` (1–100) to `POST /endpoints/{endpoint_id}/scale`. See the [API reference](/api-reference/introduction) for details.
+
+## Choose the scale-up trigger
+
+The scale-up trigger is how many requests one replica takes on at once. When each replica has more unfinished requests than this on average, another replica is added. Concurrent requests include both requests a replica is handling and requests waiting in line. A streaming response counts until its last token is sent.
+
+| Trigger | Fits | Value |
+|---|---|---|
+| **Batches requests** | LLM servers such as vLLM, TGI, and SGLang | 70% of the most requests the server handles at once, from the start command (`--max-num-seqs`, etc.). 20 if it can't be found. |
+| **Handles a few at once** | A model run directly on FastAPI or Flask | 2 |
+| **Handles one at a time** | Servers that process requests in order, such as image or audio generation | 1 |
+| **Custom** | When you've measured your own value | 0.5 or more |
+
+The number of replicas needed is calculated like this:
+
+```text
+Replicas needed = total concurrent requests ÷ target (rounded up)
+```
+
+For example, with a target of 4 and 12 concurrent requests, 3 replicas are needed. If that's more than the max, it scales up only to the max. When the gap is large, it adds replicas over a few steps rather than all at once.
+
+### Measure it yourself
+
+The most accurate trigger is one you measure.
+
+1. Set replicas to fixed 1.
+2. Send concurrent requests in steps such as 1, 2, 4, 8, 16. Load testing tools like k6 or Locust make this easy.
+3. Find the concurrency just before response time (time to first token for an LLM) goes past what you accept.
+4. Use 70–80% of that as the target.
+
+While testing, watch GPU utilization and p90 latency together on the **Metrics** tab. If the target is too low, replicas are added quickly, cost a lot, and GPU utilization shows low. If it's too high, response times grow first during a spike, and replicas come only after.
+
+## Scale-down wait and advanced settings
+
+**Scale-down wait** sets how long requests must stay below the target before replicas are removed. Choose 1, 5, 10, or 30 minutes, or enter your own value. The default is 10 minutes. Keep it longer than a replica takes to start. If it's shorter, the serve keeps scaling up and down and pays the startup time each time.
+
+Open **Advanced** for finer control.
+
+| Group | Items | Description |
+|---|---|---|
+| Reaction speed | Wait before scaling up, Scale-up step, Scale-down step | How quickly and by how much replicas are added or removed once the threshold is crossed. |
+| Measurement | Metrics interval, Averaging window | How the request load used for scaling decisions is measured. |
+| Overflow | Queue limit, Overflow response code, Retry-After | How many requests (1 to 10,000) to hold while replicas start, and whether to turn away the rest with `429` or `503`. Retry-After is the value (0 to 3,600 seconds) sent in the `Retry-After` header. |
+
+## Schedule replica changes
+
+With a schedule, the serve runs with a different replica setting for set periods instead of the base setting, then returns to the base setting. Times are in Korea time (KST).
+
+For example:
+
+- Weekdays 09:00–18:00 → Autoscaling 2–5
+- Daily 22:00–06:00 next day → Fixed 1
+
+<Steps>
+  <Step title="Open the schedule dialog">
+    On the **Schedules** card of the **Scaling** tab, click **Add Schedule**.
+  </Step>
+  <Step title="Set when it applies">
+    Choose a mode under **When** and set the time.
+
+    - **Days and time**: pick days and a start and end time. Use **Every day**, **Weekdays**, or **Weekends** to pick days at once. If the end time is earlier than the start, it ends the next day.
+    - **Once**: pick a start date and time and an end date and time.
+    - **Custom (CRON)**: enter the start time as a cron expression (minute hour day month weekday) and set the **Length**.
+
+    For a repeating schedule, you can also set a **Period**. The default is **No end date**.
+  </Step>
+  <Step title="Set replicas and a name">
+    Under **Replicas**, set the mode, count, and **Scale-up trigger** for this period, and enter a **Name**. The name must not match another schedule.
+  </Step>
+  <Step title="Check the next windows and add it">
+    Check when it will actually apply under **Next windows** at the bottom of the dialog, then click **Add Schedule**.
+  </Step>
+</Steps>
+
+Schedules follow these rules:
+
+- A window must be at least 5 minutes and no longer than a year. You can't create one in the past.
+- It can't overlap another schedule. One schedule starting exactly when another ends doesn't count as an overlap.
+- In a repeating schedule, each window must end before the next one starts.
+
+### How schedules apply
+
+- When a window starts or ends, the setting changes within a minute. If applying fails, it retries every minute, and you can see the reason under **Last applied** in the schedule table.
+- If the base setting and the schedule use different modes (fixed or autoscaling), the serve redeploys whenever a window starts or ends. Each time, requests are briefly not served while replicas restart.
+- Even while the serve is stopped, a schedule window still updates its settings. When you start it, it runs with the settings in effect then.
+- If you change the base setting while a window is active, your change applies after the window ends.
+- If you delete a schedule while its window is active, the serve returns to the base setting right away.
+
+The schedule table shows **When**, **Name**, **Changes To**, **Next window**, **Last applied**, and **On** for each schedule. The weekly timeline above it shows the base setting, schedule windows, and the actual replica count together. Use the schedule menu to **Edit** or **Delete** a schedule, and the switch to turn it on or off.
+
+## When the GPU limit isn't enough
+
+If your organization's GPU limit is too low to start the serve with the number you set, the "Not Enough Available Replicas" dialog appears.
+
+- To start with as many as you can now, click **Start with N**. It changes the replica count to that number and starts.
+- To raise the limit, click **Request more replicas**. You can follow the request in [Requests and feedback](/docs/console/requests).
+
+Stopping another running serve or lowering its replica count also frees up the limit.

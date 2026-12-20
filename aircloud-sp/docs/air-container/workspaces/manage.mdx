@@ -1,0 +1,88 @@
+---
+title: "Manage a workspace"
+description: "Start and stop a workspace, change its package environment and settings, and delete it when you're done."
+---
+
+After you create a workspace, keep it on only when you need it, change its settings and package environment, and delete it when you're done. This page explains how each action affects `/workspace` and your charges.
+
+## Start and stop
+
+Use the buttons at the top of the workspace page.
+
+| Button | What it does | `/workspace` |
+|---|---|---|
+| **Start workspace** | Gets a machine and brings up the container. You need at least 100 C. | Attached as it was |
+| **Stop workspace** | Stops the container and the GPU charges. Open notebooks and terminals disconnect. | Kept |
+| **Restart workspace** | Stops and starts again with the current settings. Appears when something is wrong. Unsaved notebook changes are lost. | Kept |
+
+<Warning>
+Files outside a volume (`/tmp`, the home folder, and so on) are on the container disk and are lost when it stops. If some files exist only on the container disk, you get a warning when you stop. Move files you need to `/workspace` or an attached volume first. To stop anyway, select **Stop anyway**.
+</Warning>
+
+### It doesn't stop by itself
+
+A workspace doesn't stop on its own when idle. GPU charges continue while it's on, so stop it when you're done.
+
+The exception: when a prepaid organization's balance drops below zero, running workspaces, serves, and jobs stop automatically, and you get a notification and email. Add credits, then start them again.
+
+## Tour the detail tabs
+
+| Tab | What you'll find |
+|---|---|
+| **Overview** | Current status, cost of this run, GPU utilization, ways to connect, storage, recent releases |
+| **Metrics** | Resource usage charts such as GPU, CPU, and memory |
+| **Logs** | A record of each start and the container output |
+| **Environment** | Packages installed from your environment file and the install result |
+| **Releases** | Releases made from this workspace. [Create a release](/docs/air-container/workspaces/releases) |
+| **Settings** | Name, run settings, resources, network and access |
+
+A workspace always has one replica, so it has no Scaling tab.
+
+## Manage the package environment
+
+The **Environment** tab shows the packages installed from your environment file (`uv.lock`, `pyproject.toml`, `requirements.txt`) and the last install result. Packages are installed in `/workspace/.venv`, so they stay across restarts.
+
+| Action | What it does |
+|---|---|
+| **Apply now** | Installs the packages in your environment file now. The workspace must be running. |
+| **Save current state to file** | Writes packages you installed by hand in a terminal to your environment file, so the same packages come back when the environment is reinstalled. |
+| **Reset environment** | Deletes only `/workspace/.venv` and installs your environment file again. Code and data stay; packages not saved to the file are gone. |
+
+To do the same from the workspace terminal, copy a command from **Terminal commands** and run it. Results show up on this tab within 30 seconds.
+
+If you see **Last install failed**, the workspace is running with the packages installed before. Fix the error, then apply again.
+
+## Change settings
+
+Make changes on the **Settings** tab and save with the bar at the bottom. The save bar also tells you when each change applies.
+
+| Workspace state | When changes apply |
+|---|---|
+| Running | Name and tags change right away. Anything else restarts the workspace, so open notebooks and terminals disconnect. |
+| Stopped | Name and tags apply right away; everything else applies the next time it starts. |
+
+- You can't change the GPU after the workspace is created. If you need a different GPU, create a new workspace.
+- Values set by the template show "Set by the workspace template, so it can't be changed." and can't be changed.
+- You can change the volume after you stop the workspace.
+
+## Delete a workspace
+
+<Steps>
+  <Step title="Stop the workspace">
+    You can't delete a running workspace. Select **Stop workspace** first.
+  </Step>
+  <Step title="Delete it">
+    Select **Delete workspace** in the more menu at the top of the page. A deleted workspace can't be restored.
+  </Step>
+  <Step title="Delete the volume if you don't need it">
+    Deleting the workspace keeps its `/workspace` volume, and volume charges continue. Delete volumes you no longer need separately from [Volumes](/docs/storage/volumes).
+  </Step>
+</Steps>
+
+Releases made from this workspace stay after you delete it.
+
+## Check charges
+
+A workspace is billed at the GPU's hourly price while it runs. The overview shows **This run so far** while it's running, and the **Last run** cost while it's off. Volumes are billed separately, even while it's off.
+
+See [Usage](/docs/console/usage) for your organization's total usage and [GPUs and pricing](/docs/reference/gpu-and-pricing) for prices per GPU.

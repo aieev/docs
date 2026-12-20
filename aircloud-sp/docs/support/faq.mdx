@@ -1,31 +1,102 @@
 ---
 title: "FAQ"
-description: "Frequently asked questions about AirCloud"
+sidebarTitle: "FAQ"
+description: "Common questions about accounts, pricing, balance, keys, GPUs and volumes."
 icon: "messages-square"
 ---
 
+Here are answers to questions people often ask while using AirCloud. If you can't find yours, let us know through [Contact and feedback](/docs/support/contact-and-feedback).
+
+## Accounts and environments
+
 <AccordionGroup>
-  <Accordion title="What should I do first to start using AirCloud?">
-    Start by creating an account, generating a secret key, and either deploying a container via **Air Container** or calling an AI model via **Air API**. The [Quickstart](/docs/get-started/quickstart) guide walks through the full process.
+  <Accordion title="Can I sign in with my existing AirCloud account">
+    The new AirCloud (`console.ap3.aieev.cloud`) and the existing AirCloud (`ap-1.aieev.cloud:3000`) use separate accounts and credits. If you are new to the new AirCloud, sign up and create an organization. Credits you added in the existing AirCloud can't be used in the new one.
   </Accordion>
 
-  <Accordion title="Are credits required to use AirCloud?">
-    Yes. AirCloud uses a prepaid credit system. Credits are shown with the unit **C**, and for organizations in the KRW region 1 C equals KRW 1 of supply price. You need to top up credits before you can deploy containers or call APIs.
+  <Accordion title="Which address do the management API and CLI use">
+    The new AirCloud's management API is at `https://api.ap3.aieev.cloud/external/api/v1`. `aircloud-cli` 0.3 and later use this address by default. If you set the existing AirCloud's address (`external.aieev.cloud:5000`), change it. See [Get started with the CLI](/docs/cli/index).
+  </Accordion>
+</AccordionGroup>
+
+## Pricing and balance
+
+<AccordionGroup>
+  <Accordion title="When am I charged">
+    You're charged while things are on. Serves and workspaces are charged for the time they're on, jobs for the time they run in 10-minute units, and volumes for their created size each day. Usage is measured every 10 minutes and deducted from your credits. See [GPUs and pricing](/docs/reference/gpu-and-pricing#how-usage-is-billed).
   </Accordion>
 
-  <Accordion title="Can I view a secret key again after it's been generated?">
-    No. A secret key can only be viewed at the moment it is created. If you lose a key, delete it and generate a new one from the console.
+  <Accordion title="Am I charged for a stopped serve">
+    Not for the GPU. If a volume is attached to the serve, the volume is charged until you delete it.
   </Accordion>
 
-  <Accordion title="Why doesn't my container start running immediately after deployment?">
-    After deployment, a container goes through image pulling and initialization before entering **Running** state. This may take a few minutes depending on image size and GPU availability. If the container transitions to **Deploy Failed**, check the logs for the specific error.
+  <Accordion title="What happens when my balance drops below zero">
+    For prepaid organizations, the balance is checked every 5 minutes. When it is below zero, all of the following happen at once.
+
+    - Running jobs are cancelled.
+    - Serves and workspaces that are on are stopped.
+    - The organization's volumes are frozen.
+    - If anything was stopped, we notify you in the console and by email.
+    - Auto top-up and low-balance alerts are turned off.
+
+    When you add credits and the balance is zero or more, the volumes are released. Start your serves and workspaces again after adding credits, and turn auto top-up and low-balance alerts back on. Postpaid organizations aren't stopped when the balance drops below zero.
   </Accordion>
 
-  <Accordion title="What is the difference between Autoscaling and Scheduled Scaling?">
-    **Autoscaling** adjusts the replica count automatically in response to real-time traffic. **Scheduled Scaling** sets replica counts on a fixed schedule — useful for predictable traffic patterns like business hours. See the [Autoscaling and Scheduling](/docs/air-container/autoscaling-and-scheduling) guide for configuration details.
+  <Accordion title="How do I add credits">
+    Open **Billing** from the organization menu and use the **Add credits** tab. You need billing permission in the organization. With auto top-up on, your saved card is charged whenever the balance falls below the amount you set. See [Credits and billing](/docs/console/billing).
+  </Accordion>
+</AccordionGroup>
+
+## Keys and authentication
+
+<AccordionGroup>
+  <Accordion title="The management API returns 403 for my API key">
+    Project API keys (`sk-…`) are only for calling serves. Sending one to the management API returns a 403 `USER_TOKEN_REQUIRED` error. For the management API and the CLI, use a login token from `aircloud login` or a personal token (`acpat_…`). See [Authentication](/docs/get-started/authentication).
   </Accordion>
 
-  <Accordion title="Where can I get help?">
-    Check the [Troubleshooting](/docs/air-container/troubleshooting) guide for common issues. For direct support, use the chat widget in the console or contact us at [support@aieev.com](mailto:support@aieev.com).
+  <Accordion title="Can I see my secret key again">
+    No. A secret key is shown only once, when you create it. If you lose it, [create a new key](/docs/project/keys) and delete the old one.
+  </Accordion>
+
+  <Accordion title="My personal token stopped working">
+    Personal tokens expire 30 days after you create them. They work only in the project they were created for, so using one in another project returns 403 `PERMISSION_DENIED`. [Create a new token](/docs/console/cli-and-tokens).
+  </Accordion>
+</AccordionGroup>
+
+## GPUs and running
+
+<AccordionGroup>
+  <Accordion title="The GPU I picked has no availability">
+    The GPU cards on the create screen show current availability. When nothing is free, try the following.
+
+    - A serve waits for a free machine and deploys automatically.
+    - A job waits 15 minutes for a GPU. If none frees up, it fails without charge.
+    - Pick another GPU, or request the GPU you need in [Requests](/docs/console/requests).
+
+    See [GPUs and pricing](/docs/reference/gpu-and-pricing).
+  </Accordion>
+
+  <Accordion title="I can't start more replicas">
+    Your organization has a [limit](/docs/reference/gpu-and-pricing#replica-limits) on how many replicas can run at once. In the **Not Enough Available Replicas** dialog, start as many as you can or choose **Request more replicas**.
+  </Accordion>
+
+  <Accordion title="My serve is Running but requests fail">
+    Without a health check path, a serve can become Running before your app is ready to take requests. Set a health check path and check the serve's logs for errors. See [Container runtime](/docs/reference/container-runtime-reference#health-checks) and [Troubleshooting](/docs/air-container/troubleshooting).
+  </Accordion>
+</AccordionGroup>
+
+## Volumes and data
+
+<AccordionGroup>
+  <Accordion title="How long is volume data kept">
+    Until you delete the volume. Stopping or restarting the serve or workspace it is attached to doesn't touch the data on the volume. Deleting a workspace keeps its `/workspace` volume.
+  </Accordion>
+
+  <Accordion title="My files disappeared after a restart">
+    Files saved outside a volume path are lost on a restart or stop. Save files you need to keep on a [volume path](/docs/reference/container-runtime-reference#storage-paths). In a workspace, `/workspace` is a volume.
+  </Accordion>
+
+  <Accordion title="My volume has a Frozen badge">
+    Volumes are frozen when a prepaid organization's balance drops below zero. They are released once you add credits and the balance is zero or more.
   </Accordion>
 </AccordionGroup>

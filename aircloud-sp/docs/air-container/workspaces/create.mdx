@@ -1,0 +1,93 @@
+---
+title: "Create a workspace"
+description: "Choose a template and a GPU to create a GPU development environment such as JupyterLab or VS Code."
+---
+
+A workspace is a GPU development environment where you write and run code yourself. Follow this page to choose a template and a GPU, create a workspace, and start it right away.
+
+## Before you start
+
+- A project to create the workspace in
+- At least 100 C in your organization to start it. You can create one without a balance.
+
+## Create a workspace
+
+<Steps>
+  <Step title="Open the create page">
+    In the project menu, go to **Air Container** › **Workspaces** and select **Create workspace**. You can also select **Open workspace** in the project overview.
+  </Step>
+  <Step title="Choose an environment">
+    Under **Compute type**, choose GPU or CPU, then choose a template. In the **Choose a template** dialog, pick a use and then a version. The version sets Python, CUDA, interfaces, and compatible GPUs.
+
+    | Use | Templates you'll find |
+    |---|---|
+    | Frameworks | Deep learning frameworks such as PyTorch |
+    | Image generation | Image generation tools such as ComfyUI |
+    | LLM | Environments for language model experiments |
+    | Base | A base environment where you install only what you need |
+
+    Each template sets the interface you open in the browser (JupyterLab, VS Code, or ComfyUI). Check the page for the templates available in your project.
+
+    To start from a GitHub repository or notebook, select **Import** and paste the address. Only the files are downloaded to `/workspace`. You review and install packages from the overview after the workspace is created.
+  </Step>
+  <Step title="Choose a GPU">
+    Each GPU card shows memory (VRAM), hourly price, RAM, vCPU, and availability. Choose a **Model size** to get a recommendation: the cheapest GPU that fits the model and is available now.
+
+    GPUs that don't work with the template are folded under **GPUs you can't pick**. You can't change the GPU after the workspace is created, so choose carefully.
+
+    {/* SCREENSHOT: workspace-create-form | /console/projects/<project_id>/workspaces/create | 템플릿을 고른 뒤의 만들기 화면. 개발 환경 카드, GPU 카드(요금·가용성), 오른쪽 요약과 예상 비용이 보이게 */}
+    <Frame>
+      <img src="/images/console/en/workspace-create-form.webp" alt="Create workspace screen with the dev environment, GPU cards, summary and estimated cost" />
+    </Frame>
+  </Step>
+  <Step title="Review settings">
+    **Review settings** is filled in by the template. Select **Change** only on what you want to change. Each option is described under **Settings** below.
+  </Step>
+  <Step title="Check the cost and create">
+    The summary on the right shows the **Estimated cost** per hour, day, and 30 days. This is the GPU charge while it runs; volumes are billed separately.
+
+    | Button | What it does |
+    |---|---|
+    | **Create and start** | Starts as soon as it's created. |
+    | **Create and start when available** | Appears when no GPU is free. It starts as soon as one frees up, and GPU charges don't apply before that. |
+    | **Create without starting** | Creates it in the Stopped state. Start it later with **Start workspace** on its page. |
+
+    If something is missing, the summary says **Fill in** followed by what's missing.
+  </Step>
+</Steps>
+
+## Settings
+
+| Option | Description |
+|---|---|
+| **Storage** | Create a new `/workspace` volume (30 GB by default, 1–1000 GB) or attach an existing one. The path is fixed at `/workspace`. Use **Add volume** to attach volumes for datasets or results; the default path is `/data/<name>`. |
+| **Environment file** | Add a `uv.lock`, `pyproject.toml`, or `requirements.txt` (up to 1 MB). It's placed in `/workspace` on first start and its packages are installed automatically. **Sync with the environment file on every start** is on by default. |
+| **Access** | Choose SSH keys, extra ports, and an IP allowlist. SSH keys are available only for templates that support SSH. |
+| **Environment variables** | Values the container gets when it starts. Put secrets such as tokens here too. |
+| **Name** | Generated when you choose a template, like `pytorch-7k2f`. A new `/workspace` volume takes its name from it. Add tags to filter the list. |
+| **Advanced** | An **Auto-run command** runs in the background once the workspace is ready. If it fails, the workspace keeps running, and the log is at `/workspace/.aircloud/autorun.log`. You can also change the shared memory (`/dev/shm`) size here. |
+
+<Tip>
+Another workspace's `/workspace` volume can be attached only read-only, as an extra volume. To share data across workspaces, attach a separate volume.
+</Tip>
+
+## Check the result
+
+After you create it, the workspace page opens. If you selected **Create and start**, the overview shows the steps **Allocating → Starting container → Preparing**. The first start can take a few minutes while the image downloads, and starting continues even if you leave the page.
+
+When the status changes to **Running**, open it from the **Connect** card.
+
+<Note>
+If you see "The workspace was created but couldn't start," the workspace exists. Start it again from its page. This can happen when the balance is too low or no GPU is free. [Troubleshooting](/docs/air-container/troubleshooting) covers each cause.
+</Note>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Connect to a workspace" icon="plug" href="/docs/air-container/workspaces/connect">
+    Get in with the web IDE, web terminal, or SSH.
+  </Card>
+  <Card title="Manage a workspace" icon="sliders" href="/docs/air-container/workspaces/manage">
+    Start and stop it, change settings, delete it, and understand billing.
+  </Card>
+</Columns>

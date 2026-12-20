@@ -1,0 +1,83 @@
+---
+title: "Organization settings"
+description: "Change the organization's name and icon, country, billing settings, and invoice recipients, and find its organization ID."
+---
+
+**Organization Settings** is where you change the organization's basic details and billing settings. Select **Organization Settings** in the organization sidebar to open it.
+
+You need the organization settings or credit management permission to see this menu. Each card needs its own permission, so cards you can't use are locked or hidden.
+
+| Card | What it does | Permission |
+|---|---|---|
+| Organization Settings | Change the organization icon, name, and description | Organization settings |
+| Country settings | Set the display currency, VAT, payment methods, and email language | Credit management |
+| External channels | View Slack, Discord, and webhook connections | All members |
+| Billing Type | Switch between prepaid and postpaid | Owners. Shown only to organizations with a contract |
+| Invoice recipients | Add addresses that receive invoices | Credit management |
+| Payment Methods | Register and manage cards | Credit management |
+| Organization ID | Copy the organization's identifier | All members |
+| Delete Organization | Permanently delete the organization | Owners |
+
+## Change the name and icon
+
+On the **Organization Settings** card, change the organization icon, **Organization Name**, and **Organization Description**, then save. The changes are visible to all members.
+
+## Change the country
+
+{/* SCREENSHOT: settings-region | /console/settings | 국가 및 통화 카드와, 국가를 바꿀 때 뜨는 확인 창(표시 통화, 부가세, 결제 수단, 메일 언어 변화)이 보이게 */}
+<Frame>
+  <img src="/images/console/en/settings-region.webp" alt="Confirmation dialog when changing country, with display currency, VAT, payment methods and email language" />
+</Frame>
+
+Under **Country settings**, choose **South Korea · KRW** or **United States · USD**. When you change the country, a confirmation dialog shows what changes, and selecting **Change** applies it right away.
+
+| | South Korea · KRW | United States · USD |
+|---|---|---|
+| Display | Credits and prices in KRW (₩) | Credits and prices in USD ($) |
+| VAT | 10% added to top-ups | None |
+| Payment methods | Korean credit and debit cards, PayPal, saved cards | Saved cards only |
+| Notification emails | Korean | English |
+
+- Your credit balance itself doesn't change. Only how it's shown does.
+- Past payments and receipts stay as they are.
+- Postpaid organizations can't change their country. Contact your account manager.
+
+## Billing settings
+
+### Billing type
+
+Organizations with a contract see the **Billing Type** card. Owners can choose **Prepaid** or **Postpaid**.
+
+| Type | How it works |
+|---|---|
+| Prepaid | Add credits in advance and use them. When the balance drops below 0, running resources stop |
+| Postpaid | Your credits are used first, and once the balance drops below 0, usage accumulates. On the next billing date, an invoice is issued for the accumulated amount |
+
+On postpaid, turn on **Auto Payment** and choose a **Payment Card** to pay each invoice with that card as soon as it's issued. This card also shows the **Next Billing Date** and **Payment Due Date**. You can't switch to prepaid while you have an unpaid amount.
+
+If you'd like to pay afterwards, [contact us](/docs/support/contact-and-feedback).
+
+### Invoice recipients
+
+Owners receive invoice emails without registering. To send invoices to other addresses too, select **Add** under **Invoice recipients** and enter the addresses.
+
+- You can register up to 10 addresses, each with a **Note (optional)**.
+- Addresses outside the organization receive them too. No confirmation email is sent, so double-check the addresses.
+- Starting with the next invoice, they receive a PDF with usage details and amounts.
+- On prepaid, nothing is sent to these addresses. If you switch to postpaid, sending resumes with the same list.
+
+### Payment methods
+
+Register and manage the cards used for invoice auto payment. It's the same list as the cards used for adding credits. See [Credits and billing](/docs/console/billing#register-a-payment-method).
+
+## External channels
+
+Shows your connected Slack, Discord, and webhook channels. Select **Connect an integration** to add one, or **Manage notification integrations** to open the integrations tab on the Notifications screen. See [External channels](/docs/console/external-channels).
+
+## Find the organization ID
+
+The **Organization ID** identifies this organization in API requests and elsewhere. Select the copy button to copy it.
+
+## Delete the organization
+
+Owners see the **Delete Organization** card at the bottom. For what to check before deleting and the steps, see [Delete or leave an organization](/docs/console/organization-deletion).

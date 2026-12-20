@@ -1,0 +1,131 @@
+---
+title: Change serve settings
+description: Change a serve's image, start command, health check, volume, and access settings, and start, stop, duplicate, or delete it.
+---
+
+After you create a serve, you can still change most of its settings on the **Settings** tab. Read this page to learn which settings change right away and which need a restart, and how to start, stop, duplicate, and delete a serve.
+
+## Change settings
+
+<Steps>
+  <Step title="Open the Settings tab">
+    On the serve detail page, open the **Settings** tab. A note at the top tells you what you can change in the current state.
+  </Step>
+  <Step title="Change values">
+    Edit the items you want to change. A save bar appears at the bottom with the number of changes and when they apply.
+  </Step>
+  <Step title="Save">
+    Save from the save bar. If you changed an item that needs a restart on a running serve, the "Save and restart?" dialog appears. Requests are briefly not served while it restarts. To drop your changes, click **Discard**.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: serve-settings-savebar | /console/projects/:id/services/:serviceId/settings | 설정 탭에서 시작 명령을 바꾼 뒤 아래 저장 바에 적용 시점이 보이게 */}
+<Frame>
+  <img src="/images/console/en/serve-settings-savebar.webp" alt="Save bar that appears after changing a value on the serve Settings tab" />
+</Frame>
+
+## When changes apply
+
+| What you change | Running serve | Stopped serve |
+|---|---|---|
+| Name, tags, extra ports, IP allowlist | Applies now | Applies now |
+| Start command, port, environment variables, health check, GPU auto-upgrade, shared memory | Restarts · briefly stops taking requests | Applies on next start |
+| Image, registry | Can't be changed. Stop the serve first. | Applies on next start |
+| Persistent volume | You can only grow its size. Stop the serve to change anything else. | Applies on next start |
+
+## Settings
+
+The Settings tab has five sections.
+
+### Basics
+
+- **Name**, **Tags**: tell the serve apart in lists and search.
+- **Serve ID**: used in the endpoint address and to find the serve from the CLI and API. You can copy it but not change it.
+
+### Run
+
+- **Image**, **Registry**: the image to run and the credentials for a private image. Leave the password empty to keep the saved one. You can't change these on a serve made from a system template.
+- **Start command**: runs instead of the image's default command. You can split it over several lines, and it's saved as one line.
+- **Port**: requests to the endpoint are forwarded to this container port.
+- **Environment variables**: values the container gets when it starts. Use **Paste .env** to add `KEY=VALUE` lines at once. Existing keys get the new value.
+
+### Health check
+
+- **Health check path**: a 200 response from this path means the replica is ready.
+- **Readiness timeout**: if the health check doesn't pass within this time, the start fails. The serve's average time to ready is shown, so set it longer than that.
+- **Response timeout**: how long to wait for a single health check response. A few seconds is usually enough.
+- **Metrics path**: where the container exposes metrics. Leave it empty if it doesn't.
+
+### Resources
+
+- **GPU**: can't be changed after creation. To use another GPU, [duplicate](#duplicate-a-serve) the serve.
+- **GPU auto-upgrade**: if the selected GPU is busy, starts on an equal-or-better GPU in the same family. The price stays the same.
+- **Shared memory**: the size of `/dev/shm`.
+- **Persistent volume**: storage whose data survives stops and restarts. While running, you can only grow its size, never shrink it.
+- **Replicas**: click **Change in Scaling tab** and change it in [Replicas and scaling](/docs/air-container/serve/scaling).
+
+<Warning>
+If this is the last serve using the volume, turning off the persistent volume or switching to another volume deletes the current volume's data too. To keep the data, download the [volume files](/docs/storage/files) first.
+</Warning>
+
+### Network & access
+
+- **Extra ports**: web app ports to open besides the main port.
+- **IP allowlist**: accepts requests only from the listed IP ranges.
+
+Changes here apply right away without a restart. See [Call a serve](/docs/air-container/serve/call#ip-allowlist) for details.
+
+## Start and stop a serve
+
+Use **Start**, **Stop**, and **Restart** on the serve's row in the list or at the top of the detail page.
+
+| Action | What it does |
+|---|---|
+| **Start** | Brings up replicas with the current settings. Usage is charged while it runs. |
+| **Stop** | Takes down all replicas. It can't take requests while stopped, and billing stops. |
+| **Restart** | Takes down all replicas and starts them again with the current settings. If it can't start, it stays stopped. |
+
+- Prepaid organizations need at least 100 C to start a serve. Otherwise, the "Not enough credits" dialog appears.
+- If the organization's balance runs out while the serve is running, the serve stops automatically.
+- If the organization's GPU limit isn't enough, the "Not Enough Available Replicas" dialog appears. See [When the GPU limit isn't enough](/docs/air-container/serve/scaling#when-the-gpu-limit-isnt-enough).
+
+## Duplicate a serve
+
+Duplicate a serve to make another one with the same settings, or to move it to another GPU.
+
+<Steps>
+  <Step title="Open the duplicate dialog">
+    On the serve detail page, click **More** and select **Duplicate**. You can also click **Create** in the serve list, select **New from existing**, and pick the source serve.
+  </Step>
+  <Step title="Set what to change">
+    Set the GPU, name, endpoint, environment variables, and volume. The GPU can't be changed after creation, so set it here. The image and replica settings are copied from the source as is.
+  </Step>
+  <Step title="Duplicate">
+    Click **Clone** to create a new serve in the stopped state. Check it, then start it.
+  </Step>
+</Steps>
+
+Serves made from a template can't be duplicated.
+
+## Save as a template
+
+You can save the current serve settings as a template and reuse them later. Open the menu on the serve's row in the list and save it as a template. Saved templates show up under **My templates** in **Choose a template** when you [create a serve](/docs/air-container/serve/create). Remove templates you no longer need with **Delete my templates**.
+
+## Open a container terminal
+
+You can open an interactive shell in a running replica to check on it. On the serve detail page, click **Terminal** and pick a replica.
+
+If the "Enable terminal access?" dialog appears the first time, click **Enable**. This lets you reach the serve while signed in to the console. API keys keep working, and the change applies right away without a restart. To connect with SSH, see [Connect with SSH](/docs/air-container/ssh).
+
+## Delete a serve
+
+<Steps>
+  <Step title="Stop the serve">
+    You can't delete a running serve. **Stop** it first.
+  </Step>
+  <Step title="Delete it">
+    Click **Delete serve** at the bottom of the **Settings** tab, or select **Delete serve** under **More** on the detail page. Type `DELETE` in the confirmation dialog to delete it.
+  </Step>
+</Steps>
+
+Deleting a serve removes its settings and endpoint too, and it can't be undone. Apps using the endpoint address can no longer call it.

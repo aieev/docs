@@ -1,93 +1,91 @@
 ---
-title: "Long-term Rentals"
-icon: "calendar-clock"
-description: "Reserve the GPUs you use regularly at a lower hourly rate"
+title: "Long-term rentals"
+description: "Rent the GPUs you use often for a month or longer, and manage them from inquiry to expiry."
 ---
 
-A **long-term rental** secures the GPUs you use regularly for a fixed term, starting from one month. While a rental is running, containers on the same GPU are already paid for up to the rented quantity, so no usage charges are added on top. Longer terms come with a lower hourly rate, so the longer you rent, the less it costs overall.
+Renting the GPUs you use often for a month or longer secures capacity when you need it, and longer terms lower the hourly rate. Follow this page to ask about a rental and check your rentals.
 
-Rentals belong to the **Organization**, so any Project under it can share them.
+## What a long-term rental is
 
-Open **Organization → Long-term Rentals** to view and manage them.
+A long-term rental is a pricing arrangement that reserves a set quantity of a specific GPU for your organization for a set period.
 
-<Card title="How a rental relates to your containers" type="info">
-  A rental pays for usage up front — it does not deploy anything for you. You still create and start containers exactly as you normally would. When a running container matches an active rental, the rented quantity runs at no extra cost; anything beyond that quantity is billed as on-demand usage.
-</Card>
+- The minimum term is one month. Longer terms get a lower hourly rate.
+- Rentals belong to the organization. Every project in the organization shares them.
+- During the rental, workspaces, jobs, and serves running on the same GPU aren't charged usage up to the quantity you rented. Usage beyond that quantity is charged as usual.
+- A rental is only a pricing arrangement. You still create and run workspaces, jobs, and serves yourself as usual.
 
-## Key Terms
+Configurations with and without a persistent volume are rented separately. If what you actually run doesn't match the rented configuration, the rental doesn't apply, so mention which configuration you'll use when you ask.
 
-| Item | Value |
-| :-- | :-- |
-| **Minimum term** | 1 month |
-| **Term presets** | 1 month, 2 months, 3 months, 6 months, 1 year, or a custom period |
-| **Discount** | The longer the term, the lower the hourly rate. The best-value terms are marked **Best value**. |
-| **Payment** | The full amount for the entire term is deducted from your credits at once when the rental is confirmed. |
-| **Scope** | Organization-wide — shared across all Projects. |
-| **Time zone** | All rental times are in KST (Korea Standard Time). |
+## Ask about a rental
 
-## Request a Rental
+You can't create a rental directly in the console yet. Send a rental inquiry and our team will review it and get back to you.
 
-Renting directly from the console will open once capacity is ready. Until then, use **rental inquiry** from the same page.
+{/* SCREENSHOT: rental-inquiry | /console/reserved-devices | 「임대 문의」 창. 원하는 GPU, 수량, 희망 시작일, 기간, 메시지 칸이 보이게 */}
+<Frame>
+  <img src="/images/console/en/rental-inquiry.webp" alt="Rental inquiry dialog with GPU, quantity, start date, term and message" />
+</Frame>
 
-1. Open **Organization → Long-term Rentals** and start a rental.
-2. Choose the **GPU**, the **quantity**, and the **term**.
-3. Choose whether the rental is for containers **with** or **without** a persistent volume.
-4. Review the summary — hourly rate, discount, and total — then submit.
+<Steps>
+  <Step title="Open the inquiry form">
+    Open **Long-term Rentals** in the organization sidebar and select **Ask about rentals**. You can also open the same form from **Requests & feedback** › **Request a resource** › **Rental**.
+  </Step>
+  <Step title="Enter what you need">
+    | Field | Description |
+    |---|---|
+    | **GPU you want** | For example, 8x H100 |
+    | **How many** | The number of GPUs to rent |
+    | **Preferred start (optional)** | The date you'd like to start |
+    | **Duration** | 1 to 60 months |
+    | **Message (optional)** | Budget, persistent volume configuration, or other conditions |
+  </Step>
+  <Step title="Send">
+    Select **Send inquiry**. When you see "Inquiry received. We'll get back to you shortly.", it's been received.
+  </Step>
+</Steps>
 
-After you submit an inquiry, our team checks availability and contacts you within **1 business day**. No payment is taken at that step, and you can withdraw the request at any time while it is in the **Requested** state.
+Your inquiry appears as a "Requested" card in the rentals list. Our team will contact you within 1 business day. To take back the inquiry, select **Withdraw** on the card. The inquiry and our replies also appear in [Requests and feedback](/docs/console/requests).
 
-<Warning>
-  The persistent-volume setting on a rental must match how the container is actually deployed. Containers with a persistent volume run on a dedicated node pool, so a rental taken without a volume will not apply to them — and the usage is billed again on top.
-</Warning>
+## View your rentals
 
-### When a Rental Becomes a Request
+**Long-term Rentals** shows all of your organization's rentals. Use the status under **Filters** to narrow the list.
 
-Even when you rent directly, some cases cannot be confirmed on the spot and are submitted as a request instead:
+| Status | Meaning |
+|---|---|
+| Requested | You sent an inquiry and our team is reviewing it |
+| Scheduled | Confirmed and waiting for the start date |
+| Active | In effect now |
+| Expired | The term has ended |
+| Cancelled | Cancelled before it started |
 
-| Situation | What happens |
-| :-- | :-- |
-| Not enough free capacity for the period | Only part of the quantity can be confirmed. You can lower the quantity and rent now, or submit the rest as a request. |
-| Availability cannot be verified | Confirming without that check could leave you without the devices, so our team verifies first. |
-| Not enough credits (postpaid organizations) | The rental is handled by invoice instead. |
+The list shows the GPU, quantity, term, hourly rate, amount paid, and days left. While a rental is active, the header's credits menu also shows the number of reserved GPUs and "Not billed", and when you create a workspace or serve, the GPU list groups them under **Your rented resources**.
 
-For prepaid organizations, if your credit balance falls short at checkout you can add credits inside the same dialog and complete the rental without leaving the page.
+## Payment options
 
-## Status
+The payment option is decided in the contract.
 
-| Status | Description |
-| :-- | :-- |
-| **Requested** | An inquiry has been submitted and our team is reviewing it. |
-| **Scheduled** | The rental is confirmed but has not started yet. |
-| **Active** | The rental is running and applies to matching containers. |
-| **Expired** | The rental term has ended. |
-| **Cancelled** | The rental was cancelled. |
+| Option | Payment |
+|---|---|
+| Prepaid | When confirmed, the full amount for the term is deducted from your credits at once |
+| Usage-based postpaid | No credits are deducted; capacity is only reserved. Actual usage is billed on the month-end invoice |
+| Paid externally | Not deducted from credits. Paid separately under your contract |
 
-The list shows the GPU, quantity, period, hourly rate, amount paid, and days remaining for each rental.
+Usage-based postpaid and paid externally are available only to organizations with a contract.
 
-## Cancellation and Refunds
+## Extend or cancel
 
-- **Before the rental starts** — cancel at any time and the full amount is refunded as credits.
-- **After the rental starts** — you cannot cancel it yourself. Contact us through the [Contact and Feedback](/docs/support/contact-and-feedback) page.
+- Rentals nearing the end show the days left and "usage is billed after that". To keep using it, select **Ask to extend**.
+- You can cancel a prepaid rental in the console while it's still Scheduled. Select **Delete** in the rental card's ⋯ menu and type `DELETE` to confirm. The full amount you paid comes back as credits. You need the credit management permission.
+- To cancel any other rental, [contact us](/docs/support/contact-and-feedback).
 
-## Notifications
+## Rental notifications
 
-You are notified at the following points. Start and expiry notifications are also delivered by email.
+We notify you when a rental's status changes.
 
-- Rental completed
-- Rented resource started
-- Rented resource expiring soon
-- Rented resource expired
+| Notification | When |
+|---|---|
+| Rental completed | The rental is confirmed |
+| Rented resource started | The rental term starts |
+| Rented resource expiring soon | A few days before expiry. By default, 7 days and 3 days before |
+| Rented resource expired | The rental term ends |
 
-See [Notifications](/docs/console/notifications) to configure which channels you receive them on.
-
-## Related Documentation
-
-<Columns cols={2}>
-  <Card title="Organization Management" icon="building" href="/docs/console/organization" cta="View Documentation" arrow="true">
-    Manage members, usage, and organization settings.
-  </Card>
-
-  <Card title="Billing" icon="credit-card" href="/docs/console/billing" cta="View Billing" arrow="true">
-    Purchase credits, configure Auto Top-up, and manage invoices.
-  </Card>
-</Columns>
+You can change when you get the expiry notice, and how you receive it, in your [notification](/docs/console/notifications) settings.

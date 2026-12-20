@@ -1,0 +1,142 @@
+---
+title: "Project overview and monitoring"
+sidebarTitle: "Overview and monitoring"
+description: "Start your first workspace, job or serve from the project overview, and check metrics in monitoring."
+icon: "folder"
+---
+
+The project overview shows how this project's workspaces, jobs and serves are doing, all in one place. Monitoring lets you compare metrics such as requests, error rate and GPU utilization over a period.
+
+Open them from **Project Overview** and **Monitoring** at the top of the project sidebar.
+
+## Get started
+
+In a project with no workspaces, jobs or serves, **Project Overview** shows the **Shall we get started?** screen.
+
+{/* SCREENSHOT: project-start-screen | /console/projects/:id | 빈 프로젝트에서 추천받기 입력칸과 「또는 직접 골라도 돼요」 목록이 보이게 */}
+<Frame>
+  <img src="/images/console/en/project-start-screen.webp" alt="Start screen of an empty project with the recommendation box and the list to pick from" />
+</Frame>
+
+### Get a recommendation
+
+Paste a model URL or a container image into the box at the top, and you get a GPU and settings that fit. You can review and change them before creating anything.
+
+| What you paste | Example | Screen that opens |
+|---|---|---|
+| Hugging Face model | `huggingface.co/Qwen/Qwen3.5-9B` | Create a serve, with vLLM settings filled in |
+| Container image | `ghcr.io/my-org/api:1.0` | Create a serve |
+| GitHub repository | `github.com/my-org/api` | Create a workspace |
+| Command | `python train.py` | Create a job |
+
+You can also paste code that calls the OpenAI API. Any key in what you paste is hidden and never stored. If no GPU fits, click **Request a GPU** to ask for the GPU you need.
+
+### Pick one yourself
+
+Under **Or pick one yourself**, choose what to create.
+
+| Target | Use | Button |
+|---|---|---|
+| Workspace | Open a GPU dev environment and run code right away. | **Open workspace** |
+| Serve | Run a model or your own container on a GPU as an API. | **Create a service** |
+| Job | Run work that finishes, like training or eval. | **Create job** |
+
+Air API is coming soon. See [Air API](/docs/air-api) for details.
+
+If your organization has no credits, you see **You need credits to start anything**. Add credits with **Add credits** or **Enter a promo code**. If you can't add credits yourself, ask an organization owner. For details, see [Credits and billing](/docs/console/billing).
+
+## View project status
+
+Once the project has at least one workspace, job or serve, **Project Overview** shows its status.
+
+### Header
+
+The member count and your role appear next to the project name. Click **Create** and choose **Get a recommendation**, **Workspace**, **Job** or **Serve** to create something new.
+
+### Situation card
+
+This card tells you the first thing to look at.
+
+| Situation | What you see |
+|---|---|
+| Something needs attention | **N items need attention**, grouping unhealthy targets, failed deploys, failed jobs and targets stuck starting. If they are running, the hourly charge is shown too. |
+| Your balance is running low | When the balance will run out at the current rate and how much is left, with an **Add credits** button. |
+| Something is starting or running | How many targets are starting or running. |
+| Nothing is running | **Nothing is running right now**. |
+
+Click **View monitoring** to go to the monitoring screen.
+
+### Activity
+
+**Activity** lists this project's workspaces, jobs and serves at a glance. Under **View**, choose **Flow** or **Table**. Turn on **Running only** to hide targets that are off.
+
+The table shows **Name**, **GPU**, **GPU utilization**, **Requests, last 24h** and the price **Per hour**. Targets that aren't charged show **No charge**, and targets covered by a long-term rental show **Reserved**.
+
+### Recent events and coming up
+
+Recent events show up to 5 of the latest things that happened. **Coming up** shows up to 5 scheduled runs that start soon. For scheduled runs, see [Scheduled runs](/docs/air-container/jobs/schedules).
+
+## View metrics in monitoring
+
+The **Metrics** tab in **Monitoring** shows metrics for the whole project over a period. If you haven't run anything yet, you see **No metrics yet**.
+
+{/* SCREENSHOT: project-monitoring | /console/projects/:id/dashboard | 기간 24시간, 겹쳐 보기에서 요약 칸과 지표 차트 몇 개가 보이게 */}
+<Frame>
+  <img src="/images/console/en/project-monitoring.webp" alt="Project monitoring screen with summary tiles, GPUs on and metric charts" />
+</Frame>
+
+### Controls
+
+| Control | Details |
+|---|---|
+| **Period** | Choose **1 hour**, **6 hours**, **24 hours**, **7 days** or **30 days**. Drag across a chart to zoom in, and click **Undo** to return to the full period. |
+| Step | Set automatically for the period and shown next to it, for example "5-min steps". |
+| **Auto refresh** | When on, it refreshes every minute in the 1-hour view and every 5 minutes otherwise. Click **Refresh** to refresh right away. |
+| Target type | Choose **All**, **Workspace**, **Job** or **Serve**. |
+| **View** | **Overlay** draws every target's line on one chart. **By target** shows a row per target. |
+
+### Summary tiles
+
+| Tile | Details |
+|---|---|
+| **Requests** | Requests your serves received in the period. |
+| **Error rate** | The share of requests that got a 5xx response. |
+| **Average GPU utilization** | Average utilization across GPUs that were on. |
+| **Problems** | Unhealthy targets, failed deploys and failed jobs in the period, with the number failing right now. |
+
+### Metrics
+
+| Metric | Details |
+|---|---|
+| **Requests** | Requests your serves received |
+| **Error rate** | Share of 5xx responses |
+| **p90 latency** | The time within which 90% of requests got a response (ms) |
+| **GPU utilization** | GPU utilization (%) |
+| **GPU memory** | GPU memory in use (GB) |
+| **CPU** | Usage as a percentage of allocated CPU |
+| **Memory** | Memory in use (GB) |
+| **Replicas** | Replicas that were running (min–max) |
+| **Network** | Data sent and received |
+
+For jobs, metrics load for the latest runs only.
+
+### GPUs on
+
+The **GPUs on** chart shows how many GPUs were on during the period, split by serve, workspace and job. A target that isn't responding is still charged while it is on, so check targets with problems and stop them.
+
+### Flow and recent events
+
+**Flow** shows what was built from what and where it was deployed, in the order workspace → Release → job → serve. For Releases, see [Create a release](/docs/air-container/workspaces/releases).
+
+**Recent events** lists failed deploys, unresponsive serves, autoscaling and finished jobs, newest first. Filter them with **All**, **Problems** or **Changes**.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Status and logs" icon="activity" href="/docs/air-container/serve/monitor">
+    Check one serve's status, replicas and logs in detail.
+  </Card>
+  <Card title="View usage" icon="chart-column" href="/docs/console/usage">
+    Check costs for your organization and projects over time.
+  </Card>
+</Columns>

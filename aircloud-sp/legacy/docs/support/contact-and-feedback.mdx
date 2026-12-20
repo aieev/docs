@@ -1,0 +1,150 @@
+---
+title: "Contact and Support"
+description: "We're here to help you get the most out of AirCloud."
+icon: "mail"
+---
+
+<Warning>
+  This page is for the **current AirCloud (ap-1)** at `ap-1.aieev.cloud:3000`. For the new AirCloud, switch the version at the bottom of the sidebar.
+</Warning>
+
+If you need help, have a technical inquiry, or want to request a model, reach out through the channels below.
+
+<div onClick={openSearch} style={{ cursor: "pointer" }}>
+  <Card title="Ask the Docs" icon="message-circle-question">
+    Ask our AI assistant trained on AirCloud documentation.
+  </Card>
+</div>
+
+<Card title="Ask Air Assistant in the Console" icon="bot-message-square" href="/legacy/docs/console/air-assistant">
+  Ask how-to questions and check your own account (GPUs, endpoints, usage, credits) in plain language, right inside the console.
+</Card>
+
+<Card title="Send Us a Message" icon="message-circle-question-mark" href="https://www.aieev.com/ko/contact">
+  Submit your inquiry through our Contact Us page.
+</Card>
+
+For sales inquiries or technical support, feel free to reach out directly.
+
+<Columns cols={2}>
+  <Column>
+    <Card title="Hyunkyung Kim" icon="mail" href="mailto:hk.kim@aieev.com">
+      For general inquiries, email \
+      [hk.kim@aieev.com](mailto:hk.kim@aieev.com).
+    </Card>
+  </Column>
+  <Column>
+    <Card title="Byungsoo Park" icon="mail" href="mailto:bspark@aieev.com">
+      For technical inquiries, email \
+      [bspark@aieev.com](mailto:bspark@aieev.com).
+    </Card>
+  </Column>
+</Columns>
+
+## Ask from Inside the Console
+
+For most product requests, the console is the fastest route — the request is recorded with the context we need, and you can track the reply on the **My requests** page.
+
+| What you need | Where to ask |
+| :-- | :-- |
+| A GPU that is sold out | Join the waitlist from the GPU selection |
+| A GPU model we don't offer | **Request a GPU** from the GPU selection |
+| A framework or image that isn't a template | **Request a template** from the template picker |
+| A model for Air API | **Request a model** from the Air API model list |
+| More replicas | **Request limit increase** from the replica settings |
+| A long-term rental | **Rental inquiry** from Long-term Rentals |
+
+See [Requests and Waitlist](/legacy/docs/console/requests) for how requests are tracked and answered.
+
+## What Can You Contact Us About?
+
+- How to use Air API
+- Air Container deployment issues
+- Model addition requests
+- Sales and technical consultation
+- Onboarding and organization setup
+- Other technical inquiries
+
+## Helpful Information to Include
+
+Providing the following details helps us respond faster.
+
+- Organization or Project name
+- Feature in use (e.g., Air API, Air Container)
+- Description of the issue
+- Steps to reproduce
+- Screenshots or log output (if available)
+- For model requests: model name, intended use case, expected traffic or scale, and preferred response speed or deployment type
+
+## Common HTTP Errors
+
+The following are frequently encountered issues and how to resolve them.
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized">
+    Authentication failed. Please verify your API key or access credentials.
+  </Accordion>
+
+  <Accordion title="404 Not Found">
+    The requested container ID or endpoint path is incorrect. Please check the container ID or route.
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    If an internal server error occurs, please try again later or contact the AirCloud support team at [**contact@aieev.com**](mailto:contact@aieev.com).
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+Common issues encountered during use and how to resolve them.
+
+<AccordionGroup>
+  <Accordion title="[A]. API Key Authentication Failure">
+    - Symptom: API request authentication fails
+    - Cause: Expired or invalid API key
+    - Resolution:
+      - Verify that the API key is still valid (check expiration)
+      - Generate a new API key from the AirCloud dashboard
+  </Accordion>
+
+  <Accordion title="[B]. GPU Allocation Error">
+    - Symptom: GPU not detected when starting a container
+    - Cause: Node instability or driver mismatch
+    - Resolution:
+      - Redeploy to a new instance
+      - Check compatibility between the container runtime and GPU driver
+  </Accordion>
+
+  <Accordion title="[C]. Network Connection Failure">
+    - Symptom: Container cannot connect to external endpoints
+    - Cause: Incorrect port configuration, DNS issue, or firewall blocking
+    - Resolution:
+      - Verify that the container exposes the correct port and the service is listening
+      - Test external connectivity using curl from inside the container
+      - Check that outbound traffic is not blocked in security group settings
+  </Accordion>
+
+  <Accordion title="[D]. Health Check Failure / Stuck at Initialization">
+    - Symptom: Deployment stalls at the health check stage
+    - Cause: The /health endpoint is not returning HTTP 200 OK
+    - Resolution:
+      - Confirm the correct health check URL and port are exposed
+      - Review logs for error messages or model loading delays
+  </Accordion>
+
+  <Accordion title="[E]. Autoscaling Not Triggering">
+    - Symptom: No scaling occurs despite high load
+    - Cause: Scaling threshold set too high or replicas in an unhealthy state
+    - Resolution:
+      - Adjust autoscaling parameters such as CPU threshold and latency
+      - Ensure all replicas pass health checks
+  </Accordion>
+
+  <Accordion title="[F]. 502/503 Gateway Error">
+    - Symptom: API returns a server error (502/503)
+    - Cause: Application not bound to the expected port or crashed during startup
+    - Resolution:
+      - Confirm the service is running on `0.0.0.0:<PORT>`
+      - If model loading takes time, increase the health check timeout
+  </Accordion>
+</AccordionGroup>
