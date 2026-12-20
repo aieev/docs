@@ -7,36 +7,49 @@ icon: "download"
 
 <span id="cli-설치하기" />
 
-설치 스크립트를 사용하면 Python을 따로 설치할 필요가 없어요. Windows x64에서는 64비트 Windows PowerShell 5.1이나 PowerShell 7을 열어 주세요.
+설치 스크립트를 사용하면 Python을 따로 설치할 필요가 없어요.
 
 이전 버전을 `pip`로 설치했다면 [설치 방식 전환 방법](#pip로-설치한-cli에서-옮기기)을 확인해 주세요. 버전 0.3부터는 PyPI에 배포하지 않아요.
 
-## 최신 버전 설치하기
+<span id="최신-버전-설치하기" />
 
-<Steps>
-  <Step title="설치 스크립트 실행하기">
-    CLI를 설치하거나 업데이트하려면 운영체제에 맞는 명령을 실행해 주세요.
+## 1단계. 최신 버전 설치하기
 
-    <CodeGroup>
-    ```bash macOS / Linux
-    curl -fsSL https://cli.aieev.cloud/install.sh | sh
-    ```
+운영체제를 선택해 설치 명령을 확인해 주세요.
 
-    ```powershell Windows (PowerShell)
-    irm https://cli.aieev.cloud/install.ps1 | iex
-    ```
-    </CodeGroup>
-
-    셸이 `aircloud` 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](#path-설정하기)을 확인해 주세요.
-  </Step>
-  <Step title="버전 확인하기">
-    버전이 0.3 이상인지 확인해 주세요.
+<Tabs>
+  <Tab title="macOS">
+    Apple silicon 또는 Intel Mac에서 터미널을 열어 주세요.
 
     ```bash
-    aircloud --version
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
-  </Step>
-</Steps>
+  </Tab>
+  <Tab title="Linux">
+    glibc 기반 Linux(x86_64, aarch64)에서 터미널을 열어 주세요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Windows x64에서 64비트 PowerShell 5.1 또는 7을 열어 주세요.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    ```
+  </Tab>
+</Tabs>
+
+## 2단계. 버전 확인하기
+
+버전이 0.3 이상인지 확인해 주세요.
+
+```bash
+aircloud --version
+```
+
+셸이 `aircloud` 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](#path-설정하기)을 확인해 주세요.
 
 ## 지원 환경
 
@@ -101,17 +114,32 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 최신 버전 설치 명령을 다시 실행하고 버전을 확인해 주세요.
 
-<CodeGroup>
-```bash macOS / Linux
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud --version
-```
+<Tabs>
+  <Tab title="macOS">
+    Zsh나 Bash에서 아래 두 명령을 실행해 주세요.
 
-```powershell Windows (PowerShell)
-irm https://cli.aieev.cloud/install.ps1 | iex
-aircloud --version
-```
-</CodeGroup>
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Bash에서 아래 두 명령을 실행해 주세요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Windows">
+    64비트 Windows PowerShell 5.1이나 PowerShell 7에서 아래 두 명령을 실행해 주세요.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    aircloud --version
+    ```
+  </Tab>
+</Tabs>
 
 ## 삭제하기
 

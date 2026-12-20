@@ -7,36 +7,49 @@ icon: "download"
 
 <span id="install-the-cli" />
 
-The installer sets up Python for you. On Windows x64, open 64-bit Windows PowerShell 5.1 or PowerShell 7.
+The installer sets up Python for you.
 
 If you installed an earlier version with `pip`, follow the [migration steps](#move-from-a-pip-installed-cli). CLI releases from 0.3 onward aren’t available on PyPI.
 
-## Install the latest version
+<span id="install-the-latest-version" />
 
-<Steps>
-  <Step title="Run the installer">
-    Run the command for your platform to install or update the CLI.
+## Step 1. Install the latest version
 
-    <CodeGroup>
-    ```bash macOS / Linux
-    curl -fsSL https://cli.aieev.cloud/install.sh | sh
-    ```
+Select your operating system to see the installation command.
 
-    ```powershell Windows (PowerShell)
-    irm https://cli.aieev.cloud/install.ps1 | iex
-    ```
-    </CodeGroup>
-
-    If your shell can’t find `aircloud`, open a new terminal and check your [PATH](#set-up-your-path).
-  </Step>
-  <Step title="Check the version">
-    Make sure the version is 0.3 or later.
+<Tabs>
+  <Tab title="macOS">
+    Open Terminal on a Mac with Apple silicon (arm64) or Intel (x86_64) and run this command in Zsh or Bash.
 
     ```bash
-    aircloud --version
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
-  </Step>
-</Steps>
+  </Tab>
+  <Tab title="Linux">
+    On a glibc-based Linux system (x86_64 or aarch64), run this command in Bash.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    ```
+  </Tab>
+  <Tab title="Windows">
+    On Windows x64, run this command in 64-bit Windows PowerShell 5.1 or PowerShell 7.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    ```
+  </Tab>
+</Tabs>
+
+## Step 2. Check the version
+
+Make sure the version is 0.3 or later.
+
+```bash
+aircloud --version
+```
+
+If your shell can’t find `aircloud`, open a new terminal and check your [PATH](#set-up-your-path).
 
 ## Supported platforms
 
@@ -101,17 +114,32 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 Run the latest installer again and check the version.
 
-<CodeGroup>
-```bash macOS / Linux
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud --version
-```
+<Tabs>
+  <Tab title="macOS">
+    Run both commands in Zsh or Bash.
 
-```powershell Windows (PowerShell)
-irm https://cli.aieev.cloud/install.ps1 | iex
-aircloud --version
-```
-</CodeGroup>
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Run both commands in Bash.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Run both commands in 64-bit Windows PowerShell 5.1 or PowerShell 7.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    aircloud --version
+    ```
+  </Tab>
+</Tabs>
 
 ## Uninstall
 
