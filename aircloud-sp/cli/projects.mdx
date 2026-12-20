@@ -1,0 +1,76 @@
+---
+title: "projects"
+description: "List accessible projects and select a default for each API URL."
+icon: "folders"
+---
+
+Choose a project for your login session. A personal token always uses the project you chose when you created it.
+
+```text
+aircloud projects <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `projects list`
+
+List the name, ID, and organization of each project you can access. In the table, `*` marks the project selected in the CLI.
+
+```bash
+aircloud projects list
+aircloud projects list -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` or `json` | `table` |
+| `--base-url URL` | API URL for this command | Configured API URL |
+
+In this example, the CLI has `demo` selected.
+
+```text
+  NAME   ID        ORGANIZATION
+* demo   proj-456  Example
+  train  proj-789  Example
+```
+
+The JSON output omits the `*` marker. This example shows selected fields.
+
+```json
+[
+  {"name": "demo", "id": "proj-456", "organization_name": "Example"},
+  {"name": "train", "id": "proj-789", "organization_name": "Example"}
+]
+```
+
+### `projects use`
+
+Save the default project for this API URL. In an interactive terminal, omit `PROJECT` to choose from a list.
+
+```text
+aircloud projects use [PROJECT] [OPTIONS]
+```
+
+Copy the ID from `projects list` or [Project settings](/docs/project/settings). After switching, run `aircloud whoami` to confirm which project you’re using.
+
+```bash
+aircloud projects use proj-456
+aircloud whoami
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--base-url URL` | API URL for this command | Configured API URL |
+
+Without an interactive terminal, supply a project ID or name. The CLI looks for an exact ID match first, then compares names case-insensitively. If several projects share a name, use the ID.
+
+For login sessions, `AIRCLOUD_PROJECT` overrides the saved project. Run `unset AIRCLOUD_PROJECT` to use the saved project, then check it with `aircloud config get project`.
+
+## Related commands
+
+- [`whoami`](/cli/account#whoami) shows which project your session or token uses.
+- [`config list`](/cli/config#config-list) shows which settings come from environment variables or the configuration file.

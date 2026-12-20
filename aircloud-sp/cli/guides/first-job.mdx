@@ -1,0 +1,62 @@
+---
+title: "Run your first Job"
+description: "Run Python from a public image and verify its logs and exit code."
+icon: "cpu"
+---
+
+Print `Hello, AirCloud!` without uploading code or mounting a volume. [Install the CLI](/cli/install) and [sign in](/cli/authentication) first.
+
+## 1. Choose an instance type
+
+Check the active project and choose an available CPU instance type. **Running the Job costs credits.** Check the hourly rate in `PRICE`, then enter the instance type ID at the prompt.
+
+```bash
+aircloud projects list
+aircloud instance-types list
+read -r -p "Instance type ID: " INSTANCE_TYPE
+```
+
+## 2. Submit once
+
+Generate an idempotency key to prevent duplicate Jobs if you retry the submission. Stay in the same Bash session and keep `JOB_KEY` unchanged until you confirm the result.
+
+```bash
+JOB_KEY="hello-$(date +%s)-$RANDOM"
+```
+
+The CLI prints the Job ID. If the Job hasn’t finished two minutes after the container starts, it fails with `TIMEOUT`. This example disables retries.
+
+```bash
+aircloud jobs submit --name hello --image python:3.12-slim \
+  --instance-type "${INSTANCE_TYPE:?}" --timeout 2m --retries 0 \
+  --tag example=hello --idempotency-key "${JOB_KEY:?}" \
+  -- python -c 'print("Hello, AirCloud!")'
+```
+
+If you don’t receive a response, run `aircloud jobs list --tag example=hello` first. If you still can’t identify the Job, rerun only the submit command with the same key and arguments within 24 hours of your first request. A new key can create a second Job and incur additional charges.
+
+## 3. Wait for the result
+
+Enter the Job ID from step 2. The script stores the exit code from `jobs wait` in `result` and prints it.
+
+```bash
+{
+  read -r -p "Job ID: " JOB_ID
+  result=0
+  aircloud jobs wait "${JOB_ID:?}" --follow || result=$?
+  printf 'Exit code: %s\n' "$result"
+}
+```
+
+Ctrl-C stops the wait, but the Job can keep running. Resume with `aircloud jobs wait "$JOB_ID" --follow`. To stop the Job, use [`jobs cancel`](/cli/jobs#jobs-cancel).
+
+## 4. Verify the output
+
+Check that the exit code is `0`, the JSON field `status` is `SUCCEEDED` and the logs contain `Hello, AirCloud!`. Logs may take a moment to appear after the Job finishes. If needed, run `jobs logs` again.
+
+```bash
+aircloud jobs get "$JOB_ID" -o json
+aircloud jobs logs "$JOB_ID"
+```
+
+If the Job fails, check `reason` and `detail` in the JSON output alongside the [exit code](/cli/jobs#exit-codes-with-wait). Save any logs you need before [deleting the Job](/cli/jobs#jobs-delete).

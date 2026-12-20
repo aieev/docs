@@ -1,0 +1,104 @@
+---
+title: "워크스페이스에 SSH로 접속하기"
+description: "워크스페이스에 영구 볼륨을 연결하고 SSH로 접속한 뒤 실습에 사용한 워크스페이스와 볼륨을 정리해요."
+icon: "terminal"
+---
+
+macOS나 Linux에서 OpenSSH와 SSH 키 쌍을 준비해 주세요. 프로젝트에서 서브와 스토리지를 편집할 권한도 필요해요. [로그인](/cli/ko/authentication)한 뒤 로컬에서 같은 Bash 세션을 사용해 주세요.
+
+**볼륨은 생성한 순간부터, 인스턴스는 워크스페이스가 실행되는 동안 요금이 발생해요.** 명령을 실행한 뒤 응답이 없으면 다시 시도하기 전에 `list`나 `get`으로 볼륨 또는 워크스페이스 상태를 확인해 주세요.
+
+## 1. 템플릿 선택하기
+
+현재 프로젝트를 확인하고 SSH 접속을 지원하며 인스턴스 타입이 지정된 [워크스페이스 템플릿](/cli/ko/workspaces#workspaces-templates)을 선택해 주세요. 해당 인스턴스 타입의 시간당 요금을 확인해 주세요. 템플릿의 JSON에서 `template_data.enable_persistent_volume` 값이 `true`인지도 확인해 주세요.
+
+```bash
+aircloud whoami
+aircloud instance-types list
+aircloud workspaces templates -o json
+read -r -p "Template ID: " TEMPLATE_ID
+```
+
+## 2. 볼륨과 워크스페이스 생성하기
+
+실습 전용으로 10 GB 볼륨을 생성한 뒤 출력된 볼륨 ID를 입력해 주세요.
+
+```bash
+LAB="demo-lab-$RANDOM"
+aircloud volumes create --name "$LAB-data" --size 10
+read -r -p "Volume ID: " VOLUME_ID
+```
+
+워크스페이스를 중지 상태로 생성해요. 목록에서 방금 생성한 워크스페이스의 이름을 찾아 해당 ID를 입력해 주세요.
+
+```bash
+aircloud workspaces create --name "$LAB" --template "$TEMPLATE_ID" \
+  --volume "$VOLUME_ID"
+aircloud workspaces list --search "$LAB"
+read -r -p "Workspace ID: " WORKSPACE_ID
+```
+
+## 3. 공개 키 연결하기
+
+`ssh-keygen`이 출력한 SSH 키 지문을 `aircloud keys ssh list`에 표시된 지문과 비교해 주세요. 일치하는 키가 있으면 새로 등록하지 않고 그 키의 ID를 사용해요.
+
+```bash
+ssh-keygen -lf "$HOME/.ssh/id_ed25519.pub"
+aircloud keys ssh list
+```
+
+새로 등록할 때는 `.pub` 파일만 업로드해 주세요. 개인 키는 로컬에 보관해 주세요.
+
+```bash
+aircloud keys ssh add --file "$HOME/.ssh/id_ed25519.pub" --name "$LAB"
+aircloud keys ssh list
+```
+
+목록에서 지문이 일치하는 공개 키의 ID를 찾아 입력해 주세요. [연결한 키](/cli/ko/keys-ssh#keys-ssh-attach)는 워크스페이스를 시작할 때 반영돼요.
+
+```bash
+read -r -p "Key ID: " KEY_ID
+aircloud keys ssh attach "$KEY_ID" "$WORKSPACE_ID"
+```
+
+## 4. 시작하고 접속하기
+
+워크스페이스를 시작하고 상태를 확인해 주세요. 대기 시간 초과로 종료 코드 `124`가 표시되면 다시 시작을 요청하기 전에 `workspaces get`으로 상태를 확인해 주세요.
+
+```bash
+aircloud workspaces start "$WORKSPACE_ID" --wait
+aircloud workspaces get "$WORKSPACE_ID"
+```
+
+워크스페이스가 `RUNNING` 상태가 되면 [SSH](/cli/ko/ssh)로 `/workspace` 디렉터리에 접근할 수 있는지 확인해 주세요. 명령이 성공하면 `/workspace`가 출력되고 로컬 셸로 돌아와요. SSH가 아직 준비 중이면 초기화가 끝날 때까지 기다렸다가 연결한 키를 확인하고 다시 접속해 주세요.
+
+```bash
+aircloud ssh -i "$HOME/.ssh/id_ed25519" "$WORKSPACE_ID" -- \
+  'cd /workspace && pwd'
+```
+
+## 5. 중지하고 정리하기
+
+SSH 접속을 종료해도 워크스페이스는 계속 실행돼요. **연결한 볼륨에 저장하지 않은 파일은 중지하면 사라지니 먼저 백업해 주세요.** 워크스페이스가 중지되면 인스턴스 요금이 더 이상 발생하지 않아요. `workspaces get`으로 중지가 완료됐는지 확인해 주세요.
+
+```bash
+aircloud workspaces stop "$WORKSPACE_ID"
+aircloud workspaces get "$WORKSPACE_ID"
+```
+
+워크스페이스를 보관하려면 삭제 단계를 건너뛰고 나중에 `workspaces start`로 다시 시작해 주세요. 더 이상 필요하지 않다면 ID를 확인하고 [워크스페이스를 삭제해 주세요](/cli/ko/serve#serve-delete). 볼륨은 삭제할 때까지 요금이 발생해요.
+
+```bash
+aircloud serve delete "$WORKSPACE_ID"
+aircloud workspaces list --search "$LAB"
+aircloud volumes list
+```
+
+**볼륨을 삭제하면 파일도 사라져요.** 실습용 볼륨 ID가 맞는지, 필요한 파일을 백업했는지 확인해 주세요. 연결된 서브나 워크스페이스가 없을 때만 삭제해 주세요. 삭제 후 목록에서 해당 볼륨 ID가 사라졌는지 확인해 주세요.
+
+```bash
+aircloud volumes delete "$VOLUME_ID"
+aircloud volumes list
+```
+
+실습용으로 새로 등록한 키는 다른 서브나 워크스페이스에서 사용하지 않는지 확인한 뒤 [등록을 해제해 주세요](/cli/ko/keys-ssh#keys-ssh-remove).

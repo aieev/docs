@@ -1,0 +1,67 @@
+---
+title: "Troubleshoot the CLI"
+sidebarTitle: "Errors and exit codes"
+description: "Use error messages and exit codes to troubleshoot sign-in, deployment, SSH, and Job failures."
+icon: "life-buoy"
+---
+
+Run [`aircloud doctor`](/cli/doctor) first. Look for `Next:` at the bottom of the output and `fix:` under each failed check. Use `aircloud config list` to check the API URL and `aircloud whoami` to confirm your account and project.
+
+```bash
+aircloud doctor
+aircloud config list
+aircloud whoami
+```
+
+## Common problems
+
+### My resources are missing after sign-in
+
+Run `aircloud whoami` to check which project the CLI is using.
+
+- **Signed in with your account?** Run `aircloud projects list` and select a project with [`aircloud projects use`](/cli/projects#projects-use). If `AIRCLOUD_PROJECT` is set, it overrides your selection. Run `unset AIRCLOUD_PROJECT` to use the saved project.
+- **Using a personal token?** You can only access the project you selected when you created the token. To switch to your account, run `unset AIRCLOUD_TOKEN` and [sign in again](/cli/authentication).
+
+### A create request returned no response
+
+The request may have succeeded. Before you try again, run the matching command below and check the name, ID, and creation time.
+
+```bash
+aircloud serve list -o json
+aircloud workspaces list -o json
+aircloud jobs list -o json
+aircloud volumes list -o json
+```
+
+- **Jobs** — If you find the Job ID, pass it to [`aircloud jobs wait`](/cli/jobs#jobs-wait) to resume waiting. If you can’t find it, [retry the same request with the original idempotency key](/cli/guides/ci) within 24 hours of submission. A new key can create a duplicate Job and incur additional charges.
+- **Serves and Workspaces** — If a start request returned no response, pass the ID to `aircloud serve get` or `aircloud workspaces get` to check the status. Running instances can incur charges.
+
+### SSH won't connect
+
+- For `Permission denied (publickey)`, check that the [registered public key](/cli/keys-ssh#keys-ssh-list) matches your local private key and is attached to the Serve or Workspace. If you attached the key while it was running, back up your files and restart the Serve or Workspace when it’s safe to do so.
+- If the host key doesn't match, stop and verify the Serve or Workspace ID and the host key fingerprint. Keep host key verification enabled.
+- SSH may take a moment to start after the status changes to `RUNNING`. Wait briefly, then run [`aircloud ssh -v dev`](/cli/ssh) to see where the connection fails. Replace `dev` with your Serve or Workspace name or ID.
+
+### I can't delete or expand a volume
+
+For `VOLUME_IN_USE`, check the `ATTACHED` column in `aircloud volumes list`. If a Job is using the volume, wait for it to finish. Stopping a Serve leaves its volumes attached. Back up your files and [detach the volume](/cli/volumes#volumes-detach) from the stopped Serve before deleting the volume.
+
+For `VOLUME_REPLICA_SYNCING`, wait for replication to finish. Run [`aircloud volumes get`](/cli/volumes#volumes-get) and retry only if the volume is still smaller than the size you requested.
+
+## Exit codes
+
+In Bash, run `echo "$?"` immediately after a command to see its exit code. The same code can indicate a CLI error or a failure in a Job or remote command. Check the error message. If a Job failed, also check `reason` and `detail` in the [Job details](/cli/jobs#jobs-get).
+
+| Code | Meaning and next step |
+| --- | --- |
+| `0` | The command succeeded. If you started a resource without `--wait`, check its status separately. |
+| `1` | General error. If deployment failed, add `-o json` to `serve get` or `workspaces get` and check the `error` field. |
+| `2` | Check `--help` for command or argument errors. If you submitted a Job or waited for it to finish, check for a rejected submission, a connection error, or a failed Job. |
+| `75` | The Job is `READY`. Start it in the console and wait again. |
+| `124` | The CLI may have stopped waiting while deployment continues. Check the status of the [Serve](/cli/serve#serve-get) or [Workspace](/cli/workspaces#workspaces-get). If the Job failed with `TIMEOUT`, check its runtime limit. |
+| `130` | Ctrl-C interrupted the wait. Use [`jobs cancel`](/cli/jobs#jobs-cancel) to stop the Job. |
+| `137` | If the reason is `OOM`, reduce memory use or select an instance with more memory. |
+| `143` | Check whether the Job was canceled. |
+| `255` | If `ssh` or `cp` fails to connect, check that the Serve or Workspace is running and your SSH key is attached. |
+
+If the issue persists, [contact support](/docs/support/contact-and-feedback) with the CLI version, timestamp and time zone, command, error message, and request ID if available. Remove tokens, private keys, and environment variable values.

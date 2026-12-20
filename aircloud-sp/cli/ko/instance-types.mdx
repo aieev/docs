@@ -1,0 +1,46 @@
+---
+title: "instance-types"
+description: "GPU, NPU, CPU 인스턴스 타입과 시간당 요금을 확인해요."
+icon: "cpu"
+---
+
+서브, 워크스페이스, 작업을 생성할 때는 실행할 환경에서 인스턴스 타입 ID를 조회해 사용해 주세요.
+
+```text
+aircloud instance-types <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `instance-types list`
+
+하드웨어 사양과 시간당 요금을 비교하고 현재 사용할 수 있는 인스턴스 타입을 확인해요.
+
+```bash
+aircloud instance-types list
+```
+
+`PRICE` 열에는 시간당 요금을 `980 C/hr`처럼 크레딧 단위로 표시해요. 1 크레딧은 1원이에요. GPU 메모리 정보가 있으면 표에 `VRAM` 열도 표시돼요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+|---|---|---|
+| `--all` | 표에 현재 제공하지 않는 타입(`not offered`)도 표시해요. | 꺼짐 |
+| `-o`, `--output TEXT` | `table` 또는 `json`으로 출력해요. | `table` |
+| `--base-url TEXT` | 이번 명령에만 쓸 API 주소예요. | 설정된 API 주소 |
+
+기본 표에서는 `is_available`이 `false`인 타입을 제외해요. `-o json`을 사용하면 `--all`을 생략해도 현재 제공하지 않는 타입까지 모두 출력해요.
+
+```bash
+aircloud instance-types list --all
+aircloud instance-types list -o json
+```
+
+`--instance-type`에는 ID, 이름(예를 들어 `ray.worker.4090`) 또는 표시 이름을 지정해 주세요. 이름이 중복되면 오류 메시지에서 원하는 타입의 ID를 확인해 입력해 주세요.
+
+## 관련 명령
+
+- [`serve create`](/cli/ko/serve#serve-create)로 서브를 생성해요.
+- [`workspaces create`](/cli/ko/workspaces#workspaces-create)에서 템플릿이 허용하면 인스턴스 타입을 선택할 수 있어요.
+- [`jobs submit`](/cli/ko/jobs#jobs-submit)으로 작업을 제출할 때 인스턴스 타입을 지정해요.

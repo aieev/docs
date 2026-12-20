@@ -1,0 +1,138 @@
+---
+title: "keys ssh"
+description: "Manage project public keys for SSH access to Serves and Workspaces."
+icon: "key-round"
+---
+
+```text
+aircloud keys ssh <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `keys ssh list`
+
+Find the fingerprint printed by `ssh-keygen` in the list, then copy the key ID from that row. The table also shows the key name, how many Serves and Workspaces use it and when it was last used. In JSON, `endpoint_ids` lists their IDs.
+
+```bash
+aircloud keys ssh list
+ssh-keygen -lf ~/.ssh/id_ed25519.pub
+aircloud keys ssh list -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+To reuse a registered key, set `KEY_ID` to the ID you copied and run [`attach`](/cli/keys-ssh#keys-ssh-attach). If you’re unsure whether a change took effect, check the list before trying again.
+
+### `keys ssh add`
+
+Register only an OpenSSH public key (`.pub`). Never supply a private key. Repeat `--service` for each Serve or Workspace in the current project that should use this key.
+
+```bash
+aircloud keys ssh add --file ~/.ssh/id_ed25519.pub --name laptop --service dev --service demo
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--name TEXT` | Display name | Unset |
+| `--file FILE` | OpenSSH public key file | `~/.ssh/id_ed25519.pub` → `id_ecdsa.pub` → `id_rsa.pub` |
+| `--service SERVICE` | Serve or Workspace name or ID (repeatable) | No links |
+| `-o, --output TEXT` | `table` prints the key ID, `json` prints the key object | `table` |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+A Serve or Workspace loads the new key at startup. If it’s already running, save your work and restart it before using the key. If the fingerprint is already registered, use `attach` with the existing key ID.
+
+### `keys ssh remove`
+
+Remove the public key from the project and unlink it from all Serves and Workspaces. To unlink it from just one Serve or Workspace, use [`detach`](/cli/keys-ssh#keys-ssh-detach).
+
+```text
+aircloud keys ssh remove [OPTIONS] KEY_ID
+```
+
+Before deleting the key, check `endpoint_ids` to see which Serves and Workspaces use it. Set `KEY_ID` to the key’s ID. The display name won’t work.
+
+```bash
+aircloud keys ssh list -o json
+aircloud keys ssh remove "$KEY_ID"
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-y, --yes` | Skip confirmation (required without a TTY) | Off |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+Running Serves and Workspaces may still accept the key until you restart them. The command leaves your local key files intact.
+
+### `keys ssh attach`
+
+Link a registered key to a Serve or Workspace. For `KEY_ID`, use the key’s ID. For `SERVICE`, use the Serve or Workspace ID or name.
+
+```text
+aircloud keys ssh attach [OPTIONS] KEY_ID SERVICE
+```
+
+```bash
+aircloud keys ssh attach "$KEY_ID" dev
+aircloud keys ssh list -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+If the Serve or Workspace is running, restart it to apply the change. Save your work to a persistent volume first. Stopping ends active sessions. Compute charges resume when you start it again.
+
+For a Workspace, request a stop and check its status.
+
+```bash
+aircloud workspaces stop dev
+aircloud workspaces get dev
+```
+
+Wait until the Workspace has stopped, then start it again. SSH may take a little longer to accept connections after `--wait` completes.
+
+```bash
+aircloud workspaces start dev --wait
+aircloud ssh dev
+```
+
+For a Serve, use [`serve stop`](/cli/serve#serve-stop), check [`serve get`](/cli/serve#serve-get), then run [`serve start`](/cli/serve#serve-start).
+
+### `keys ssh detach`
+
+Unlink a key from one Serve or Workspace. Specify the key ID followed by the Serve or Workspace ID or name. The key stays registered in the project and all other links remain intact.
+
+```text
+aircloud keys ssh detach [OPTIONS] KEY_ID SERVICE
+```
+
+```bash
+aircloud keys ssh detach "$KEY_ID" dev
+aircloud keys ssh list -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+Check that `endpoint_ids` no longer includes the Serve or Workspace ID. If the Serve or Workspace is running, restart it to revoke access with this key.
+
+## Related commands
+
+- Run a remote command with [`ssh`](/cli/ssh).
+- Set up an alias for OpenSSH and your editor with [`ssh-config`](/cli/ssh-config).
+- Open an interactive shell without an SSH key using [`exec`](/cli/exec).

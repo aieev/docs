@@ -1,0 +1,46 @@
+---
+title: "CI에서 작업 실행하기"
+sidebarTitle: "CI 자동화"
+description: "개인 토큰으로 작업을 제출하고, 중복 실행을 피하면서 종료 코드를 CI에 전달해요."
+icon: "workflow"
+---
+
+## 실행 환경 준비하기
+
+CI 실행기에 [CLI를 설치](/cli/ko/install)하고 다음 세 가지 환경 변수를 설정해 주세요.
+
+| 변수 | 설정할 값 |
+| --- | --- |
+| `AIRCLOUD_TOKEN` | 작업을 실행할 프로젝트의 [개인 토큰](/cli/ko/authentication#ci용-토큰-준비하기)을 CI 시크릿으로 등록해 주세요. 토큰이 로그에 표시되지 않도록 명령 추적(`set -x`)은 꺼 주세요. |
+| `INSTANCE_TYPE` | [인스턴스 타입 목록](/cli/ko/instance-types)에서 시간당 요금을 확인하고 사용 가능한 CPU 인스턴스 타입의 ID를 입력해 주세요. |
+| `JOB_KEY` | 파이프라인 실행 ID와 단계 이름을 조합해 `build-912-test`처럼 중복 제출 방지 키(멱등성 키)를 지정해 주세요. 같은 요청을 재시도할 때는 같은 키를 사용하고 새 작업에는 새 키를 사용해 주세요. |
+
+## 제출하고 결과 기다리기
+
+<Warning>
+  작업을 실행하면 요금이 발생해요. CI 파이프라인을 중단해도 이미 제출한 작업은 계속 실행될 수 있어요.
+</Warning>
+
+아래 내용을 별도 Bash 스크립트로 저장하고 CI에서 실행해 주세요. [`jobs submit -o table`](/cli/ko/jobs#jobs-submit)은 작업 ID만 표준 출력에 기록해요. 마지막 줄에서 [`jobs wait`](/cli/ko/jobs#jobs-wait)의 종료 코드를 CI에 그대로 전달해요.
+
+```bash
+#!/usr/bin/env bash
+set -eu
+: "${AIRCLOUD_TOKEN:?Missing CI secret}"
+: "${INSTANCE_TYPE:?Missing instance type ID}"
+: "${JOB_KEY:?Missing idempotency key}"
+
+aircloud whoami -o json >/dev/null
+job_id=$(aircloud jobs submit -o table \
+  --name ci-check --image python:3.12-slim \
+  --instance-type "$INSTANCE_TYPE" --timeout 5m --retries 0 \
+  --idempotency-key "$JOB_KEY" -- python -c 'print("ok")')
+printf 'Job ID: %s\n' "$job_id"
+exec aircloud jobs wait "$job_id"
+```
+
+## CI가 실패했을 때
+
+- **작업 ID가 있으면** CI 로그에서 확인한 ID를 `job_id`에 지정해 주세요. `aircloud jobs get "$job_id" -o json`으로 `status`와 `reason`을 확인해 주세요. CI를 다시 시작한 뒤에는 `aircloud jobs wait "$job_id"`로 다시 기다릴 수 있어요. 더 이상 필요 없다면 [작업을 중지해 주세요](/cli/ko/jobs#jobs-cancel).
+- **제출 응답이 없으면** 먼저 `aircloud jobs list`를 확인해 주세요. ID를 찾지 못했다면 최초 요청 후 24시간 안에 같은 키와 같은 내용으로 다시 제출해 주세요. 이미 생성한 작업이 있으면 API가 기존 ID를 반환해요. 같은 키로 요청 내용을 바꾸면 HTTP `422` 오류가 발생해요.
+- **실행 시간이 초과되면** `--timeout`을 확인해 주세요. 이 예시에서는 시도마다 컨테이너가 시작된 뒤 5분 안에 작업이 끝나지 않으면 실패해요. `--retries 0`은 자동 재시도를 하지 않는다는 뜻이에요. 재시도 횟수를 늘리면 추가 실행마다 요금이 발생해요. [종료 코드별 조치](/cli/ko/troubleshooting#종료-코드)를 확인해 주세요.

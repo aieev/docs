@@ -1,0 +1,75 @@
+---
+title: "ssh"
+description: "Open an interactive SSH session or run a single command through a WebSocket tunnel."
+icon: "terminal"
+---
+
+<span id="ssh" />Before your first connection, [check which templates support SSH and create a key pair](/docs/air-container/ssh).
+
+If your custom image handles SSH connections, run `sshd` in the image and configure it to accept the public keys in `AIRCLOUD_AUTHORIZED_KEYS`. You can skip this step when AirCloud handles SSH separately.
+
+```text
+aircloud ssh [OPTIONS] SERVICE [COMMAND]...
+```
+
+<span id="before-you-connect" />Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project.
+
+[Link your public key](/cli/keys-ssh#keys-ssh-attach) before connecting. If the Serve or Workspace was already running when you linked the key, save your work to a persistent volume and restart it. SSH may take a little longer to accept connections after the status changes to `RUNNING`.
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-i, --identity-file TEXT` | Local private key path | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
+| `-u, --user TEXT` | SSH user | `root` |
+| `--replica TEXT` | Select a replica by ID | Load-balanced |
+| `-p, --port INTEGER` | Local tunnel port (1–65535) | Free port (`2222` with `--tunnel-only`) |
+| `--tunnel-only` | Listen on `127.0.0.1` without starting an SSH session | Off |
+| `-n, --no-stdin` | Send EOF immediately to a remote command | Off |
+| `-v, --verbose` | Show connection progress | Off |
+| `--host TEXT` | WebSocket host for the tunnel | From the Serve or Workspace URL |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+Only use `--host` with a trusted server. The CLI sends authentication headers to that host.
+
+## Interactive shell
+
+Use a macOS or Linux terminal (TTY). To select a specific private key, add `-i` as in the second example.
+
+```bash
+aircloud ssh dev
+aircloud ssh -i ~/.ssh/aircloud_key dev
+```
+
+SSH rejects the connection if the server presents a different host key from the one pinned for the Serve or Workspace. Before trying again, verify the Serve or Workspace ID and the host key fingerprint.
+
+## Single command
+
+On Windows or in a session without a TTY, specify a remote command. If it takes flags, place `--` before the command. The CLI returns the command’s exit code or `255` if the SSH connection fails.
+
+```bash
+aircloud ssh dev hostname
+aircloud ssh dev -- ls -la /workspace
+```
+
+By default, the CLI forwards piped input until EOF. In this loop, `-n` prevents SSH from reading the remaining lines of `ids.txt`. Use `-n` only when running a remote command.
+
+```bash
+while read -r id; do aircloud ssh -n "$id" -- hostname; done < ids.txt
+```
+
+## Local tunnel
+
+To use another SSH client, specify `--tunnel-only` without a remote command. Leave the command below running while you connect to `127.0.0.1:2222` from that client.
+
+```bash
+aircloud ssh dev --tunnel-only --port 2222
+```
+
+## Related commands
+
+- <span id="keys-ssh" />Register and attach a public key with [`keys ssh`](/cli/keys-ssh).
+- <span id="cp" />Transfer files between your computer and a container with [`cp`](/cli/cp).
+- <span id="exec" />Open an interactive shell without an SSH key using [`exec`](/cli/exec).
+- <span id="ssh-config" />Set up an alias for OpenSSH and your editor with [`ssh-config`](/cli/ssh-config).
+- <span id="ssh-proxy" />Connect OpenSSH to the tunnel over standard input and output with [`ssh-proxy`](/cli/ssh-proxy).

@@ -1,0 +1,53 @@
+---
+title: "cp"
+description: "SFTP로 내 컴퓨터와 컨테이너 사이에서 파일이나 디렉터리를 복사해요."
+icon: "files"
+---
+
+```text
+aircloud cp [OPTIONS] SRC DST
+```
+
+컨테이너에 있는 파일이나 디렉터리는 `SERVICE:PATH`로, 내 컴퓨터에 있는 파일이나 디렉터리는 로컬 경로로 지정해 주세요. 업로드할 때는 `DST`에, 다운로드할 때는 `SRC`에 `SERVICE:PATH`를 써요. 컨테이너 안의 상대 경로는 작업 디렉터리를 기준으로 해요.
+
+`SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요.
+
+`aircloud cp`는 파일 복사용 SSH 터널을 자동으로 연결해요. [`aircloud ssh`](/cli/ko/ssh)에서 쓰는 개인 키를 직접 지정하려면 `-i`를 사용해 주세요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-r, --recursive` | 하위 디렉터리까지 복사 | 꺼짐 |
+| `-i, --identity-file TEXT` | 로컬 개인 키 경로 | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
+| `-u, --user TEXT` | SSH 사용자 | `root` |
+| `--replica TEXT` | 접속할 레플리카의 ID | 자동 선택(부하 분산) |
+| `-p, --port INTEGER` | 터널의 로컬 포트(1~65535) | 빈 포트 |
+| `-v, --verbose` | 연결 과정 표시 | 꺼짐 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+## 복사 예시
+
+<Warning>
+복사할 위치에 같은 이름의 파일이 있으면 덮어써요. 복사 전에 경로를 확인하고 필요한 파일을 백업해 주세요.
+</Warning>
+
+CSV를 업로드하거나 로그를 다운로드해 보세요. 디렉터리를 업로드할 때는 `-r`을 추가해 주세요.
+
+```bash
+aircloud cp ./data.csv dev:/workspace/
+aircloud cp dev:/app/out.log .
+aircloud cp -r ./src dev:/app/src
+```
+
+zsh에서 ID 변수를 쓸 때는 `"${ID}:path"`처럼 변수 이름을 중괄호로 감싸 주세요. 로컬 파일 이름에 `:`가 있으면 앞에 `./`를 붙여 주세요.
+
+복사에 성공하면 `0`, 파일 누락 같은 복사 오류는 `1`, SSH 연결 실패는 `255`를 반환해요.
+
+볼륨에 파일 하나를 업로드하거나 볼륨에서 다운로드하려면 [`volumes cp`](/cli/ko/volumes#volumes-cp)에 볼륨 ID를 지정해 주세요. 이 명령은 디렉터리 복사를 지원하지 않아요.
+
+## 관련 명령
+
+- [`ssh`](/cli/ko/ssh)로 원격 명령을 실행해요.
+- [`keys ssh`](/cli/ko/keys-ssh)로 공개 키를 등록하고 서브나 워크스페이스에 연결해요.
+- [`volumes`](/cli/ko/volumes)로 볼륨의 파일을 확인하고 전송해요.

@@ -1,0 +1,64 @@
+---
+title: "doctor"
+description: "Diagnose API, sign-in, project, and SSH key problems without changing settings."
+icon: "stethoscope"
+---
+
+Check the CLI version, API URL, server connection, credentials, account, project, and SSH keys. The CLI masks tokens and suggests fixes without changing your settings.
+
+```text
+aircloud doctor [OPTIONS]
+```
+
+<span id="read-the-report" />
+
+## Check the results
+
+Check `Next:` at the bottom of the output to see what to do first. Each `fix:` line suggests how to resolve a specific issue.
+
+```bash
+aircloud doctor
+aircloud doctor -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` or `json` | `table` |
+
+The default is `table` even in a pipeline. Use `-o json` to see individual checks in `checks`, counts by status in `summary`, and what to do first in `next`.
+
+This example shows part of the JSON output when the CLI finds no login session or personal token.
+
+```json
+{
+  "checks": [
+    {
+      "id": "credential",
+      "category": "Account",
+      "status": "fail",
+      "message": "Credential: none",
+      "fix": ["aircloud login", "or: export AIRCLOUD_TOKEN=acpat_..."],
+      "detail": {}
+    }
+  ],
+  "next": "aircloud login"
+}
+```
+
+## Resolve a failed check
+
+For the example above, sign in on your computer and run the checks again. In CI, set `AIRCLOUD_TOKEN` from a [personal token](/cli/authentication) stored as a CI secret. The `acpat_...` in the example is a placeholder.
+
+```bash
+aircloud login
+aircloud doctor
+```
+
+Exit code `0` means no checks failed, even if there are warnings. A failed check usually returns `1`. If `AIRCLOUD_TOKEN` has an invalid format or the API URL is unsafe for credentials, the CLI can exit with code `2`.
+
+## Related commands
+
+- [`config get`](/cli/config#config-get) shows which setting determines the API URL.
+- [`keys ssh list`](/cli/keys-ssh#keys-ssh-list) lists registered public keys.

@@ -1,23 +1,25 @@
 ---
 title: "CLI 설치하기"
 sidebarTitle: "설치"
-description: "macOS와 Linux에서 aircloud CLI를 설치하고, 업그레이드하고, 지워요."
+description: "macOS와 Linux에서 AirCloud CLI를 설치하고, 업데이트하거나 삭제해요."
 icon: "download"
 ---
 
-CLI는 macOS와 Linux에서 쓸 수 있어요. 내 컴퓨터에 Python이 없어도 돼요.
+<span id="cli-설치하기" />
 
-## CLI 설치하기
+macOS와 Linux용 설치 스크립트를 사용하면 Python을 따로 설치할 필요가 없어요.
+
+## 최신 버전 설치하기
 
 <Steps>
-  <Step title="설치하기">
-    터미널에서 아래 명령을 실행해 주세요. 이미 설치했다면 같은 명령으로 최신 버전으로 올라가요.
+  <Step title="설치 스크립트 실행하기">
+    터미널에서 아래 명령을 실행해 주세요. 이미 설치한 CLI도 이 명령을 실행하면 최신 버전으로 업데이트돼요.
 
     ```bash
     curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
 
-    설치하면 `aircloud`가 `~/.local/bin`에 생기고, 이 폴더가 `PATH`에 추가돼요. 명령을 찾지 못하면 터미널을 새로 열어 주세요.
+    설치 스크립트는 `aircloud`를 `~/.local/bin`에 설치해요. 셸이 `aircloud` 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](#path-설정하기)을 확인해 주세요.
   </Step>
   <Step title="버전 확인하기">
     버전이 0.3 이상인지 확인해 주세요.
@@ -28,33 +30,37 @@ CLI는 macOS와 Linux에서 쓸 수 있어요. 내 컴퓨터에 Python이 없어
   </Step>
 </Steps>
 
-이전 버전을 `pip`로 설치했다면 [pip로 설치한 CLI에서 옮기기](#pip로-설치한-cli에서-옮기기)를 봐 주세요. 0.3부터는 PyPI에 올라가지 않아요.
+이전 버전을 `pip`로 설치했다면 [설치 방식 전환 방법](#pip로-설치한-cli에서-옮기기)을 확인해 주세요. 버전 0.3부터는 PyPI에 배포하지 않아요.
 
 ## 지원 환경
 
-Linux는 glibc가 필요해요.
+Linux에서는 glibc가 필요해요. 설치 스크립트를 실행하려면 `curl`, `tar`와 함께 `sha256sum` 또는 `shasum`이 필요해요.
 
 | OS | 아키텍처 |
 |---|---|
 | macOS | arm64(Apple silicon), x86_64(Intel) |
 | Linux | x86_64, aarch64 |
 
-설치 스크립트는 `sudo`를 쓰지 않아요. 내려받은 CLI 패키지와 설치 도구(uv)의 sha256을 확인하고, 맞지 않으면 멈춰요.
+설치에는 `sudo`가 필요하지 않아요. 설치 스크립트는 다운로드한 CLI 패키지와 설치 도구(`uv`)의 SHA-256 체크섬을 확인해요. 하나라도 일치하지 않으면 설치를 중단해요.
 
 | 위치 | 내용 |
 |---|---|
 | `~/.local/share/aircloud-cli/` | CLI와 실행 환경(`$XDG_DATA_HOME`이 있으면 `$XDG_DATA_HOME/aircloud-cli/`) |
-| `~/.local/bin/aircloud` | 실행 파일 하나 |
+| `~/.local/bin/aircloud` | CLI 실행 파일 |
 
 ## PATH 설정하기
 
-`~/.local/bin`이 `PATH`에 없으면 설치 스크립트가 셸 프로필에 아래 줄을 한 번 추가해요. zsh는 `~/.zshrc`, bash는 macOS에서 `~/.bash_profile`, Linux에서 `~/.bashrc`를 써요. 다른 셸은 줄만 출력해요.
+`~/.local/bin`이 `PATH`에 없으면 설치 스크립트가 셸 설정 파일에 아래 명령을 한 번만 추가해요.
+
+- **Zsh**에서는 `~/.zshrc`에 추가해요. `ZDOTDIR`을 설정했다면 `$ZDOTDIR/.zshrc`에 추가해요.
+- **Bash**에서는 macOS의 `~/.bash_profile`이나 Linux의 `~/.bashrc`에 추가해요.
+- **다른 셸**에서는 설치 스크립트가 출력한 `export PATH` 명령을 셸 설정 파일에 직접 추가해 주세요.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-프로필을 건드리지 않고 줄만 출력하게 하려면 `AIRCLOUD_NO_MODIFY_PATH=1`을 설정해 주세요.
+셸 설정 파일을 변경하지 않고 `export PATH` 명령만 출력하려면 `AIRCLOUD_NO_MODIFY_PATH=1`을 설정해 주세요.
 
 ```bash
 curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
@@ -62,50 +68,66 @@ curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
 
 ## 특정 버전 설치하기
 
+특정 버전을 설치하려면 해당 버전의 설치 스크립트를 실행해 주세요. 아래 예시는 0.3.1을 설치해요.
+
 ```bash
-curl -fsSL https://cli.aieev.cloud/releases/<VERSION>/install.sh | sh
+curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 ```
 
 ## 업그레이드하기
 
-설치 명령을 다시 실행해 주세요.
+최신 버전 설치 명령을 다시 실행하고 버전을 확인해 주세요.
+
+```bash
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
+aircloud --version
+```
 
 ## 삭제하기
 
-```bash
-rm -rf ~/.local/share/aircloud-cli ~/.local/bin/aircloud
-```
-
-설치 스크립트가 셸 프로필에 `# Added by the aircloud-cli installer` 줄을 추가했다면 그 줄도 지워 주세요. `~/.aircloud`의 설정과 `~/.ssh/config`의 SSH 블록은 그대로 남아요.
-
-## pip로 설치한 CLI에서 옮기기
-
-이전 버전을 지우고 위처럼 설치한 다음, 서브마다 `aircloud ssh-config <SERVICE> --install`을 다시 실행해 주세요. 설치된 블록에는 `aircloud`의 절대 경로가 들어 있는데, 이 경로가 바뀌기 때문이에요.
+삭제하기 전에 `XDG_DATA_HOME` 값이 설치할 때와 같은지 확인해 주세요. 아래 명령은 설치 스크립트가 생성한 실행 환경과 실행 파일을 삭제해요.
 
 ```bash
-pip uninstall aircloud-cli      # 또는: pipx uninstall aircloud-cli
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/aircloud-cli" "$HOME/.local/bin/aircloud"
 ```
 
-예전 `aircloud`가 `PATH`에서 먼저 잡히면 `aircloud`를 실행해도 예전 버전이 실행돼요. 설치 스크립트는 예전 버전을 지우지 않고, 그 경로와 버전, 거기에 맞는 삭제 명령을 알려 줘요.
+설치 스크립트가 셸 프로필에 `# Added by the aircloud-cli installer` 주석을 추가했다면 주석을 지워 주세요. 다른 프로그램이 `~/.local/bin`을 쓰지 않을 때만 바로 아래 `export PATH` 줄도 지워 주세요. `~/.aircloud`의 설정과 `~/.ssh/config`의 SSH 블록은 그대로 남아요.
+
+<span id="pip로-설치한-cli에서-옮기기" />
+
+## pip 설치에서 설치 스크립트로 전환하기
+
+먼저 이전 버전을 설치할 때 사용한 도구로 CLI를 삭제해 주세요.
+
+```bash
+pip uninstall aircloud-cli
+```
+
+`pipx`로 설치했다면 대신 `pipx uninstall aircloud-cli`를 실행해 주세요.
+
+이 페이지 맨 위의 설치 스크립트로 CLI를 다시 설치해 주세요. `aircloud` 실행 파일의 경로가 바뀌었다면 SSH 접속을 설정한 서브와 워크스페이스마다 [`aircloud ssh-config SERVICE --install`](/cli/ko/ssh-config)을 다시 실행해 주세요.
+
+`PATH`에서 이전 버전의 경로가 앞에 있으면 셸은 계속 이전 버전을 실행해요. 설치 스크립트는 이전 버전을 자동으로 삭제하지 않아요. 출력된 경로와 버전을 확인한 뒤 안내에 따라 이전 버전을 삭제해 주세요.
 
 ## 직접 설치하기
 
-Windows처럼 설치 스크립트가 지원하지 않는 환경에서는 wheel을 직접 설치해 주세요. Python 3.10 이상이 필요해요. 원하는 버전의 wheel 주소를 써 주세요.
+Windows처럼 설치 스크립트가 지원하지 않는 환경에서는 wheel을 직접 설치해 주세요. Python 3.10 이상이 필요해요. 아래는 0.3.1 예시예요. `pip` 대신 `pipx install`이나 `uv tool install`에 같은 주소를 지정해도 돼요.
 
 ```bash
-pip install https://cli.aieev.cloud/releases/<VERSION>/aircloud_cli-<VERSION>-py3-none-any.whl
-# 또는: pipx install <같은 주소>    uv tool install <같은 주소>
+pip install https://cli.aieev.cloud/releases/0.3.1/aircloud_cli-0.3.1-py3-none-any.whl
 ```
 
 ## 설정 확인하기
+
+버전과 API 연결 상태를 확인해 주세요.
 
 ```bash
 aircloud version
 aircloud doctor
 ```
 
-`aircloud version`은 `aircloud --version`과 같은 버전을 보여 줘요. `aircloud doctor`는 설정을 점검하고 문제마다 고치는 명령을 알려 줘요. [유틸리티](/cli/ko/utilities#doctor)를 봐 주세요.
+`aircloud version`과 `aircloud --version`은 같은 버전을 출력해요. `aircloud doctor`는 설정을 점검하고 문제별로 해결 방법을 안내해요. 처음 설치했다면 [로그인](/cli/ko/authentication) 후 [`doctor`](/cli/ko/doctor)를 다시 실행해 주세요.
 
 <Note>
-  명령이 `This server does not support ... yet`이라고 답하면 서버가 CLI보다 오래됐거나 `api-base-url`이 다른 환경을 가리키고 있어요. `aircloud doctor`를 실행해 보세요.
+  `This server does not support ... yet` 오류가 표시되면 `aircloud doctor`로 API 주소를 확인해 주세요. 서버 버전이 CLI보다 낮거나 `api-base-url`이 다른 환경의 주소일 수 있어요.
 </Note>

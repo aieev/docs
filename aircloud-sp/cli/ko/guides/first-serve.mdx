@@ -1,0 +1,91 @@
+---
+title: "첫 서브 배포하기"
+description: "Python HTTP 서버를 배포하고 엔드포인트를 확인한 뒤 서브를 정리해요."
+icon: "rocket"
+---
+
+공개 이미지 `python:3.12-slim`으로 `ok`를 반환하는 레플리카 하나를 배포해요. [CLI 설치](/cli/ko/install)와 [로그인](/cli/ko/authentication)을 마치고 같은 Bash 세션에서 단계별로 실행해 주세요.
+
+## 1. 인스턴스 타입 선택하기
+
+현재 프로젝트를 확인해 주세요. `AVAILABILITY`에서 사용 가능한 인스턴스 타입을 찾고 `PRICE`에서 시간당 요금을 비교해 보세요. 선택한 인스턴스 타입의 `ID`를 입력해 주세요.
+
+```bash
+aircloud whoami
+aircloud projects list
+aircloud instance-types list
+read -r -p 'Instance type ID: ' INSTANCE_TYPE
+```
+
+## 2. 중지 상태로 서브 생성하기
+
+서버는 `0.0.0.0:8080`에서 요청을 처리하고 헬스 체크 경로 `/`에 HTTP 200을 반환해요. `--public`은 공개 이미지를 사용한다는 뜻이에요. 엔드포인트 접근 권한은 별도로 설정해요.
+
+```bash
+START_COMMAND=$(cat <<'PYTHON'
+python -c "from wsgiref.simple_server import make_server
+def app(env, start):
+    start('200 OK', [('Content-Type', 'text/plain')])
+    return [b'ok']
+make_server('0.0.0.0', 8080, app).serve_forever()"
+PYTHON
+)
+aircloud serve create --name demo-http --image python:3.12-slim --public \
+  --instance-type "${INSTANCE_TYPE:?}" --replicas 1 --port 8080 \
+  --command "$START_COMMAND" --health-check-path / --health-check-timeout 60
+```
+
+`create`가 출력한 서브 ID를 입력해 주세요. 응답이 없었다면 다시 생성하기 전에 `aircloud serve list --search demo-http`로 조회해 주세요. 시작하기 전에 `get` 결과에서 서브 ID와 이름을 확인해 주세요.
+
+```bash
+read -r -p 'Serve ID: ' SERVICE_ID
+aircloud serve get "${SERVICE_ID:?}"
+```
+
+## 3. 시작하고 배포 확인하기
+
+<Warning>
+서브를 시작하면 컴퓨팅 요금이 발생할 수 있어요. 대기를 중단하거나 대기 시간이 초과돼도 서브는 계속 실행될 수 있어요. 테스트가 실패해도 5단계에서 서브를 중지해 주세요.
+</Warning>
+
+```bash
+aircloud serve start "${SERVICE_ID:?}" --wait --timeout 10m
+```
+
+`serve get`에서 엔드포인트 주소를 확인해 주세요. `serve replicas`에서 실행 중인 레플리카가 하나인지 확인해 주세요.
+
+```bash
+aircloud serve get "${SERVICE_ID:?}"
+aircloud serve replicas "${SERVICE_ID:?}"
+aircloud serve logs "${SERVICE_ID:?}" --limit 20
+```
+
+`serve start`의 종료 코드가 `124`이면 다시 배포하기 전에 상태를 조회해 주세요. `DEPLOY_FAILED`이면 `error`와 로그를 확인해 주세요. 이미지, 포트와 헬스 체크 경로를 점검해 주세요.
+
+```bash
+aircloud serve get "${SERVICE_ID:?}" -o json
+```
+
+## 4. 엔드포인트 호출하기
+
+상태가 `RUNNING`이면 콘솔의 테스트 호출에서 `GET /`을 요청해 주세요. HTTP 200과 응답 본문 `ok`를 확인해 주세요.
+
+콘솔 밖에서 비공개 엔드포인트를 호출하려면 [이 서브에 접근할 수 있는 프로젝트 API 키](/docs/ko/air-container/serve/call)를 사용해 주세요. CLI 로그인 토큰은 관리 요청에만 사용해요.
+
+## 5. 서브 중지하고 삭제하기
+
+`serve stop`으로 중지를 한 번 요청한 뒤 `Stopped`가 표시될 때까지 `serve get`만 반복해 주세요. 설정을 재사용하려면 삭제 단계는 건너뛰어도 돼요.
+
+```bash
+aircloud serve stop "${SERVICE_ID:?}"
+aircloud serve get "${SERVICE_ID:?}"
+```
+
+설정과 엔드포인트를 영구 삭제하려면 확인 메시지의 ID가 실습용 서브 ID와 일치할 때만 삭제를 승인해 주세요. 이 예시에서는 볼륨을 사용하지 않아요. 별도로 연결한 볼륨은 서브를 삭제해도 유지되며 요금이 발생할 수 있어요.
+
+```bash
+aircloud serve delete "${SERVICE_ID:?}"
+aircloud serve list --search demo-http
+```
+
+목록에서 삭제한 서브 ID가 사라졌는지 확인해 주세요. 추가 설정은 [`serve create`](/cli/ko/serve#serve-create)에서 확인할 수 있어요.

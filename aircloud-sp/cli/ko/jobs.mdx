@@ -1,75 +1,73 @@
 ---
-title: "작업 명령"
-sidebarTitle: "작업"
-description: "일회성 컨테이너 작업을 제출하고, 결과를 기다리고, 로그를 봐요."
+title: "jobs"
+description: "일회성 컨테이너 작업을 제출하고 결과와 로그를 확인해요."
 icon: "cpu"
 ---
 
-`aircloud jobs`로 GPU, NPU, CPU 인스턴스에서 일회성 컨테이너 작업을 실행해요. 모든 명령은 `--base-url TEXT` 옵션으로 API 주소를 바꿀 수도 있어요.
+<span id="작업을-돌리고-결과-기다리기" />
 
-| 명령 | 하는 일 |
-|---|---|
-| `aircloud jobs submit [-- COMMAND]` | 작업을 제출하고 작업 ID를 출력해요. |
-| `aircloud jobs list` | 작업 목록을 보여 줘요. |
-| `aircloud jobs get JOB_ID` | 작업 정보와 실패 이유를 보여 줘요. |
-| `aircloud jobs history JOB_ID` | 작업의 실행 기록을 최신 것부터 보여 줘요. |
-| `aircloud jobs wait JOB_ID` | 작업이 끝날 때까지 기다리고, 결과를 종료 코드로 돌려줘요. |
-| `aircloud jobs logs JOB_ID` | 작업 로그를 오래된 것부터 보여 줘요. |
-| `aircloud jobs cancel JOB_ID` | 작업을 중지해요. |
-| `aircloud jobs delete JOB_ID` | 끝났거나 아직 시작하지 않은 작업을 지워요. |
+GPU, NPU, CPU 인스턴스에서 일회성 작업을 실행해요. [첫 작업 실행하기](/cli/ko/guides/first-job)에서 공개 이미지로 실습해 보세요.
 
-## 작업을 돌리고 결과 기다리기
-
-```bash
-aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> \
-  --image <IMAGE> --volume <VOLUME>:/data --timeout 2h \
-  --wait --follow -- python train.py
-echo "exit code: $?"
+```text
+aircloud jobs <subcommand> [OPTIONS]
 ```
 
-종료 코드가 작업 결과예요. [작업의 종료 코드](#작업의-종료-코드)를 봐 주세요.
+## Subcommands
 
-## `jobs submit`
+### `jobs submit`
 
-작업을 제출하고 작업 ID를 출력해요(`-o json`이면 작업 정보 전체를 출력해요). `--` 뒤의 내용은 컨테이너 명령이 되어 이미지의 ENTRYPOINT를 대신해요. `--args`를 주면 명령 대신 인자로 넘기고 ENTRYPOINT는 그대로 둬요.
+인스턴스 타입과 이미지를 지정하고 실행할 명령이나 인자를 입력해 주세요. 작업을 제출하면 CLI가 작업 ID를 출력해요.
 
-```bash
+```text
 aircloud jobs submit [OPTIONS] [-- COMMAND...]
 ```
 
+[instance-types list](/cli/ko/instance-types#instance-types-list)에서 선택한 ID를 `INSTANCE_TYPE`에 지정해 주세요. 아래 명령을 실행하면 **작업 요금이 발생해요**. 작업이 끝날 때까지 로그를 실시간으로 확인할 수 있어요.
+
+```bash
+aircloud jobs submit --name hello --instance-type "${INSTANCE_TYPE:?}" \
+  --image python:3.12-slim --tag example=hello --timeout 2m \
+  --wait --follow -- python -c 'print("Hello, AirCloud!")'
+```
+
+`--` 뒤의 명령은 이미지의 `ENTRYPOINT`를 대체해요. `--` 앞에 `--args`를 지정하면 이미지의 `ENTRYPOINT`를 유지하고 `CMD`를 대체해요.
+
+**옵션**
+
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `-f, --file FILE` | `job.yaml`이에요. 명령줄 옵션이 파일 값보다 먼저 쓰여요. | 없음 |
+| `-f, --file FILE` | `job.yaml` 같은 YAML 파일의 경로예요. 명령줄 옵션이 파일 설정보다 우선해요. | 없음 |
 | `--name TEXT` | 작업 이름이에요. | 없음 |
-| `--instance-type TEXT` | 인스턴스 타입 ID, 이름, 표시 이름이에요. | 없음 |
-| `--image TEXT` | 컨테이너 이미지예요. | 없음 |
+| `--instance-type TEXT` | 인스턴스 타입 ID, 이름, 표시 이름이에요. YAML에 없으면 필수예요. | 없음 |
+| `--image TEXT` | YAML에 이미지가 없으면 필수예요. | 없음 |
 | `--registry-type TEXT` | `docker_hub`, `aws_ecr`, `github_container_registry`, `gcp_artifact_registry` 중 하나예요. | `docker_hub` |
-| `--public / --private` | 공개 이미지인지 비공개 이미지인지예요. 비공개 이미지에는 `--registry-username`과 `--registry-password-env`가 필요해요. | 레지스트리 자격 증명이 없으면 공개 |
+| `--public / --private` | 이미지의 공개 범위를 지정해요. 비공개 이미지에는 `--registry-username`과 `--registry-password-env`가 필요해요. | 레지스트리 인증 정보가 없으면 공개 |
 | `--registry-username TEXT` | 비공개 이미지의 레지스트리 사용자 이름이에요. | 없음 |
 | `--registry-password-env VAR` | 레지스트리 비밀번호를 읽을 로컬 환경 변수 이름이에요. | 없음 |
 | `--env KEY=VAL` | 환경 변수예요. 여러 번 쓸 수 있어요. | 없음 |
 | `--tag KEY=VALUE` | 작업에 태그를 붙여요. 여러 번 쓸 수 있고, `jobs list --tag`로 걸러 볼 수 있어요. | 없음 |
-| `--env-file FILE` | `KEY=VAL` 줄로 된 dotenv 파일이에요. | 없음 |
-| `--volume VOLUME:/path[:subpath]` | 볼륨을 ID나 이름으로 마운트해요. 같은 볼륨의 경로를 더 붙이려면 여러 번 써요. | 없음 |
+| `--env-file FILE` | 한 줄에 `KEY=VAL` 하나씩 입력한 dotenv 파일이에요. | 없음 |
+| `--volume VOLUME:/path[:subpath]` | 볼륨을 ID나 이름으로 마운트해요. 같은 볼륨을 여러 경로에 마운트하려면 경로마다 이 옵션을 지정해 주세요. | 없음 |
 | `--shm-size-gb INTEGER` | 공유 메모리(`/dev/shm`) 크기(GB)예요. 1 이상 | 없음 |
 | `--workdir PATH` | 컨테이너의 작업 디렉터리예요. 절대 경로로 써요. | 없음 |
-| `--timeout DURATION` | 시도 한 번의 최대 실행 시간이에요. `90m`, `2h`, `1h30m`, `3600s`, 초 단위 숫자로 쓰고, 60초 이상이에요. 시간이 지나면 그 시도는 `TIMEOUT` 이유로 실패해요. | 제한 없음 |
-| `--retries N` | 취소를 뺀 모든 실패 뒤에 다시 시도할 횟수예요. 0~10 다시 시도할 때마다 `--timeout`이 새로 적용되고, 모든 시도가 과금돼요. | 0 |
-| `--idempotency-key KEY` | 멱등성 키예요. 출력 가능한 ASCII 문자 1~255자 | 실행할 때마다 무작위 |
-| `--wait` | 작업이 끝날 때까지 기다리고 결과를 종료 코드로 돌려줘요. | 꺼짐 |
-| `--follow` | 기다리는 동안 로그를 보여 줘요. `--wait`가 필요해요. | 꺼짐 |
-| `--args` | `--` 뒤의 내용을 명령 대신 인자로 보내요. | 꺼짐 |
-| `-o, --output` | `table` 또는 `json` | `table` |
+| `--timeout DURATION` | 각 시도의 최대 실행 시간이에요. 컨테이너가 시작될 때부터 시간을 재요. 60초 이상으로 지정해 주세요. 초 단위 숫자나 `90m`, `2h`, `1h30m`, `3600s` 같은 형식을 쓸 수 있어요. 제한 시간을 넘기면 해당 시도는 `TIMEOUT`으로 실패해요. | 제한 없음 |
+| `--retries N` | 실패 후 다시 시도할 횟수예요(0~10회). 취소한 작업은 다시 시도하지 않아요. 시도할 때마다 `--timeout`이 새로 적용되고 요금이 발생해요. | 0 |
+| `--idempotency-key KEY` | 중복 제출 방지 키(멱등성 키)예요. 공백을 제외한 출력 가능한 ASCII 문자 1~255자로 지정해 주세요. | 실행할 때마다 무작위 |
+| `--wait` | 작업이 끝날 때까지 기다린 뒤 결과를 종료 코드로 반환해요. | 꺼짐 |
+| `--follow` | 기다리는 동안 새 로그를 계속 출력해요. `--wait`가 필요해요. | 꺼짐 |
+| `--args` | `--` 뒤의 값을 이미지의 `ENTRYPOINT`에 인자로 전달해요. | 꺼짐 |
+| `-o, --output FORMAT` | `table`은 ID만, `json`은 작업 정보 전체를 출력해요. | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-```bash
-aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> --image <IMAGE> \
-  --volume <VOLUME>:/data --timeout 2h --retries 2 --wait --follow -- python train.py
-aircloud jobs submit -f job.yaml --wait
-```
+**중복 제출 방지**
 
-### 작업의 종료 코드
+작업을 제출한 뒤 응답이 없으면 먼저 [jobs list](#jobs-list)에서 작업을 찾아보세요. 작업 ID를 확인했다면 [jobs wait](#jobs-wait)로 해당 작업이 끝날 때까지 기다려 주세요. ID를 찾지 못했다면 처음 지정한 `--idempotency-key`나 오류 메시지에 표시된 키로 같은 요청을 다시 제출해 주세요.
 
-`jobs submit --wait`와 `jobs wait`는 결과에 따라 종료 코드가 달라요.
+24시간 안에 같은 키와 내용으로 다시 제출하면 기존 작업 ID를 반환해요. 키를 생략하면 새 키를 생성하므로 별도 작업이 실행돼 요금이 중복으로 발생할 수 있어요.
+
+#### 작업의 종료 코드
+
+`jobs submit --wait`와 `jobs wait`는 작업 결과를 종료 코드로 반환해요.
 
 | 결과 | 종료 코드 |
 | --- | --- |
@@ -78,107 +76,194 @@ aircloud jobs submit -f job.yaml --wait
 | 실패(`OOM`) | 137 |
 | 실패(`TIMEOUT`) | 124 |
 | 사용자가 중지 | 143 |
-| 기다리던 중 Ctrl-C | 130. 기다리기만 멈추고 작업은 취소되지 않아요. |
+| 대기 중 `Ctrl+C` | 130. 대기만 중단하고 작업은 취소하지 않아요. |
 | `READY`: 콘솔에서 만들었지만 아직 시작하지 않음 | 75 |
-| 그 밖의 실패. 시작하지 못한 작업(이미지 받기 실패, 자원 확보 실패, 잔액 소진), 플랫폼 오류, 없는 작업 ID, 제출 거절, API나 연결 오류 | 2 |
+| 그 밖의 실패. 작업 시작 실패(이미지 다운로드 실패, 사용 가능한 인스턴스 없음, 잔액 부족), 플랫폼 오류, 존재하지 않는 작업 ID, 제출 거절, API 오류, 연결 오류 | 2 |
 
-컨테이너가 2로 끝난 경우와 종료 코드 2가 겹칠 수 있어요. 정확한 이유는 `aircloud jobs get <id>`에서 확인해요.
+#### `job.yaml`
 
-### `job.yaml`
+아래 예시를 `job.yaml`로 저장해 주세요. 지원하지 않는 최상위 키가 있으면 CLI가 경고를 출력하고 해당 키를 무시해요.
 
-명령줄 옵션이 파일 값보다 먼저 쓰이고, 나머지 키는 작업 만들기 요청의 필드로 그대로 넘어가요.
+```yaml
+name: hello
+image: python:3.12-slim
+command: ["python", "-c", "print('Hello, AirCloud!')"]
+tags:
+  example: hello
+timeout_seconds: 120
+```
+
+파일을 제출할 때 인스턴스 타입을 지정해 주세요. 아래 명령은 별도 작업을 실행하므로 요금이 추가로 발생해요.
+
+```bash
+aircloud jobs submit -f job.yaml --instance-type "${INSTANCE_TYPE:?}" --wait
+```
 
 | 필드 | 뜻 |
 | --- | --- |
-| `name` | 작업 이름 |
-| `instance_type` | 인스턴스 타입 이름이나 ID |
-| `image.url`, `image.public` | 이미지와 공개 여부 |
-| `image.username`, `image.password_env` | 레지스트리 사용자와, 비밀번호가 든 로컬 환경 변수 이름 |
-| `registry_type` | 기본값 `docker_hub` |
-| `command` | 컨테이너 명령(목록). 이미지의 ENTRYPOINT를 대신해요. |
-| `args` | 컨테이너 인자(목록). 이미지의 ENTRYPOINT에 넘겨져요. |
+| `name`, `project_id` | 작업 이름과 프로젝트 ID |
+| `instance_type`, `instance_type_id` | 인스턴스 타입 이름, 표시 이름 또는 ID |
+| `image` / `image.url`, `image.public` | 이미지와 공개 여부 |
+| `image.username`, `image.password_env` | 레지스트리 사용자 이름과 비밀번호를 저장한 로컬 환경 변수의 이름 |
+| `registry_type`, `registry_region` | 레지스트리 타입(기본값 `docker_hub`)과 리전 |
+| `command` | 컨테이너에서 실행할 명령 목록이에요. 이미지의 `ENTRYPOINT`를 대체해요. |
+| `args` | 이미지의 `ENTRYPOINT`에 전달할 인자 목록이에요. |
 | `working_dir` | 컨테이너 작업 디렉터리. 절대 경로 |
-| `env` | `KEY: value` 매핑 |
-| `env_file` | dotenv 파일. yaml 파일 기준 상대 경로 |
+| `env` | `KEY: value` 매핑 또는 `{key, value}` 목록 |
+| `env_file` | YAML 파일을 기준으로 지정한 dotenv 파일의 상대 경로 |
 | `volume.id`, `volume.mounts` | 볼륨 ID와 `{path, subpath?}` 목록 |
 | `shm_size_gb` | `/dev/shm` 크기(GB) |
-| `timeout_seconds` | 시도 한 번의 최대 실행 시간(초). 60 이상이고, 비우면 제한이 없어요. |
+| `timeout_seconds` | 각 시도의 최대 실행 시간(초)이에요. 60 이상으로 지정하고, 제한을 두지 않으려면 생략해 주세요. |
 | `max_retries` | 다시 시도할 횟수. 0~10, 기본값 0 |
+| `tags` | 단일 값을 쓰는 매핑 또는 `KEY=VALUE` 문자열 목록 |
 
-## `jobs list`
+`registry_url`, `image_is_public`, `registry_username`, `registry_password`도 지원해요. 비밀번호는 YAML에 저장하지 마세요. 시크릿 관리 도구로 비밀번호를 로컬 환경 변수에 설정하고 `image.password_env`에는 변수 이름만 입력해 주세요. 마운트 경로를 설정할 때는 `volume.id`와 `path` 대신 `volume.volume_id`와 `container_path`도 쓸 수 있어요.
+
+명령줄 옵션이 파일 설정보다 우선해요. 같은 환경 변수를 여러 곳에 지정하면 `env_file` → `env` → `--env-file` → `--env` 순서로 값을 덮어써요. 파일에 지정한 태그에 `--tag` 값을 추가하고 키와 값이 모두 같은 태그는 하나만 유지해요.
+
+### `jobs list`
+
+상태와 태그로 작업을 검색해요. 두 번째 예시는 처음 20개를 건너뛰어요.
 
 ```bash
-aircloud jobs list [--status STATUS] [--tag TEXT]... [--limit N] [--offset N] [-o table|json]
+aircloud jobs list --status waiting --tag example=hello --limit 20
+aircloud jobs list --status waiting --tag example=hello --limit 20 --offset 20
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `--status STATUS` | `ready`, `queued`, `waiting`, `starting`, `running`, `succeeded`, `failed`, `stopping`, `stopped` 중 하나예요. | 모두 |
 | `--tag TEXT` | 태그 `KEY=VALUE`로 걸러요. 여러 번 쓸 수 있어요. | 없음 |
-| `--limit INTEGER` | 한 번에 보여 줄 개수예요. 1~200 전체 개수도 함께 보여 줘요. | 서버 기본값 |
-| `--offset INTEGER` | 앞에서 건너뛸 작업 수예요. | 0 |
-| `-o, --output` | `table` 또는 `json` | `table` |
+| `--limit INTEGER` | 한 번에 보여 줄 개수예요. 1~200. 전체 개수도 함께 보여 줘요. | 서버 기본값 |
+| `--offset INTEGER` | 앞에서 건너뛸 작업 수예요. 0 이상 | 0 |
+| `-o, --output FORMAT` | `table` 또는 `json` | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-표에는 `Waiting for resources`, `Stopped`처럼 콘솔과 같은 표현이 나와요. `-o json`은 API의 원래 값을 그대로 보여 줘요.
+`--status`에는 `PENDING` 같은 API 상태 값도 지정할 수 있어요. JSON에는 API 상태 값이 그대로 표시돼요.
 
-## `jobs get`과 `jobs history`
+| 필터 | 표 | JSON |
+| --- | --- | --- |
+| `waiting` | `Waiting for resources` | `PENDING` |
+| `stopping` | `Stopping` | `CANCELLING` |
+| `stopped` | `Stopped` | `CANCELLED` |
+
+<span id="jobs-get과-jobs-history" />
+
+### `jobs get`
+
+아래 예시의 `JOB_ID`에는 `jobs submit`이나 `jobs list`에서 확인한 작업 ID를 지정해 주세요. 종료 코드 `2`만으로는 컨테이너, CLI, 플랫폼 중 어디에서 문제가 발생했는지 알 수 없어요. `status`, `reason`, `detail`, `exit_code`를 함께 확인해 주세요.
 
 ```bash
-aircloud jobs get JOB_ID [-o table|json]
-aircloud jobs history JOB_ID [--limit N] [--offset N] [-o table|json]
+aircloud jobs get "$JOB_ID" -o json
 ```
 
-`jobs get`의 기본값은 터미널에서는 `table`, 그 밖에는 `json`이에요. `jobs history`는 작업의 실행 기록을 최신 것부터 보여 줘요. 다시 실행해도 기록은 하나로 이어져요.
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
+
+### `jobs history`
+
+재실행 기록을 포함해 최근 실행부터 조회해요. 로그를 확인하려면 원하는 실행의 작업 ID로 [jobs logs](#jobs-logs)를 실행해 주세요. 여러 번 시도한 작업은 `--attempt`로 몇 번째 시도의 로그를 볼지 선택할 수 있어요.
+
+```bash
+aircloud jobs history "$JOB_ID" --limit 10 --offset 0
+```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `--limit INTEGER` | 한 번에 보여 줄 실행 수예요. 1~200 | 50 |
-| `--offset INTEGER` | 앞에서 건너뛸 실행 수예요. | 0 |
+| `--offset INTEGER` | 앞에서 건너뛸 실행 수예요. 0 이상 | 0 |
+| `-o, --output FORMAT` | `table` 또는 `json` | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-## `jobs wait`
+### `jobs wait`
 
-작업이 끝날 때까지 기다려요. 종료 코드는 위 표처럼 결과를 나타내요.
+기존 작업이 끝날 때까지 기다린 뒤 [종료 코드](#작업의-종료-코드)를 반환해요.
 
 ```bash
-aircloud jobs wait JOB_ID [--follow]
+aircloud jobs wait "$JOB_ID" --follow
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `--follow` | 기다리는 동안 로그를 보여 줘요. | 꺼짐 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-Ctrl-C를 눌러도 작업은 취소되지 않아요. 다시 기다리려면 `aircloud jobs wait <id>`, 취소하려면 `aircloud jobs cancel <id>`를 실행해요.
+`Ctrl+C`를 누르면 대기만 중단하고 종료 코드 `130`을 반환해요. 작업 요금은 계속 발생할 수 있어요. 같은 명령으로 다시 기다리거나 [jobs cancel](#jobs-cancel)로 작업을 중지해 주세요. 중지한 작업의 종료 코드는 `143`이에요. `READY`(종료 코드 `75`)라면 콘솔에서 작업을 시작한 뒤 다시 기다려 주세요.
 
-## `jobs logs`
+### `jobs logs`
 
-작업 로그를 오래된 것부터 보여 줘요.
+로그를 오래된 순으로 읽어요. 작업 종료 코드가 필요하면 [jobs wait](#jobs-wait)를 사용해 주세요.
 
 ```bash
-aircloud jobs logs JOB_ID [OPTIONS]
+aircloud jobs logs "$JOB_ID" --attempt 1 --source stderr --search error
+aircloud jobs logs "$JOB_ID" --follow
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `--follow` | 작업이 끝날 때까지 계속 보여 줘요. 이미 끝난 작업은 출력만 해요. | 꺼짐 |
+| `--follow` | 작업이 끝날 때까지 새 로그를 계속 출력해요. 이미 끝난 작업은 저장된 로그를 출력하고 종료해요. | 꺼짐 |
 | `--source [stdout\|stderr]` | 해당 스트림만 보여 줘요. | 둘 다 |
-| `--search TEXT` | 글자가 들어 있는 줄만 보여 줘요. | 없음 |
+| `--search TEXT` | 지정한 문자열이 포함된 줄만 출력해요. | 없음 |
 | `--limit INTEGER` | 최대 줄 수(최근 N줄)예요. 1~5000 | 1000. `--follow`면 처음 100줄 |
-| `--all` | 로그 전체를 쪽을 넘기며 읽어요. | 꺼짐 |
-| `--attempt INTEGER` | 시도 번호예요. | 가장 최근 |
+| `--all` | 모든 로그를 조회해요. | 꺼짐 |
+| `--attempt INTEGER` | 1 이상의 시도 번호예요. | 가장 최근 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-```bash
-aircloud jobs logs <job_id> --source stderr --search error
+`--all`과 `--limit`은 함께 쓸 수 없어요. 필터에 맞는 로그가 없으면 종료 코드 0을 반환해요. 다음은 표준 오류 출력 예시예요.
+
+```text
+No logs match the filters for job job-example.
 ```
 
-## `jobs cancel`과 `jobs delete`
+<span id="jobs-cancel과-jobs-delete" />
+
+### `jobs cancel`
+
+진행 중인 작업을 중지해요. CLI가 먼저 상태를 조회해요. 작업이 이미 끝났다면 중지할지 묻지 않고 결과만 표시해요.
 
 ```bash
-aircloud jobs cancel JOB_ID [-y]
-aircloud jobs delete JOB_ID [-y]
+aircloud jobs cancel "$JOB_ID"
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `-y, --yes` | 확인을 건너뛰어요. | 물어봐요. |
+| `-y, --yes` | 확인을 건너뛰어요. 비대화형 환경에서 진행 중인 작업을 중지할 때 필요해요. | 물어봐요. |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
-이미 끝난 작업을 취소하면 끝났다고 알려 주고 아무것도 취소하지 않아요. `jobs delete`는 끝난 작업이나 아직 시작하지 않은 작업에만 쓸 수 있어서, 진행 중인 작업은 먼저 취소해 주세요.
+응답이 없거나 `Stopping`이면 다시 요청하기 전에 [jobs get](#jobs-get)으로 확인해 주세요.
+
+### `jobs delete`
+
+종료된 작업이나 아직 시작하지 않은 작업(`READY`)을 삭제해요. 필요한 로그를 먼저 저장해 주세요. 비대화형 환경에서는 `-y`를 생략하면 작업을 조회하기 전에 종료해요.
+
+```bash
+aircloud jobs delete "$JOB_ID"
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-y, --yes` | 확인을 건너뛰어요. 비대화형 실행에 필요해요. | 물어봐요. |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
+
+`JOB_NOT_TERMINAL`이면 [작업을 중지](#jobs-cancel)하고 종료 상태를 확인해 주세요. `JOB_HAS_SCHEDULE`이면 앞으로 예약된 작업도 중단하려는 경우에만 콘솔에서 연결된 일정을 삭제해 주세요. 삭제 요청에 응답이 없으면 다시 요청하기 전에 [jobs list](#jobs-list)로 확인해 주세요.
+
+## 관련 명령
+
+- [`instance-types list`](/cli/ko/instance-types#instance-types-list)로 작업에 쓸 인스턴스의 시간당 요금을 확인해요.
+- [`volumes list`](/cli/ko/volumes#volumes-list)로 작업에 연결할 볼륨을 찾아요.

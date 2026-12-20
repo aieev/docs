@@ -1,0 +1,99 @@
+---
+title: "login / logout / whoami"
+sidebarTitle: "login / logout / whoami"
+description: "Sign in, sign out, and check your active account and project."
+icon: "user-round"
+---
+
+Run these commands directly after `aircloud`. For CI, follow the [authentication guide](/cli/authentication) to set up a personal token.
+
+## Subcommands
+
+### `login`
+
+```text
+aircloud login [OPTIONS]
+```
+
+Sign in through your browser. If you’re connected over SSH or using Linux without a display, open the link from the terminal on another device and confirm the code.
+
+```bash
+aircloud login
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--device` | Sign in with a code on another device | Automatic over SSH or on Linux without a display |
+| `--with-token` | Validate and save a personal token from standard input | Off |
+| `--base-url URL` | API URL for this command | Configured API URL |
+
+To save a personal token, run the command below and paste the token at the prompt. The terminal hides the token as you enter it. The CLI rejects tokens passed as command-line arguments. Combining `--device` and `--with-token` returns exit code `2`.
+
+```bash
+aircloud login --with-token
+```
+
+Saving a personal token replaces the login session for this API URL. If the CLI warns that it couldn’t end the old session on the server, disconnect the device in the console. Signing in again with your browser replaces the saved token.
+
+If `AIRCLOUD_TOKEN` is set, other commands still use that token. Run `unset AIRCLOUD_TOKEN` to use the saved session or token.
+
+### `logout`
+
+```text
+aircloud logout [OPTIONS]
+```
+
+Remove the login session or personal token saved on this computer for the selected API URL. The CLI keeps your project selection and leaves `AIRCLOUD_TOKEN` unchanged.
+
+```bash
+aircloud logout
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--base-url URL` | API URL for this command | Configured API URL |
+
+- **Login session** — If the server does not confirm sign-out, the CLI deletes the local session and exits with `1`. Disconnect the device under [**CLI & tokens**](https://console.ap3.aieev.cloud/console/account/cli) > **Signed-in devices** > **Disconnect**. Running `logout` again cannot revoke the session.
+- **Personal token** — Removing the saved copy leaves the token valid until it expires or you revoke it under **CLI & tokens** > **Personal tokens**.
+
+### `whoami`
+
+```text
+aircloud whoami [OPTIONS]
+```
+
+Before submitting a Job, check your account, organization, project, sign-in method, and API URL.
+
+```bash
+aircloud whoami -o table
+aircloud whoami -o json
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` or `json` | `table` in a terminal, otherwise `json` |
+| `--base-url URL` | API URL for this command | Configured API URL |
+
+The terminal summary includes names alongside IDs when available. This example shows the organization and project.
+
+```text
+Organization  Example (org-123)
+Project       demo (proj-456)
+```
+
+JSON preserves the original API response. This excerpt shows the same organization and project IDs.
+
+```json
+{"org_id": "org-123", "project_id": "proj-456"}
+```
+
+## Related commands
+
+- [`projects use`](/cli/projects#projects-use) selects a project for your login session.
+- [`doctor`](/cli/doctor) checks whether an environment variable overrides your saved session or token.

@@ -1,0 +1,76 @@
+---
+title: "projects"
+description: "접근할 수 있는 프로젝트를 조회하고 API 주소별로 기본 프로젝트를 선택해요."
+icon: "folders"
+---
+
+로그인 세션에서 명령을 실행할 프로젝트를 선택해요. 개인 토큰은 발급할 때 선택한 프로젝트에서만 쓸 수 있어요.
+
+```text
+aircloud projects <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `projects list`
+
+접근할 수 있는 프로젝트의 이름, ID, 소속 조직을 조회해요. CLI에서 선택한 프로젝트 옆에는 `*`가 표시돼요.
+
+```bash
+aircloud projects list
+aircloud projects list -o json
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` 또는 `json` | `table` |
+| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+아래는 `demo`를 선택했을 때의 출력 예시예요.
+
+```text
+  NAME   ID        ORGANIZATION
+* demo   proj-456  Example
+  train  proj-789  Example
+```
+
+JSON에는 `*`가 표시되지 않아요. 아래 예시는 일부 필드만 보여 줘요.
+
+```json
+[
+  {"name": "demo", "id": "proj-456", "organization_name": "Example"},
+  {"name": "train", "id": "proj-789", "organization_name": "Example"}
+]
+```
+
+### `projects use`
+
+현재 API 주소에서 사용할 기본 프로젝트를 저장해요. 터미널에서 `PROJECT`를 생략하면 목록에서 선택할 수 있어요.
+
+```text
+aircloud projects use [PROJECT] [OPTIONS]
+```
+
+`projects list`나 [프로젝트 설정](/docs/ko/project/settings)에서 ID를 복사해 주세요. 프로젝트를 바꾼 뒤 `aircloud whoami`로 확인해 주세요.
+
+```bash
+aircloud projects use proj-456
+aircloud whoami
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+비대화형 환경에서는 프로젝트 ID나 이름이 필수예요. CLI는 ID가 정확히 일치하는 프로젝트를 먼저 찾아요. 일치하는 ID가 없으면 대소문자를 구분하지 않고 이름을 비교해요. 이름이 중복되면 ID를 지정해 주세요.
+
+로그인 세션에서는 `AIRCLOUD_PROJECT`에 지정한 ID가 저장된 프로젝트 ID보다 우선해요. 저장된 프로젝트를 사용하려면 `unset AIRCLOUD_PROJECT`를 실행한 뒤 `aircloud config get project`로 확인해 주세요.
+
+## 관련 명령
+
+- [`whoami`](/cli/ko/account#whoami)로 로그인 세션이나 개인 토큰에 연결된 프로젝트를 확인해요.
+- [`config list`](/cli/ko/config#config-list)로 어떤 설정을 환경 변수나 설정 파일에서 읽었는지 확인해요.

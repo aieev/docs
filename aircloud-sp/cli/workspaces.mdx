@@ -1,96 +1,170 @@
 ---
-title: "Workspace commands"
-sidebarTitle: "Workspaces"
-description: "Create a workspace from a template and a volume, then start, stop and look it up from your terminal."
+title: "workspaces"
+description: "Create a Workspace from a template, check its status, and manage its storage."
 icon: "laptop"
 ---
 
-Use `aircloud workspaces` to create and run workspaces. Every command that takes `WORKSPACE` accepts its ID or its name. All commands also accept `--base-url TEXT` to override the API address.
+Use `aircloud workspaces` to create, inspect, start, and stop Workspaces. For `WORKSPACE`, enter an ID or a unique name.
 
-| Command | What it does |
-|---|---|
-| `aircloud workspaces list` | List workspaces. |
-| `aircloud workspaces get WORKSPACE` | Show workspace details. |
-| `aircloud workspaces create` | Create a workspace from a template and an existing volume. It is created stopped. |
-| `aircloud workspaces start WORKSPACE` | Start a workspace. |
-| `aircloud workspaces stop WORKSPACE` | Stop a workspace. |
-| `aircloud workspaces templates` | List workspace templates. |
-
-To delete a workspace, use [`aircloud serve delete`](/cli/serve#serve-delete).
-
-## `workspaces list`
-
-```bash
-aircloud workspaces list [--search TEXT] [--active] [--limit N] [--offset N] [-o table|json]
+```text
+aircloud workspaces <subcommand> [OPTIONS]
 ```
 
-| Option | Description | Default |
+## Subcommands
+
+### `workspaces list`
+
+Search for Workspaces by name. To view the next page, add the value of `--limit` to the current `--offset`.
+
+```bash
+aircloud workspaces list --search lab --limit 10
+aircloud workspaces list --search lab --limit 10 --offset 10
+```
+
+**Flags**
+
+| Flag | Description | Default |
 | --- | --- | --- |
-| `--search TEXT` | Search by name. | None |
-| `--active` | Show only running workspaces. | All |
-| `--limit INTEGER` | Page size. | 50 |
-| `--offset INTEGER` | Skip this many items. | 0 |
-| `-o, --output` | `table` or `json`. | `table` |
+| `--search TEXT` | Workspace name to search for | None |
+| `--active` | Show only running Workspaces | All |
+| `--limit INTEGER` | Page size, at least 1 | `50` |
+| `--offset INTEGER` | Number of Workspaces to skip. Use zero or a positive multiple of `--limit` | `0` |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
 
-## `workspaces get`
+### `workspaces get`
 
-```bash
-aircloud workspaces get WORKSPACE [-o table|json]
+Check the Workspace settings and deployment status after a timeout or before [connecting over SSH](/cli/guides/workspace).
+
+```text
+aircloud workspaces get WORKSPACE [OPTIONS]
 ```
 
-`-o` defaults to `table` on a terminal and `json` otherwise.
-
-## `workspaces start` and `workspaces stop`
-
 ```bash
-aircloud workspaces start WORKSPACE [--wait] [--timeout DURATION] [-o table|json]
-aircloud workspaces stop WORKSPACE [-o table|json]
+aircloud workspaces get demo-lab -o json
 ```
 
-| Option | Description | Default |
+**Flags**
+
+| Flag | Description | Default |
 | --- | --- | --- |
-| `--wait` | Wait until `RUNNING`. Exits 1 on `DEPLOY_FAILED` and 124 on `--timeout`. | Off |
-| `--timeout DURATION` | Longest `--wait`, such as `10m`, `1h`, or `600s`. | `10m` |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
 
-## `workspaces templates`
+If you specify a Serve ID, the CLI exits with code `1`. Use [`serve get`](/cli/serve#serve-get) to inspect a Serve.
 
-List workspace templates.
+### `workspaces templates`
 
-```bash
-aircloud workspaces templates [-o table|json]
-```
+The table lists each template’s ID, name, and image. Before creating a Workspace, run the second command and check these fields in the JSON output.
 
-## `workspaces create`
-
-Create a stopped workspace from a workspace template and an **existing** volume mounted at `/workspace`. Nothing runs or is billed until you start it.
+- `template_data.enable_persistent_volume` indicates whether the template requires a volume.
+- `template_data.locked_fields` lists the settings you can’t override.
 
 ```bash
-aircloud workspaces create --template TEMPLATE --name NAME [--volume VOLUME] [OPTIONS]
-```
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--template TEMPLATE` | Workspace template id or name. Required. | None |
-| `--name TEXT` | Workspace name. Required. | None |
-| `--volume VOLUME` | Existing volume id or name, mounted at `/workspace`. | None |
-| `--instance-type TEXT` | Instance type id or name. | None |
-| `--ssh-key KEY` | SSH key id or name. Repeatable. | None |
-| `--env KEY=VALUE` | Environment variable. Repeatable. | None |
-| `--tag KEY=VALUE` | Tag. Repeatable. | None |
-| `--env-file PATH` | Environment file installed on first boot: `uv.lock`, `pyproject.toml`, or `requirements.txt`, up to 1 MB. | None |
-| `--no-env-sync` | Install the environment file on the first boot only. | Off |
-| `--autorun CMD` | Command run in the background after each start, up to 4096 characters. | None |
-| `--start` | Start the workspace after creating it. | Off |
-| `--wait` | Start it and wait until `RUNNING`. | Off |
-| `--timeout DURATION` | Longest `--wait`. | `10m` |
-| `-o, --output` | `table` or `json`. | `table` |
-
-Only the options you give are sent. Options that the template fixes are refused with exit code 2, and so is `--env` when the template already has environment variables. The command never creates a volume. Create one first with [`aircloud volumes create`](/cli/volumes) (volumes are billed by size).
-
-```bash
-aircloud volumes create --name my-data --size 50
 aircloud workspaces templates
-aircloud workspaces create --template <TEMPLATE> --name dev --volume my-data --wait
+aircloud workspaces templates -o json
 ```
 
-Then register an SSH key and connect. See [Connect](/cli/connect#before-you-connect).
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
+
+### `workspaces create`
+
+By default, the CLI creates a stopped Workspace. Compute charges begin when you start the Workspace. Storage charges depend on the volume’s capacity and apply separately.
+
+This example mounts an existing volume at `/workspace` using a template that requires persistent storage.
+
+```text
+aircloud workspaces create --template TEMPLATE --name NAME [OPTIONS]
+```
+
+```bash
+aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
+  --volume "$VOLUME_ID"
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--template TEMPLATE` | Required. Workspace template ID or name | None |
+| `--name TEXT` | Required. Workspace name | None |
+| `--volume VOLUME` | ID or name of the existing volume to mount at `/workspace`. Required if the template uses persistent storage | None |
+| `--instance-type TEXT` | Instance type ID or name | Template |
+| `--ssh-key KEY` | Registered SSH key ID or name, repeatable | None |
+| `--env KEY=VALUE` | Environment variable, repeatable | None |
+| `--tag KEY=VALUE` | Tag, repeatable | None |
+| `--env-file PATH` | Nonempty UTF-8 file up to 1 MiB named `uv.lock`, `pyproject.toml` or `requirements.txt` | None |
+| `--no-env-sync` | Install dependencies from `--env-file` only the first time the Workspace starts | Off |
+| `--autorun CMD` | Command to run in the background each time the Workspace starts, up to 4,096 characters | None |
+| `--start` | Start immediately after creation | Off |
+| `--wait` | Start and wait for `RUNNING` | Off |
+| `--timeout DURATION` | Maximum wait with `--wait`, e.g. `600s` or `1h` | `10m` |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
+
+- If `enable_persistent_volume` is `true`, supply `--volume` as in the example. [Create a volume](/cli/volumes#volumes-create) first if needed.
+- If `enable_persistent_volume` is `false`, omit `--volume`.
+- Omit flags for settings listed in `locked_fields`.
+- If the template defines environment variables, edit them in the console. The CLI rejects `--env` because it would replace the entire list.
+
+If a flag conflicts with the template, the CLI exits with code `2`. If you don’t receive a response, check [`workspaces list`](/cli/workspaces#workspaces-list) before retrying to avoid creating a second Workspace.
+
+<span id="workspaces-start-and-workspaces-stop" />
+
+### `workspaces start`
+
+Start a stopped Workspace. Without `--wait`, the command returns once the API accepts the request.
+
+```text
+aircloud workspaces start WORKSPACE [OPTIONS]
+```
+
+```bash
+aircloud workspaces start demo-lab --wait --timeout 15m
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--wait` | Start and wait for `RUNNING` | Off |
+| `--timeout DURATION` | Maximum wait with `--wait`, e.g. `600s` or `1h` | `10m` |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
+
+Both `create --wait` and `start --wait` exit with code `1` for `DEPLOY_FAILED` and `124` for a timeout. Deployment can continue after a timeout, so check the status with [`workspaces get`](/cli/workspaces#workspaces-get).
+
+Even when the status is `RUNNING`, the Workspace may still be installing dependencies or preparing SSH access.
+
+### `workspaces stop`
+
+**Back up any files that aren’t stored on a mounted volume.** Stopping the Workspace deletes those files and ends active sessions. Before restarting, use `workspaces get` to confirm that the Workspace has stopped.
+
+```text
+aircloud workspaces stop WORKSPACE [OPTIONS]
+```
+
+```bash
+aircloud workspaces stop demo-lab
+aircloud workspaces get demo-lab
+```
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
+| `--base-url TEXT` | API URL for this command | Configured API URL |
+
+Once the Workspace stops, compute charges end and the configuration stays available. To delete the Workspace, use [`serve delete`](/cli/serve#serve-delete).
+
+Whether you stop or delete the Workspace, files on the volume remain available. Storage charges continue until you delete the volume.
+
+## Related commands
+
+Compare hourly rates with [`instance-types list`](/cli/instance-types#instance-types-list) and connect to a running Workspace with [`ssh`](/cli/ssh).

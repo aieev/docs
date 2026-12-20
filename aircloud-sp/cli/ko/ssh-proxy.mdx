@@ -1,0 +1,61 @@
+---
+title: "ssh-proxy"
+description: "OpenSSH가 ProxyCommand로 ssh-proxy를 실행해 SSH 터널에 연결해요."
+icon: "network"
+---
+
+```text
+aircloud ssh-proxy [OPTIONS] SERVICE --stdio
+```
+
+[`ssh-config`](/cli/ko/ssh-config)에 `--install`을 지정해 접속 설정을 저장해 주세요. 접속할 때 OpenSSH가 프록시를 자동으로 실행하므로 로컬 포트를 따로 열 필요가 없어요. `SERVICE`에는 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--stdio` | 표준 입출력으로 SSH 연결 데이터 전송 | 생략해도 켜짐 |
+| `--replica TEXT` | 접속할 레플리카의 ID | 자동 선택(부하 분산) |
+| `--host TEXT` | 터널의 WebSocket 호스트 | 서브나 워크스페이스 주소에서 추출 |
+| `-v, --verbose` | 표준 오류에 접속 정보 표시 | 꺼짐 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+`--host` 옵션은 신뢰하는 서버에만 사용해 주세요. CLI가 해당 호스트로 인증 헤더를 전송해요.
+
+## OpenSSH 설정 예시
+
+OpenSSH는 `%h`를 `Host` 블록의 `HostName` 값으로 바꿔요. `ssh-config`가 생성한 호스트 키 설정은 유지해 주세요.
+
+```text
+ProxyCommand aircloud ssh-proxy %h --stdio
+```
+
+`ssh-config`로 저장한 별칭으로 접속해 주세요. 터미널에서 `ssh-proxy`를 직접 실행하면 SSH 배너를 출력한 뒤 입력을 기다릴 수 있어요.
+
+```bash
+ssh aircloud-dev
+```
+
+프록시는 표준 출력으로 SSH 연결 데이터를 전송해요. 로그가 연결 데이터에 섞이지 않도록 표준 오류로만 출력하고 표준 출력과 합치지 마세요.
+
+## 연결 재시도
+
+프록시는 연결 중 시간 초과나 HTTP `5xx` 응답 같은 일시적 오류가 발생하면 다시 시도해요.
+
+| 환경 변수 | 설명 | 기본값 |
+| --- | --- | --- |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | WebSocket 연결 시도당 제한 시간(초) | `15` |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | 첫 연결 시도에 실패한 뒤 다시 시도할 횟수 | `3` |
+
+VS Code Remote-SSH가 연결을 최대 60초 동안 기다리도록 하려면 `settings.json`에 아래 항목을 추가해 주세요. 이 설정은 프록시의 연결 제한 시간과 별개예요.
+
+```json
+{
+  "remote.SSH.connectTimeout": 60
+}
+```
+
+## 관련 명령
+
+- [`ssh-config`](/cli/ko/ssh-config)로 OpenSSH와 편집기에서 쓸 별칭을 설정해요.
+- [`ssh`](/cli/ko/ssh)로 원격 명령을 실행해요.

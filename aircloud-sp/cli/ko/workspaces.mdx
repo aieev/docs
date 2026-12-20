@@ -1,97 +1,172 @@
 ---
-title: "워크스페이스 명령"
-sidebarTitle: "워크스페이스"
-description: "템플릿과 볼륨으로 워크스페이스를 만들고, 터미널에서 켜고 끄고 조회해요."
+title: "workspaces"
+description: "템플릿으로 워크스페이스를 생성하고 실행 상태와 저장 공간을 관리해요."
 icon: "laptop"
 ---
 
-`aircloud workspaces`로 워크스페이스를 만들고 운영해요. `WORKSPACE`를 받는 명령은 워크스페이스의 ID와 이름을 모두 받아요. 모든 명령은 `--base-url TEXT` 옵션으로 API 주소를 바꿀 수도 있어요.
+`aircloud workspaces`로 워크스페이스를 생성하고 상태를 조회해요. 워크스페이스를 시작하거나 중지할 때도 이 명령을 사용해요.
 
-| 명령 | 하는 일 |
-|---|---|
-| `aircloud workspaces list` | 워크스페이스 목록을 보여 줘요. |
-| `aircloud workspaces get WORKSPACE` | 워크스페이스 정보를 보여 줘요. |
-| `aircloud workspaces create` | 템플릿과 기존 볼륨으로 워크스페이스를 만들어요. 꺼진 상태로 만들어져요. |
-| `aircloud workspaces start WORKSPACE` | 워크스페이스를 켜요. |
-| `aircloud workspaces stop WORKSPACE` | 워크스페이스를 꺼요. |
-| `aircloud workspaces templates` | 워크스페이스 템플릿 목록을 보여 줘요. |
+`WORKSPACE`에는 ID나 중복되지 않는 이름을 입력해 주세요.
 
-워크스페이스를 지우려면 [`aircloud serve delete`](/cli/ko/serve#serve-delete)를 써 주세요.
+```text
+aircloud workspaces <subcommand> [OPTIONS]
+```
 
-## `workspaces list`
+## Subcommands
+
+### `workspaces list`
+
+이름으로 워크스페이스를 검색해요. 다음 페이지를 보려면 현재 `--offset` 값에 `--limit` 값을 더해 주세요.
 
 ```bash
-aircloud workspaces list [--search TEXT] [--active] [--limit N] [--offset N] [-o table|json]
+aircloud workspaces list --search lab --limit 10
+aircloud workspaces list --search lab --limit 10 --offset 10
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `--search TEXT` | 이름으로 찾아요. | 없음 |
-| `--active` | 실행 중인 워크스페이스만 보여 줘요. | 모두 |
-| `--limit INTEGER` | 한 번에 보여 줄 개수예요. | 50 |
-| `--offset INTEGER` | 앞에서 건너뛸 개수예요. | 0 |
-| `-o, --output` | `table` 또는 `json` | `table` |
+| `--search TEXT` | 검색할 워크스페이스 이름 | 없음 |
+| `--active` | 실행 중인 워크스페이스만 조회 | 전체 |
+| `--limit INTEGER` | 페이지당 워크스페이스 수, 1 이상 | `50` |
+| `--offset INTEGER` | 건너뛸 워크스페이스 수, 0 또는 `--limit`의 양의 배수 | `0` |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
-## `workspaces get`
+### `workspaces get`
 
-```bash
-aircloud workspaces get WORKSPACE [-o table|json]
+배포 대기 시간이 지났을 때나 [SSH로 접속하기](/cli/ko/guides/workspace) 전에 워크스페이스 설정과 배포 상태를 확인해 주세요.
+
+```text
+aircloud workspaces get WORKSPACE [OPTIONS]
 ```
 
-`-o`의 기본값은 터미널에서는 `table`, 그 밖에는 `json`이에요.
-
-## `workspaces start`와 `workspaces stop`
-
 ```bash
-aircloud workspaces start WORKSPACE [--wait] [--timeout DURATION] [-o table|json]
-aircloud workspaces stop WORKSPACE [-o table|json]
+aircloud workspaces get demo-lab -o json
 ```
+
+**옵션**
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `--wait` | `RUNNING`이 될 때까지 기다려요. `DEPLOY_FAILED`면 1, `--timeout`을 넘기면 124로 끝나요. | 꺼짐 |
-| `--timeout DURATION` | `--wait`의 최대 대기 시간이에요. `10m`, `1h`, `600s`처럼 써요. | `10m` |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | 터미널은 `table`, 그 외는 `json` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
-## `workspaces templates`
+서브 ID를 입력하면 CLI가 종료 코드 `1`을 반환해요. 서브는 [`serve get`](/cli/ko/serve#serve-get)으로 조회해 주세요.
 
-워크스페이스 템플릿 목록을 보여 줘요.
+### `workspaces templates`
 
-```bash
-aircloud workspaces templates [-o table|json]
-```
+표에서 템플릿 ID, 이름과 이미지를 확인해요. 워크스페이스를 생성하기 전에 두 번째 명령을 실행해 JSON에서 다음 두 설정을 확인해 주세요.
 
-## `workspaces create`
-
-워크스페이스 템플릿과 `/workspace`에 마운트할 **기존** 볼륨으로 워크스페이스를 만들어요. 꺼진 상태로 만들어져서, 켜기 전에는 아무것도 실행되지 않고 요금도 나오지 않아요.
+- `template_data.enable_persistent_volume`은 볼륨이 필요한지 알려 줘요.
+- `template_data.locked_fields`는 템플릿에서 변경할 수 없도록 고정한 설정 목록이에요.
 
 ```bash
-aircloud workspaces create --template TEMPLATE --name NAME [--volume VOLUME] [OPTIONS]
-```
-
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `--template TEMPLATE` | 워크스페이스 템플릿 ID나 이름이에요. 꼭 필요해요. | 없음 |
-| `--name TEXT` | 워크스페이스 이름이에요. 꼭 필요해요. | 없음 |
-| `--volume VOLUME` | `/workspace`에 마운트할 기존 볼륨의 ID나 이름이에요. | 없음 |
-| `--instance-type TEXT` | 인스턴스 타입 ID나 이름이에요. | 없음 |
-| `--ssh-key KEY` | SSH 키 ID나 이름이에요. 여러 번 쓸 수 있어요. | 없음 |
-| `--env KEY=VALUE` | 환경 변수예요. 여러 번 쓸 수 있어요. | 없음 |
-| `--tag KEY=VALUE` | 태그예요. 여러 번 쓸 수 있어요. | 없음 |
-| `--env-file PATH` | 처음 켤 때 설치할 환경 파일이에요. `uv.lock`, `pyproject.toml`, `requirements.txt` 중 하나, 1 MB까지 | 없음 |
-| `--no-env-sync` | 환경 파일을 처음 켤 때만 설치해요. | 꺼짐 |
-| `--autorun CMD` | 켤 때마다 백그라운드에서 실행할 명령이에요. 4096자까지 | 없음 |
-| `--start` | 만든 뒤 바로 켜요. | 꺼짐 |
-| `--wait` | 켜고 `RUNNING`이 될 때까지 기다려요. | 꺼짐 |
-| `--timeout DURATION` | `--wait`의 최대 대기 시간이에요. | `10m` |
-| `-o, --output` | `table` 또는 `json` | `table` |
-
-준 옵션만 보내요. 템플릿이 정해 둔 항목을 옵션으로 넘기면 종료 코드 2로 거절되고, 템플릿에 이미 환경 변수가 있을 때 `--env`를 써도 마찬가지예요. 이 명령은 볼륨을 만들지 않아요. [`aircloud volumes create`](/cli/ko/volumes)로 볼륨을 먼저 만들어 주세요(볼륨은 크기만큼 요금이 나와요).
-
-```bash
-aircloud volumes create --name my-data --size 50
 aircloud workspaces templates
-aircloud workspaces create --template <TEMPLATE> --name dev \
-  --volume my-data --instance-type <INSTANCE_TYPE> --wait
+aircloud workspaces templates -o json
 ```
 
-그다음 SSH 키를 등록하고 접속해 주세요. [접속](/cli/ko/connect#접속하기-전에)을 봐 주세요.
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+### `workspaces create`
+
+기본적으로 워크스페이스는 중지 상태로 생성돼요. 워크스페이스를 시작하면 인스턴스 요금이 발생해요. 볼륨 요금은 할당한 용량에 따라 별도로 발생해요.
+
+아래 예시는 영구 볼륨이 필요한 템플릿을 사용해 기존 볼륨을 `/workspace`에 연결해요.
+
+```text
+aircloud workspaces create --template TEMPLATE --name NAME [OPTIONS]
+```
+
+```bash
+aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
+  --volume "$VOLUME_ID"
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--template TEMPLATE` | 필수. 워크스페이스 템플릿 ID 또는 이름 | 없음 |
+| `--name TEXT` | 필수. 워크스페이스 이름 | 없음 |
+| `--volume VOLUME` | `/workspace`에 연결할 기존 볼륨의 ID 또는 이름. 템플릿이 영구 볼륨을 요구하면 필수 | 없음 |
+| `--instance-type TEXT` | 인스턴스 타입 ID 또는 이름 | 템플릿 설정 |
+| `--ssh-key KEY` | 등록한 SSH 키 ID 또는 이름, 반복 가능 | 없음 |
+| `--env KEY=VALUE` | 환경 변수, 반복 가능 | 없음 |
+| `--tag KEY=VALUE` | 태그, 반복 가능 | 없음 |
+| `--env-file PATH` | 비어 있지 않은 UTF-8 파일, 최대 1 MiB. `uv.lock`, `pyproject.toml` 또는 `requirements.txt` | 없음 |
+| `--no-env-sync` | 처음 시작할 때만 `--env-file`에 지정한 파일로 의존성 설치 | 꺼짐 |
+| `--autorun CMD` | 시작할 때마다 실행할 백그라운드 명령, 최대 4,096자 | 없음 |
+| `--start` | 생성 직후 시작 | 꺼짐 |
+| `--wait` | 시작 후 `RUNNING`까지 대기 | 꺼짐 |
+| `--timeout DURATION` | `--wait` 최대 대기 시간, 예를 들어 `600s` 또는 `1h` | `10m` |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+- `enable_persistent_volume`이 `true`면 `--volume`이 필수예요. 기존 볼륨이 없으면 먼저 [볼륨을 생성해 주세요](/cli/ko/volumes#volumes-create).
+- `enable_persistent_volume`이 `false`면 `--volume`을 지정할 수 없어요.
+- `locked_fields`에 있는 설정은 옵션으로 지정하지 마세요.
+- 템플릿에 환경 변수가 있으면 콘솔에서 수정해 주세요. `--env`를 사용하면 기존 목록 전체가 바뀌기 때문에 CLI가 요청을 거부해요.
+
+옵션이 템플릿 설정과 충돌하면 CLI가 종료 코드 `2`를 반환해요. 생성 요청에 응답이 없으면 재시도 전에 [`workspaces list`](/cli/ko/workspaces#workspaces-list)로 워크스페이스가 이미 생성됐는지 확인해 주세요.
+
+<span id="workspaces-start와-workspaces-stop" />
+
+### `workspaces start`
+
+중지된 워크스페이스를 시작해요. `--wait`를 생략하면 CLI는 시작 요청이 접수되는 즉시 종료해요.
+
+```text
+aircloud workspaces start WORKSPACE [OPTIONS]
+```
+
+```bash
+aircloud workspaces start demo-lab --wait --timeout 15m
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--wait` | 시작 후 `RUNNING`까지 대기 | 꺼짐 |
+| `--timeout DURATION` | `--wait` 최대 대기 시간, 예를 들어 `600s` 또는 `1h` | `10m` |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | 터미널은 `table`, 그 외는 `json` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+`create --wait`와 `start --wait`는 배포가 실패하면(`DEPLOY_FAILED`) 종료 코드 `1`을, 대기 시간이 지나면 `124`를 반환해요. 대기 시간이 지나도 배포가 계속될 수 있으니 [`workspaces get`](/cli/ko/workspaces#workspaces-get)으로 상태를 확인해 주세요.
+
+상태가 `RUNNING`으로 바뀐 뒤에도 의존성 설치나 SSH 연결 준비가 진행 중일 수 있어요.
+
+### `workspaces stop`
+
+**연결한 볼륨에 저장하지 않은 파일은 먼저 백업해 주세요.** 워크스페이스를 중지하면 이 파일들이 삭제되고 세션이 종료돼요. 다시 시작하기 전에 `workspaces get`으로 중지가 완료됐는지 확인해 주세요.
+
+```text
+aircloud workspaces stop WORKSPACE [OPTIONS]
+```
+
+```bash
+aircloud workspaces stop demo-lab
+aircloud workspaces get demo-lab
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | 터미널은 `table`, 그 외는 `json` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+중지가 완료되면 인스턴스 요금은 더 이상 발생하지 않고 워크스페이스 설정은 유지돼요. 워크스페이스를 삭제하려면 [`serve delete`](/cli/ko/serve#serve-delete)를 사용해 주세요.
+
+워크스페이스를 중지하거나 삭제해도 볼륨에 저장한 파일은 유지돼요. 볼륨 요금은 볼륨을 삭제할 때까지 계속 발생해요.
+
+## 관련 명령
+
+[`instance-types list`](/cli/ko/instance-types#instance-types-list)로 시간당 요금을 비교하고 [`ssh`](/cli/ko/ssh)로 실행 중인 워크스페이스에 접속해 보세요.

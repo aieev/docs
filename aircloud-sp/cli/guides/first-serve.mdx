@@ -1,0 +1,91 @@
+---
+title: "Deploy your first Serve"
+description: "Deploy a Python HTTP server, check its endpoint, and clean up."
+icon: "rocket"
+---
+
+Use the public `python:3.12-slim` image to deploy one replica that responds with `ok`. [Install the CLI](/cli/install) and [sign in](/cli/authentication), then run each step in the same Bash session.
+
+## 1. Choose an instance type
+
+Check the active project. Use `AVAILABILITY` to find available instance types and compare their hourly rates in `PRICE`. Enter the `ID` of the type you choose.
+
+```bash
+aircloud whoami
+aircloud projects list
+aircloud instance-types list
+read -r -p 'Instance type ID: ' INSTANCE_TYPE
+```
+
+## 2. Create a stopped Serve
+
+The server listens on `0.0.0.0:8080` and returns HTTP 200 for health checks at `/`. `--public` tells the CLI to use a public image. You configure endpoint access separately.
+
+```bash
+START_COMMAND=$(cat <<'PYTHON'
+python -c "from wsgiref.simple_server import make_server
+def app(env, start):
+    start('200 OK', [('Content-Type', 'text/plain')])
+    return [b'ok']
+make_server('0.0.0.0', 8080, app).serve_forever()"
+PYTHON
+)
+aircloud serve create --name demo-http --image python:3.12-slim --public \
+  --instance-type "${INSTANCE_TYPE:?}" --replicas 1 --port 8080 \
+  --command "$START_COMMAND" --health-check-path / --health-check-timeout 60
+```
+
+Enter the Serve ID from `create`. If you didn’t receive a response, check `aircloud serve list --search demo-http` before retrying. Verify the ID and name in the `get` output before you start the Serve.
+
+```bash
+read -r -p 'Serve ID: ' SERVICE_ID
+aircloud serve get "${SERVICE_ID:?}"
+```
+
+## 3. Start and check deployment
+
+<Warning>
+Starting the Serve can incur compute charges. The Serve can keep running if you stop waiting or the wait times out. Follow step 5 even if the test fails.
+</Warning>
+
+```bash
+aircloud serve start "${SERVICE_ID:?}" --wait --timeout 10m
+```
+
+Find the endpoint URL in the `serve get` output. Check that `serve replicas` shows one running replica.
+
+```bash
+aircloud serve get "${SERVICE_ID:?}"
+aircloud serve replicas "${SERVICE_ID:?}"
+aircloud serve logs "${SERVICE_ID:?}" --limit 20
+```
+
+If `serve start` returns exit code `124`, check the current status before trying to deploy again. For `DEPLOY_FAILED`, inspect the `error` field and the logs. Verify the image, port and health check path.
+
+```bash
+aircloud serve get "${SERVICE_ID:?}" -o json
+```
+
+## 4. Test the endpoint
+
+When the status is `RUNNING`, send a `GET /` request from the console. Check for HTTP 200 and the response body `ok`.
+
+To call a private endpoint from outside the console, use a [project API key with access to this Serve](/docs/air-container/serve/call). CLI login tokens are for management requests only.
+
+## 5. Stop and delete the Serve
+
+Run `serve stop` once, then repeat `serve get` until you see `Stopped`. Skip deletion if you want to reuse the configuration.
+
+```bash
+aircloud serve stop "${SERVICE_ID:?}"
+aircloud serve get "${SERVICE_ID:?}"
+```
+
+To permanently delete the configuration and endpoint, match the ID in the prompt against your Serve ID before confirming. This example uses no volumes. Any volumes you attached separately remain after deletion and can incur charges.
+
+```bash
+aircloud serve delete "${SERVICE_ID:?}"
+aircloud serve list --search demo-http
+```
+
+Make sure the deleted Serve ID no longer appears in the list. For more configuration options, see [`serve create`](/cli/serve#serve-create).

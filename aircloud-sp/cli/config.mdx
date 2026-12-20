@@ -1,0 +1,62 @@
+---
+title: "config"
+description: "Set the API URL and check which settings take precedence."
+icon: "settings"
+---
+
+Check the API URL and project before running commands in a different environment.
+
+```text
+aircloud config <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `config set`
+
+Save a default API URL. Both `KEY` and `VALUE` are required. You can only set `api-base-url` here.
+
+```text
+aircloud config set KEY VALUE
+```
+
+Enter a trusted API URL in the form `https://host[:port]`. The port is optional. This example saves the default AirCloud URL.
+
+```bash
+aircloud config set api-base-url https://api.ap3.aieev.cloud
+```
+
+The CLI allows HTTP only for `localhost`, `127.0.0.1`, and `::1`. It rejects remote HTTP URLs and URLs that include a path, such as `https://api.ap3.aieev.cloud/external/api/v1`. In either case, it exits with code `2` and keeps the previous value.
+
+### `config get`
+
+Specify one key to see its value and where the CLI read it. You can read `project` here, but `config set` cannot change it. Use [`projects use`](/cli/projects#projects-use) to switch projects.
+
+```bash
+aircloud config get api-base-url
+aircloud config get project
+```
+
+The CLI checks `--base-url` (when supported), `AIRCLOUD_API_BASE_URL`, and the configuration file in that order. If none specifies a URL, it uses `https://api.ap3.aieev.cloud`.
+
+For login sessions, `AIRCLOUD_PROJECT` overrides the project saved for that URL. Personal tokens always use the project selected when you created the token.
+
+### `config list`
+
+Check the API URL and project together. The CLI saves settings in `~/.aircloud/config.json` and stores login sessions and personal tokens separately in `~/.aircloud/credentials.json`.
+
+```bash
+aircloud config list
+```
+
+In this example, the CLI reads the API URL from the configuration file and the project ID from an environment variable.
+
+```text
+api-base-url = https://api.ap3.aieev.cloud  (file)
+project = proj-456  (AIRCLOUD_PROJECT env)
+```
+
+## Related commands
+
+- [`doctor`](/cli/doctor) checks the API connection and sign-in.
+- [`whoami`](/cli/account#whoami) confirms the active account and project.

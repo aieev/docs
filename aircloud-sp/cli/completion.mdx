@@ -1,0 +1,53 @@
+---
+title: "completion"
+description: "Enable tab completion in Bash, Zsh or Fish."
+icon: "keyboard"
+---
+
+Press Tab to complete commands and flags or see suggestions for Serves, Workspaces, volumes, Jobs, SSH keys and projects.
+
+```text
+aircloud completion [bash|zsh|fish]
+```
+
+If you omit the shell name, the CLI prints a completion script for the shell in `$SHELL`. If `$SHELL` is empty or names an unsupported shell, specify `bash`, `zsh` or `fish`.
+
+```bash
+aircloud completion
+```
+
+## Enable completion
+
+For Zsh or Bash, add the `eval` line below to your shell profile. In Zsh, place it after `compinit`.
+
+For Fish, run both commands once. Check the contents of any existing `aircloud.fish` file first. The second command overwrites it.
+
+<CodeGroup>
+```bash zsh
+# ~/.zshrc
+eval "$(aircloud completion zsh)"
+```
+
+```bash bash
+# ~/.bashrc
+eval "$(aircloud completion bash)"
+```
+
+```bash fish
+mkdir -p ~/.config/fish/completions
+aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+```
+</CodeGroup>
+
+Open a new terminal, type `aircloud ser` and press Tab. Check that the shell completes `serve`.
+
+The `eval` command loads the installed CLI’s completion script each time your shell starts. If you saved the script to a file, as in the Fish example, regenerate it after each CLI upgrade.
+
+## Missing suggestions
+
+The CLI waits up to two seconds for search results and suggests up to 100 matches. Tab completion leaves settings and login sessions unchanged. If the search fails or your session expires, you may see no suggestions.
+
+## Related commands
+
+- [`whoami`](/cli/account#whoami) — Check the account and project used for suggestions.
+- [`doctor`](/cli/doctor) — Check authentication and connectivity.

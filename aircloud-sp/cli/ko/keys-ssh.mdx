@@ -1,0 +1,138 @@
+---
+title: "keys ssh"
+description: "서브와 워크스페이스에 SSH로 접속할 때 쓰는 프로젝트 공개 키를 관리해요."
+icon: "key-round"
+---
+
+```text
+aircloud keys ssh <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `keys ssh list`
+
+목록에서 `ssh-keygen`으로 확인한 로컬 공개 키의 지문과 일치하는 행을 찾아 키 ID를 복사해 주세요. 표에는 키 이름, 키를 연결한 서브와 워크스페이스 수, 마지막 사용 시각도 표시해요. JSON의 `endpoint_ids`에는 연결된 서브와 워크스페이스의 ID가 나와요.
+
+```bash
+aircloud keys ssh list
+ssh-keygen -lf ~/.ssh/id_ed25519.pub
+aircloud keys ssh list -o json
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+이미 등록한 키를 쓰려면 복사한 ID를 `KEY_ID`에 지정하고 [`attach`](/cli/ko/keys-ssh#keys-ssh-attach)로 연결해 주세요. 변경 결과를 확인하지 못했다면 다시 실행하기 전에 목록을 조회해 주세요.
+
+### `keys ssh add`
+
+OpenSSH 공개 키(`.pub`)만 등록해 주세요. 개인 키를 지정하지 마세요. 현재 프로젝트에서 키를 연결할 서브나 워크스페이스마다 `--service`를 한 번씩 지정해 주세요.
+
+```bash
+aircloud keys ssh add --file ~/.ssh/id_ed25519.pub --name laptop --service dev --service demo
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--name TEXT` | 표시 이름 | 지정 안 함 |
+| `--file FILE` | OpenSSH 공개 키 파일 | `~/.ssh/id_ed25519.pub` → `id_ecdsa.pub` → `id_rsa.pub` |
+| `--service SERVICE` | 서브나 워크스페이스 이름 또는 ID(반복 가능) | 연결 없음 |
+| `-o, --output TEXT` | `table`은 키 ID, `json`은 키 객체 출력 | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+서브나 워크스페이스를 시작할 때 새 키가 적용돼요. 이미 실행 중이라면 작업을 저장하고 다시 시작해 주세요. 같은 지문의 키가 이미 등록돼 있다면 기존 키 ID로 `attach`를 실행해 주세요.
+
+### `keys ssh remove`
+
+프로젝트에서 공개 키를 삭제하면 모든 서브와 워크스페이스에서 이 키의 연결이 해제돼요. 특정 서브나 워크스페이스에서만 연결을 해제하려면 [`detach`](/cli/ko/keys-ssh#keys-ssh-detach)를 사용해 주세요.
+
+```text
+aircloud keys ssh remove [OPTIONS] KEY_ID
+```
+
+삭제하기 전에 `endpoint_ids`에서 이 키를 쓰는 서브와 워크스페이스를 확인해 주세요. `KEY_ID`에는 표시 이름 대신 키 ID를 입력해 주세요.
+
+```bash
+aircloud keys ssh list -o json
+aircloud keys ssh remove "$KEY_ID"
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-y, --yes` | 확인 생략(비대화형 환경에서 필수) | 꺼짐 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+실행 중인 서브와 워크스페이스에서는 다시 시작하기 전까지 삭제한 키로 접속할 수도 있어요. 내 컴퓨터의 키 파일은 삭제되지 않아요.
+
+### `keys ssh attach`
+
+등록한 공개 키를 서브나 워크스페이스에 연결해요. `KEY_ID`에는 키 ID를, `SERVICE`에는 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요.
+
+```text
+aircloud keys ssh attach [OPTIONS] KEY_ID SERVICE
+```
+
+```bash
+aircloud keys ssh attach "$KEY_ID" dev
+aircloud keys ssh list -o json
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+실행 중인 서브나 워크스페이스는 다시 시작해야 새 키가 적용돼요. 중지하면 세션이 종료되니 먼저 작업 내용을 영구 볼륨에 저장해 주세요. 다시 시작하면 컴퓨팅 요금이 발생해요.
+
+워크스페이스라면 중지를 요청한 뒤 상태를 확인해 주세요.
+
+```bash
+aircloud workspaces stop dev
+aircloud workspaces get dev
+```
+
+워크스페이스가 완전히 중지되면 다시 시작해 주세요. `--wait`가 끝나도 SSH로 접속할 수 있을 때까지 시간이 더 걸릴 수 있어요.
+
+```bash
+aircloud workspaces start dev --wait
+aircloud ssh dev
+```
+
+서브라면 [`serve stop`](/cli/ko/serve#serve-stop)으로 중지하고 [`serve get`](/cli/ko/serve#serve-get)으로 중지 완료를 확인한 뒤 [`serve start`](/cli/ko/serve#serve-start)로 시작해 주세요.
+
+### `keys ssh detach`
+
+서브나 워크스페이스 한 곳에서만 키 연결을 해제해요. 키 ID 뒤에 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 키는 프로젝트에 계속 등록돼 있고 다른 서브와 워크스페이스의 연결도 유지돼요.
+
+```text
+aircloud keys ssh detach [OPTIONS] KEY_ID SERVICE
+```
+
+```bash
+aircloud keys ssh detach "$KEY_ID" dev
+aircloud keys ssh list -o json
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+`endpoint_ids`에서 서브나 워크스페이스의 ID가 사라졌는지 확인해 주세요. 실행 중인 서브나 워크스페이스는 다시 시작해야 이 키로 접속할 수 없어요.
+
+## 관련 명령
+
+- [`ssh`](/cli/ko/ssh)로 원격 명령을 실행해요.
+- [`ssh-config`](/cli/ko/ssh-config)로 OpenSSH와 편집기에서 쓸 별칭을 설정해요.
+- [`exec`](/cli/ko/exec)로 SSH 키 없이 대화형 셸을 열어요.

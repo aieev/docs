@@ -1,0 +1,53 @@
+---
+title: "cp"
+description: "Copy files or directories between your computer and a container over SFTP."
+icon: "files"
+---
+
+```text
+aircloud cp [OPTIONS] SRC DST
+```
+
+Use `SERVICE:PATH` for the file or directory in the container and a local path for the other argument. For uploads, `DST` is the remote path. For downloads, `SRC` is the remote path. Relative paths in the container start in its working directory.
+
+Set `SERVICE` to the ID or name of a running Serve or Workspace. You need **Read & edit** on **Serve** in the project.
+
+`aircloud cp` opens its own SSH tunnel. Use `-i` to specify the private key you use with [`aircloud ssh`](/cli/ssh).
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-r, --recursive` | Copy directories recursively | Off |
+| `-i, --identity-file TEXT` | Local private key path | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
+| `-u, --user TEXT` | SSH user | `root` |
+| `--replica TEXT` | Select a replica by ID | Load-balanced |
+| `-p, --port INTEGER` | Local tunnel port (1–65535) | Free port |
+| `-v, --verbose` | Show connection progress | Off |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+## Examples
+
+<Warning>
+If a file with the same name exists at the destination, `aircloud cp` overwrites it. Check the path and back up any files you need before copying.
+</Warning>
+
+Upload a CSV, download a log, or upload a directory with `-r`.
+
+```bash
+aircloud cp ./data.csv dev:/workspace/
+aircloud cp dev:/app/out.log .
+aircloud cp -r ./src dev:/app/src
+```
+
+In zsh, wrap the ID variable in braces as in `"${ID}:path"`. If a local filename contains `:`, prefix it with `./`.
+
+The exit code is `0` on success, `1` on a copy error such as a missing file, and `255` on SSH connection failure.
+
+To copy a single file to or from a volume, use [`volumes cp`](/cli/volumes#volumes-cp) with the volume ID. That command doesn’t support directories.
+
+## Related commands
+
+- Run a remote command with [`ssh`](/cli/ssh).
+- Register and attach a public key with [`keys ssh`](/cli/keys-ssh).
+- Browse and transfer files on a volume with [`volumes`](/cli/volumes).

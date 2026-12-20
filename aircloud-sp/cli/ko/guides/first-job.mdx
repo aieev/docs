@@ -1,0 +1,62 @@
+---
+title: "첫 작업 실행하기"
+description: "공개 이미지에서 Python을 실행하고 로그와 종료 코드를 확인해요."
+icon: "cpu"
+---
+
+파일을 업로드하거나 볼륨을 연결하지 않고 `Hello, AirCloud!`를 출력해 봐요. 먼저 [CLI를 설치](/cli/ko/install)하고 [로그인](/cli/ko/authentication)해 주세요.
+
+## 1. 인스턴스 타입 선택하기
+
+현재 프로젝트를 확인하고 사용 가능한 CPU 인스턴스 타입을 선택해 주세요. **작업을 실행하면 요금이 발생해요.** `PRICE`에서 시간당 요금을 확인한 뒤 인스턴스 타입 ID를 입력해 주세요.
+
+```bash
+aircloud projects list
+aircloud instance-types list
+read -r -p "Instance type ID: " INSTANCE_TYPE
+```
+
+## 2. 작업 제출하기
+
+재시도할 때 같은 작업이 두 번 생성되지 않도록 중복 제출 방지 키(멱등성 키)를 생성해요. 제출 결과를 확인할 때까지 같은 Bash 세션에서 `JOB_KEY` 값을 유지해 주세요.
+
+```bash
+JOB_KEY="hello-$(date +%s)-$RANDOM"
+```
+
+제출하면 CLI가 작업 ID를 출력해요. 컨테이너가 시작된 뒤 2분 안에 작업이 끝나지 않으면 `TIMEOUT`으로 실패해요. 이 예시에서는 실패한 작업을 다시 실행하지 않아요.
+
+```bash
+aircloud jobs submit --name hello --image python:3.12-slim \
+  --instance-type "${INSTANCE_TYPE:?}" --timeout 2m --retries 0 \
+  --tag example=hello --idempotency-key "${JOB_KEY:?}" \
+  -- python -c 'print("Hello, AirCloud!")'
+```
+
+응답이 없으면 먼저 `aircloud jobs list --tag example=hello`로 작업을 조회해 주세요. 작업을 찾지 못했다면 최초 요청 후 24시간 안에 같은 키와 인자로 제출 명령만 다시 실행해 주세요. 키를 새로 생성하면 작업이 중복으로 생성돼 추가 요금이 발생할 수 있어요.
+
+## 3. 결과 기다리기
+
+2단계에서 확인한 작업 ID를 입력해 주세요. 아래 스크립트는 `jobs wait`의 종료 코드를 `result`에 저장하고 출력해요.
+
+```bash
+{
+  read -r -p "Job ID: " JOB_ID
+  result=0
+  aircloud jobs wait "${JOB_ID:?}" --follow || result=$?
+  printf 'Exit code: %s\n' "$result"
+}
+```
+
+Ctrl-C를 누르면 대기만 중단되고 작업은 계속 실행될 수 있어요. `aircloud jobs wait "$JOB_ID" --follow`로 다시 기다릴 수 있어요. 작업을 중지하려면 [`jobs cancel`](/cli/ko/jobs#jobs-cancel)을 사용해 주세요.
+
+## 4. 출력 확인하기
+
+종료 코드가 `0`이고 JSON의 `status`가 `SUCCEEDED`인지 확인해 주세요. 로그에서 `Hello, AirCloud!`를 찾아보세요. 작업이 끝나고 잠시 뒤에 로그가 표시될 수 있어요. 아직 보이지 않으면 `jobs logs`를 다시 실행해 주세요.
+
+```bash
+aircloud jobs get "$JOB_ID" -o json
+aircloud jobs logs "$JOB_ID"
+```
+
+작업이 실패하면 [종료 코드](/cli/ko/jobs#작업의-종료-코드)와 함께 JSON의 `reason`과 `detail`을 확인해 주세요. [작업을 삭제](/cli/ko/jobs#jobs-delete)하기 전에 필요한 로그를 저장해 주세요.
