@@ -1,0 +1,189 @@
+---
+title: "Serve"
+description: "Create and operate Air Container services"
+icon: "server"
+---
+
+`aircloud serve` creates and operates services. Every command that takes `SERVICE` accepts its id or its name, such as `aircloud serve stop web`. A name that matches two services stops with their ids, and an unknown name points to `aircloud serve list`.
+
+<Note>
+Workspaces are listed and controlled with [`aircloud workspaces`](/cli/workspaces). Commands in this page also accept `--base-url TEXT` to override the API address.
+</Note>
+
+## `serve list`
+
+List services.
+
+```bash
+aircloud serve list [--search TEXT] [--active] [--include-workspaces] [--limit N] [--offset N] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--search TEXT` | Search by service name. | None |
+| `--active` | Show only running services. | All |
+| `--include-workspaces` | Also list workspaces. | Off |
+| `--limit INTEGER` | Page size. | 50 |
+| `--offset INTEGER` | Skip this many items. | 0 |
+| `-o, --output` | `table` or `json`. | `table` |
+
+```bash
+aircloud serve list --active
+```
+
+## `serve get`
+
+Show name, status, instance type, replicas, URL, and creation time.
+
+```bash
+aircloud serve get SERVICE [-o table|json]
+```
+
+`-o` defaults to `table` on a terminal and `json` otherwise.
+
+## `serve start` and `serve stop`
+
+Start or stop a service.
+
+```bash
+aircloud serve start SERVICE [--wait] [--timeout DURATION] [-o table|json]
+aircloud serve stop SERVICE [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--wait` | Wait until `RUNNING`. Exits 1 on `DEPLOY_FAILED` and 124 on `--timeout`. | Off |
+| `--timeout DURATION` | Longest `--wait`, such as `10m`, `1h`, or `600s`. | `10m` |
+
+On a terminal, starting a running service or stopping a stopped one prints a message and exits 0. In a pipe, the server JSON is printed.
+
+```bash
+aircloud serve start web --wait
+```
+
+## `serve scale`
+
+Change the replica count.
+
+```bash
+aircloud serve scale SERVICE --replicas N [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--replicas INTEGER` | Target replica count. Required. | None |
+
+## `serve patch`
+
+Change settings of a stopped service. Only the options you give are changed.
+
+```bash
+aircloud serve patch SERVICE [OPTIONS]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--command TEXT` | Container start command. | Unchanged |
+| `--port INTEGER` | Container port, 1 to 65535. | Unchanged |
+| `--health-check-path TEXT` | Health check path. | Unchanged |
+| `--health-check-timeout INTEGER` | Container health check timeout in seconds, at least 1. | Unchanged |
+| `--endpoint-health-timeout INTEGER` | Service-level health check timeout in seconds, at least 1. | Unchanged |
+| `--metric-path TEXT` | Container metric path. | Unchanged |
+| `--env TEXT` | Environment variable `KEY=VALUE`. Repeatable. | Unchanged |
+
+```bash
+aircloud serve patch web --port 8080 --env MODEL_NAME=llama3
+```
+
+## `serve replicas`
+
+List replicas with status and uptime. `-o json` adds node and actor ids.
+
+```bash
+aircloud serve replicas SERVICE [-o table|json]
+```
+
+## `serve logs`
+
+Show logs, oldest to newest.
+
+```bash
+aircloud serve logs SERVICE [OPTIONS]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--replica TEXT` | Filter logs by replica id. | All replicas |
+| `-f, --follow` | Keep printing new lines. Press Ctrl-C to stop. | Off |
+| `--limit INTEGER` | Newest N lines of the day's file, up to 50,000. | 200 |
+| `--history / --no-history` | Include historical log files. | Off |
+| `--list-files` | List matching log files instead of reading one. | Off |
+| `--raw` | Print log content and file names as stored. | Off |
+
+```bash
+aircloud serve logs web --follow
+aircloud serve logs web --replica <replica_id> --limit 500
+```
+
+## `serve delete`
+
+Delete a service. A running service is stopped first, and attached volumes are kept. A workspace works too.
+
+```bash
+aircloud serve delete SERVICE [-y]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-y, --yes` | Skip confirmation. | Ask |
+
+## `serve templates`
+
+List the templates for services with id, name, and image.
+
+```bash
+aircloud serve templates [-o table|json]
+```
+
+Workspace templates are listed by `aircloud workspaces templates`.
+
+## `serve create`
+
+Create a service. It is created stopped, so nothing runs or is billed until you start it (`--start`, `--wait`, or `aircloud serve start`). Options override the file, which overrides the template.
+
+```bash
+aircloud serve create [OPTIONS]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--template TEMPLATE_ID` | Start from a template. | None |
+| `-f, --file FILE` | `service.yaml`. Keys are the create request's field names. | None |
+| `--name TEXT` | Service name. | None |
+| `--image TEXT` | Container image. | None |
+| `--registry-type TEXT` | Registry type. | `docker_hub` |
+| `--public / --private` | Image is public or private. | Public without registry credentials, otherwise private |
+| `--registry-username TEXT` | Registry username for a private image. | None |
+| `--registry-password-env VAR` | Read the registry password from this local environment variable. | None |
+| `--instance-type TEXT` | Instance type id or name. | None |
+| `--port INTEGER` | Container port, 1 to 65535. | None |
+| `--command TEXT` | Container start command. | None |
+| `--env KEY=VAL` | Environment variable. Repeatable. | None |
+| `--replicas INTEGER` | Replica count, at least 1. | None |
+| `--volume VOLUME:/path` | Mount an existing volume by id or name. Repeatable. | None |
+| `--ssh-key KEY_ID` | Link an SSH key. Repeatable. | None |
+| `--health-check-path TEXT` | Health check path. | None |
+| `--health-check-timeout INTEGER` | Health check timeout in seconds. | None |
+| `--start` | Start the service after creating it. | Off |
+| `--wait` | Start it and wait until `RUNNING`. Exits 1 on `DEPLOY_FAILED` and 124 on `--timeout`. | Off |
+| `--timeout DURATION` | Longest `--wait`. | `10m` |
+| `-o, --output` | `table` or `json`. | `table` |
+
+A private image needs `--registry-username` and `--registry-password-env`, or a template that has registry credentials. Only existing volumes can be mounted. Create one with [`aircloud volumes create`](/cli/volumes).
+
+```bash
+aircloud serve create --name web --image me/web:1 --instance-type ray.worker.4090 \
+  --port 8080 --volume <VOLUME>:/data --wait
+aircloud serve create --template <TEMPLATE_ID> --name web --instance-type ray.worker.4090
+aircloud serve create -f service.yaml
+```

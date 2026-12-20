@@ -1,0 +1,98 @@
+---
+title: "Utilities"
+description: "Configuration, instance types, diagnostics, completion, and environment variables"
+icon: "wrench"
+---
+
+## `config`
+
+Manage CLI configuration, stored in `~/.aircloud/config.json`.
+
+```bash
+aircloud config set KEY VALUE
+aircloud config get KEY
+aircloud config list
+```
+
+`config get` and `config list` show each value with its source: `env`, `file`, or `default`.
+
+| Key | Description | Settable |
+| --- | --- | --- |
+| `api-base-url` | API address. Host only, such as `https://host[:port]`. The default is `https://api.ap3.aieev.cloud`. | Yes |
+| `project` | The project commands run in. | No. Use `aircloud projects use`. |
+
+`AIRCLOUD_API_BASE_URL` overrides the file, and `get` and `list` show that. A path such as `/external/api/v1` is refused with exit code 2 and nothing is saved, and so is an `http://` address.
+
+```bash
+aircloud config set api-base-url https://<api-host>
+aircloud config list
+```
+
+For one shell or one command, use the environment variable or `--base-url`. The order of precedence is flag, then environment variable, then config file.
+
+## `instance-types list`
+
+List the instance types (GPU, NPU, CPU) you can use. Prices are in credits per hour, shown as `980 C/hr`, where 1 credit is 1 KRW.
+
+```bash
+aircloud instance-types list [--all] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--all` | Also list types that are not offered. | Off |
+| `-o, --output` | `table` or `json`. | `table` |
+| `--base-url TEXT` | API address. | `https://api.ap3.aieev.cloud` |
+
+The `--instance-type` option of other commands takes the id, the name (such as `ray.worker.4090`), or the display name shown here.
+
+## `doctor`
+
+Check the CLI setup. It is read-only and checks the version, API URL, server, credential, identity, project, and SSH key. Each problem comes with a `fix:` command, and the output ends with a summary and a `Next:` step. Secrets are never printed. It exits 1 if any check fails.
+
+```bash
+aircloud doctor [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-o, --output` | `table` or `json`, for machine-readable output. | `table`, also when piped |
+
+## `completion`
+
+Print the tab-completion script for `bash`, `zsh`, or `fish`. Without a shell name, it uses `$SHELL`.
+
+```bash
+eval "$(aircloud completion zsh)"      # in ~/.zshrc, after compinit
+eval "$(aircloud completion bash)"     # in ~/.bashrc
+aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+```
+
+Tab completes subcommands, options, and resource ids and names such as services, workspaces, volumes, jobs, SSH keys, and projects. Completion only reads. It never writes your config or credentials, waits at most 2 seconds, and lists nothing if anything fails.
+
+<Note>
+The `eval` line picks up fixes after each upgrade. If you saved the script into a file, that copy stays as it was, so run the command again after upgrading.
+</Note>
+
+## `version`
+
+Print the CLI version. It is the same as `aircloud --version`.
+
+```bash
+aircloud version [-o table|json]
+```
+
+## Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `AIRCLOUD_TOKEN` | Personal token. Takes precedence over saved credentials. |
+| `AIRCLOUD_PROJECT` | Project id. Overrides the saved project choice. |
+| `AIRCLOUD_API_BASE_URL` | API address. Overrides the config file. |
+| `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` for the installer to leave your shell profile alone. |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | `ssh-proxy` handshake timeout in seconds. Default `15`. |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | `ssh-proxy` retries for transient failures. Default `3`. |
+
+## Retries
+
+Read-only requests are retried up to 3 attempts in total, with 1 and 2 second backoff, on network errors and 429, 502, 503, and 504 responses. A `Warning: ...; retrying` line is printed. Writes are never retried.

@@ -1,0 +1,111 @@
+---
+title: "Authentication"
+description: "Sign in, use personal tokens, and choose a project"
+icon: "key-round"
+---
+
+Every command authenticates with the first credential it finds in the order below.
+
+| Order | Credential | How to provide it | Acts as |
+| --- | --- | --- | --- |
+| 1 | Personal token | `export AIRCLOUD_TOKEN=acpat_xxxxxxxxxxxxxxxx`. Issued in the console, for scripts and CI. | You, in the one project chosen when the token was issued |
+| 2 | Saved personal token | `aircloud login --with-token`. Kept on this machine for that API address. | Same as a personal token |
+| 2 | Login session | `aircloud login` | You, with all your permissions |
+
+A saved token and a login session replace each other on the same API address. Saving a token revokes the session, and signing in with `aircloud login` replaces the saved token.
+
+## `aircloud login`
+
+Sign in with your AirCloud account.
+
+```bash
+aircloud login [--device] [--with-token] [--base-url URL]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--device` | Sign in with a code on another device. | Chosen automatically over SSH or without a display |
+| `--with-token` | Save a personal token read from stdin. | Off |
+| `--base-url TEXT` | API address to sign in to. | `https://api.ap3.aieev.cloud` |
+
+`aircloud login` opens a browser. Over SSH or without a display, or with `--device`, it prints a link and a code to confirm on another device. Without a terminal, such as in logs or CI, it prints plain lines. The session is saved in `~/.aircloud/credentials.json`, readable only by you, refreshed automatically, and ended by `aircloud logout`.
+
+```bash
+aircloud login
+aircloud login --device
+```
+
+### Sign in with a personal token
+
+`--with-token` reads the token from stdin, never from an argument, so it stays out of your shell history. The CLI checks the token with the API and saves it for the current API address only. On a terminal, it asks for the token at a hidden prompt.
+
+```bash
+aircloud login --with-token < token.txt
+```
+
+For CI and scripts, set the token in the environment instead.
+
+```bash
+export AIRCLOUD_TOKEN=acpat_xxxxxxxxxxxxxxxx
+aircloud whoami
+```
+
+## `aircloud whoami`
+
+Show who the current credential acts as: account, organization, project, how you are signed in, and the API URL.
+
+```bash
+aircloud whoami [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-o, --output` | `table` or `json`. | `table` on a terminal, `json` otherwise |
+| `--base-url TEXT` | API address. | `https://api.ap3.aieev.cloud` |
+
+## `aircloud logout`
+
+Sign out and discard the saved session.
+
+```bash
+aircloud logout
+```
+
+This ends the session on the server too and keeps your project choice for the next login. It also removes a saved personal token from this machine, but the token keeps working until it expires or you revoke it on the console's CLI access page.
+
+<Note>
+If the server cannot be reached, the CLI still signs this machine out, but it warns and exits with code 1. End the session from the console instead (CLI access > Signed-in devices).
+</Note>
+
+## Choose a project
+
+A login session identifies you across your projects, so choose the one commands run in. A personal token belongs to one project already, so there is nothing to choose.
+
+```bash
+aircloud projects list
+aircloud projects use <name or id>
+```
+
+`projects list` marks the current project with `*`. `projects use` without an argument lets you pick from a list. Without a terminal, the name or id is required. The choice is kept per API address, and each address remembers its own project.
+
+| Command | Options |
+| --- | --- |
+| `aircloud projects list` | `-o, --output table\|json`, `--base-url` |
+| `aircloud projects use [PROJECT]` | `--base-url` |
+
+`export AIRCLOUD_PROJECT=<id>` overrides the saved choice.
+
+## Where credentials are stored
+
+| Item | Location |
+| --- | --- |
+| Login session and saved token | `~/.aircloud/credentials.json` (readable by you only) |
+| Settings such as `api-base-url` | `~/.aircloud/config.json` |
+
+<Warning>
+Credentials are never sent over `http://`. A command whose API address starts with `http://` exits with code 2 before any request, except for `localhost`, `127.0.0.1`, and `::1`. `aircloud config set api-base-url http://...` also refuses to save such an address. Use `https://`.
+</Warning>
+
+## Permissions for SSH and exec
+
+`aircloud ssh`, `ssh-proxy`, and `exec` use the same credential as every other command. You need Service write permission in the container's project.

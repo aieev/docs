@@ -1,0 +1,82 @@
+---
+title: "Workspaces"
+description: "Create and operate workspaces from a template and a volume"
+icon: "laptop"
+---
+
+`aircloud workspaces` inspects and controls workspaces, which are managed environments. Every command that takes `WORKSPACE` accepts its id or its name. All commands also accept `--base-url TEXT` to override the API address.
+
+## `workspaces list`
+
+```bash
+aircloud workspaces list [--search TEXT] [--active] [--limit N] [--offset N] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--search TEXT` | Search by name. | None |
+| `--active` | Show only running workspaces. | All |
+| `--limit INTEGER` | Page size. | 50 |
+| `--offset INTEGER` | Skip this many items. | 0 |
+| `-o, --output` | `table` or `json`. | `table` |
+
+## `workspaces get`
+
+```bash
+aircloud workspaces get WORKSPACE [-o table|json]
+```
+
+`-o` defaults to `table` on a terminal and `json` otherwise.
+
+## `workspaces start` and `workspaces stop`
+
+```bash
+aircloud workspaces start WORKSPACE [--wait] [--timeout DURATION] [-o table|json]
+aircloud workspaces stop WORKSPACE [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--wait` | Wait until `RUNNING`. Exits 1 on `DEPLOY_FAILED` and 124 on `--timeout`. | Off |
+| `--timeout DURATION` | Longest `--wait`, such as `10m`, `1h`, or `600s`. | `10m` |
+
+## `workspaces templates`
+
+List workspace templates.
+
+```bash
+aircloud workspaces templates [-o table|json]
+```
+
+## `workspaces create`
+
+Create a stopped workspace from a workspace template and an **existing** volume mounted at `/workspace`. Nothing runs or is billed until you start it.
+
+```bash
+aircloud workspaces create --template TEMPLATE --name NAME [--volume VOLUME] [OPTIONS]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--template TEMPLATE` | Workspace template id or name. Required. | None |
+| `--name TEXT` | Workspace name. Required. | None |
+| `--volume VOLUME` | Existing volume id or name, mounted at `/workspace`. | None |
+| `--instance-type TEXT` | Instance type id or name. | None |
+| `--ssh-key KEY` | SSH key id or name. Repeatable. | None |
+| `--env KEY=VALUE` | Environment variable. Repeatable. | None |
+| `--tag KEY=VALUE` | Tag. Repeatable. | None |
+| `--env-file PATH` | Environment file installed on first boot: `uv.lock`, `pyproject.toml`, or `requirements.txt`, up to 1 MB. | None |
+| `--no-env-sync` | Install the environment file on the first boot only. | Off |
+| `--autorun CMD` | Command run in the background after each start, up to 4096 characters. | None |
+| `--start` | Start the workspace after creating it. | Off |
+| `--wait` | Start it and wait until `RUNNING`. | Off |
+| `--timeout DURATION` | Longest `--wait`. | `10m` |
+| `-o, --output` | `table` or `json`. | `table` |
+
+Only the options you give are sent. Options that the template fixes are refused with exit code 2, and so is `--env` when the template already has environment variables. The command never creates a volume. Create one first with [`aircloud volumes create`](/cli/volumes) (volumes are billed by size).
+
+```bash
+aircloud volumes create --name my-data --size 50
+aircloud workspaces templates
+aircloud workspaces create --template <TEMPLATE> --name dev --volume my-data --wait
+```

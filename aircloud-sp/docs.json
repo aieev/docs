@@ -12,6 +12,14 @@
     {
       "source": "/",
       "destination": "/docs/index"
+    },
+    {
+      "source": "/aircloud-cli",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/ko/air-container/access-and-connect/aircloud-cli",
+      "destination": "/cli/ko/overview"
     }
   ],
   "icons": {
@@ -190,6 +198,30 @@
             ]
           },
           {
+            "tab": "CLI",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "cli/overview",
+                  "cli/install",
+                  "cli/authentication"
+                ]
+              },
+              {
+                "group": "Commands",
+                "pages": [
+                  "cli/serve",
+                  "cli/workspaces",
+                  "cli/jobs",
+                  "cli/volumes",
+                  "cli/connect",
+                  "cli/utilities"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "Release Notes",
             "groups": [
               {
@@ -342,6 +374,30 @@
                 "group": "인증",
                 "pages": [
                   "api-reference/ko/endpoint/get-me"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "CLI",
+            "groups": [
+              {
+                "group": "시작하기",
+                "pages": [
+                  "cli/ko/overview",
+                  "cli/ko/install",
+                  "cli/ko/authentication"
+                ]
+              },
+              {
+                "group": "명령어",
+                "pages": [
+                  "cli/ko/serve",
+                  "cli/ko/workspaces",
+                  "cli/ko/jobs",
+                  "cli/ko/volumes",
+                  "cli/ko/connect",
+                  "cli/ko/utilities"
                 ]
               }
             ]

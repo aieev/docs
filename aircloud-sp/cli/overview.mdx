@@ -1,0 +1,74 @@
+---
+title: "CLI Overview"
+sidebarTitle: "Overview"
+description: "Manage AirCloud services, workspaces, jobs, and volumes from your terminal"
+icon: "terminal"
+---
+
+The `aircloud` CLI manages Air Container services, workspaces, jobs, and volumes from your terminal, and opens SSH sessions into running containers.
+
+## Install
+
+```bash
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
+aircloud --version
+```
+
+See [Install](/cli/install) for supported platforms, upgrades, and removal.
+
+<Note>
+The CLI talks to `https://api.ap3.aieev.cloud` by default. You do not need to configure an address unless you use another environment.
+</Note>
+
+## Quick start
+
+<Steps>
+  <Step title="Sign in">
+    ```bash
+    aircloud login
+    ```
+    A browser opens to confirm the sign-in. On a machine without a display, the CLI prints a link and a code to confirm on another device.
+  </Step>
+  <Step title="Choose a project">
+    ```bash
+    aircloud projects use <project_id>
+    ```
+    A login session works across your projects, so choose the one commands run in. Personal tokens already belong to one project.
+  </Step>
+  <Step title="List your services">
+    ```bash
+    aircloud serve list
+    aircloud serve get <service>
+    ```
+  </Step>
+  <Step title="Open a shell">
+    ```bash
+    aircloud ssh <service>
+    ```
+    If login is refused, register your public key first. See [Connect](/cli/connect).
+  </Step>
+</Steps>
+
+If something does not work, run `aircloud doctor`. It checks your setup without changing anything and prints the command that fixes each problem.
+
+## Command groups
+
+| Group | Purpose | Page |
+| --- | --- | --- |
+| `login`, `logout`, `whoami`, `projects` | Sign in and choose a project | [Authentication](/cli/authentication) |
+| `serve` | Create and operate services | [Serve](/cli/serve) |
+| `workspaces` | Create and operate workspaces | [Workspaces](/cli/workspaces) |
+| `jobs` | Run one-off container jobs | [Jobs](/cli/jobs) |
+| `volumes` | Manage volumes and transfer files | [Volumes](/cli/volumes) |
+| `ssh`, `ssh-config`, `ssh-proxy`, `exec`, `cp`, `keys ssh` | Connect to containers and copy files | [Connect](/cli/connect) |
+| `config`, `instance-types`, `doctor`, `completion`, `version` | Settings, diagnostics, and reference data | [Utilities](/cli/utilities) |
+
+## Get help
+
+Every command prints its options with `--help`.
+
+```bash
+aircloud --help
+aircloud serve --help
+aircloud serve create --help
+```

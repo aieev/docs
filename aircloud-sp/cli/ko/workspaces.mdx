@@ -1,0 +1,82 @@
+---
+title: "워크스페이스"
+description: "템플릿과 볼륨으로 워크스페이스를 생성하고 운영합니다"
+icon: "laptop"
+---
+
+`aircloud workspaces`로 관리형 환경인 워크스페이스를 조회하고 제어합니다. `WORKSPACE`를 받는 모든 명령은 id 또는 이름을 사용할 수 있습니다. 모든 명령은 API 주소를 바꾸는 `--base-url TEXT`도 받습니다.
+
+## `workspaces list`
+
+```bash
+aircloud workspaces list [--search TEXT] [--active] [--limit N] [--offset N] [-o table|json]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--search TEXT` | 이름으로 검색합니다. | 없음 |
+| `--active` | 실행 중인 워크스페이스만 표시합니다. | 전체 |
+| `--limit INTEGER` | 페이지 크기입니다. | 50 |
+| `--offset INTEGER` | 건너뛸 항목 수입니다. | 0 |
+| `-o, --output` | `table` 또는 `json` | `table` |
+
+## `workspaces get`
+
+```bash
+aircloud workspaces get WORKSPACE [-o table|json]
+```
+
+`-o`의 기본값은 터미널에서는 `table`, 그 외에는 `json`입니다.
+
+## `workspaces start`와 `workspaces stop`
+
+```bash
+aircloud workspaces start WORKSPACE [--wait] [--timeout DURATION] [-o table|json]
+aircloud workspaces stop WORKSPACE [-o table|json]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--wait` | `RUNNING`이 될 때까지 기다립니다. `DEPLOY_FAILED`이면 종료 코드 1, `--timeout`에 도달하면 124로 끝납니다. | 꺼짐 |
+| `--timeout DURATION` | `--wait`의 최대 시간입니다. 예: `10m`, `1h`, `600s` | `10m` |
+
+## `workspaces templates`
+
+워크스페이스 템플릿을 조회합니다.
+
+```bash
+aircloud workspaces templates [-o table|json]
+```
+
+## `workspaces create`
+
+워크스페이스 템플릿과 **이미 있는** 볼륨으로 중지된 워크스페이스를 만듭니다. 볼륨은 `/workspace`에 마운트됩니다. 시작하기 전에는 아무것도 실행되지 않고 과금되지 않습니다.
+
+```bash
+aircloud workspaces create --template TEMPLATE --name NAME [--volume VOLUME] [OPTIONS]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--template TEMPLATE` | 워크스페이스 템플릿 id 또는 이름입니다. 필수입니다. | 없음 |
+| `--name TEXT` | 워크스페이스 이름입니다. 필수입니다. | 없음 |
+| `--volume VOLUME` | `/workspace`에 마운트할 기존 볼륨의 id 또는 이름입니다. | 없음 |
+| `--instance-type TEXT` | 인스턴스 타입 id 또는 이름입니다. | 없음 |
+| `--ssh-key KEY` | SSH 키 id 또는 이름입니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--env KEY=VALUE` | 환경 변수입니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--tag KEY=VALUE` | 태그입니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--env-file PATH` | 첫 부팅 때 설치할 환경 파일입니다. `uv.lock`, `pyproject.toml`, `requirements.txt` 중 하나, 최대 1 MB | 없음 |
+| `--no-env-sync` | 환경 파일을 첫 부팅 때만 설치합니다. | 꺼짐 |
+| `--autorun CMD` | 시작할 때마다 백그라운드에서 실행할 명령입니다. 최대 4096자 | 없음 |
+| `--start` | 생성 후 워크스페이스를 시작합니다. | 꺼짐 |
+| `--wait` | 시작하고 `RUNNING`이 될 때까지 기다립니다. | 꺼짐 |
+| `--timeout DURATION` | `--wait`의 최대 시간입니다. | `10m` |
+| `-o, --output` | `table` 또는 `json` | `table` |
+
+지정한 옵션만 전송됩니다. 템플릿이 고정한 옵션을 지정하면 종료 코드 2로 거부되며, 템플릿에 이미 환경 변수가 있을 때의 `--env`도 마찬가지입니다. 이 명령은 볼륨을 만들지 않으므로, 먼저 [`aircloud volumes create`](/cli/ko/volumes)로 만드세요. 볼륨은 크기에 따라 과금됩니다.
+
+```bash
+aircloud volumes create --name my-data --size 50
+aircloud workspaces templates
+aircloud workspaces create --template <TEMPLATE> --name dev --volume my-data --wait
+```

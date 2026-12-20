@@ -1,0 +1,111 @@
+---
+title: "Volumes"
+description: "Create volumes and transfer files"
+icon: "hard-drive"
+---
+
+`aircloud volumes` manages persistent volumes and copies files to and from them. `VOLUME` is a volume id or a name. A reference that starts with `vol-` is always an id. For a volume whose name starts with `vol-`, take its id from `aircloud volumes list`. All commands also accept `--base-url TEXT` to override the API address.
+
+## `volumes list` and `volumes get`
+
+```bash
+aircloud volumes list [-o table|json]
+aircloud volumes get VOLUME [-o table|json]
+```
+
+`volumes list` shows the services and jobs using each volume in the `ATTACHED` column. `volumes get` defaults to `table` on a terminal and `json` otherwise.
+
+## `volumes ls`
+
+List the files and folders under a path of a volume.
+
+```bash
+aircloud volumes ls VOLUME[:/path] [-o table|json]
+```
+
+The path defaults to `/`.
+
+```bash
+aircloud volumes ls my-data:/data
+```
+
+## `volumes snapshots`
+
+List snapshots, newest first. `KIND` is `scheduled` (automatic) or `manual`. `FROZEN` is `yes` when the filesystem was frozen while the snapshot was taken, which gives a consistent copy of what applications had written, and `no` when the state is as if the power had been cut.
+
+```bash
+aircloud volumes snapshots VOLUME [-o table|json]
+```
+
+## `volumes create`
+
+Create an empty volume. It prints the volume id.
+
+```bash
+aircloud volumes create --name NAME --size GB [--replicas N] [--sync-replication] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--name TEXT` | 3 to 63 lowercase letters, digits, and hyphens, unique in the project. Required. | None |
+| `--size GB` | Capacity in GB, 1 to 1000. Required. | None |
+| `--replicas INTEGER` | Replicas besides the original, 0 to 2. | Server default (1) |
+| `--sync-replication` | Synchronous replication. Paid, and needs a replica. | Off |
+| `-o, --output` | `table` or `json`. | `table` |
+
+```bash
+aircloud volumes create --name my-data --size 50
+```
+
+## `volumes resize`
+
+Grow a volume. It cannot shrink.
+
+```bash
+aircloud volumes resize VOLUME --size GB [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--size GB` | New capacity in GB, larger than the current size, up to 1000. Required. | None |
+
+The command exits 1 if the volume ends up another size, for example when an earlier resize is still running.
+
+## `volumes delete`
+
+Delete a volume that no service or job uses.
+
+```bash
+aircloud volumes delete VOLUME [-y]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-y, --yes` | Skip confirmation. | Ask |
+
+## `volumes detach`
+
+Detach a volume from a stopped service. The volume and its files are kept. `SERVICE` is an id or a name.
+
+```bash
+aircloud volumes detach VOLUME SERVICE
+```
+
+## `volumes cp`
+
+Copy one file between a local path and a volume. The volume side is `VOLUME_ID:/path`, written with the volume id because a name could be a local path.
+
+```bash
+aircloud volumes cp SRC DST
+```
+
+```bash
+aircloud volumes cp ./data.tar <VOL_ID>:/data/data.tar    # upload
+aircloud volumes cp <VOL_ID>:/data/data.tar ./            # download
+```
+
+Files over 64 MiB are uploaded in 16 MiB parts. Download works for single files only, and a folder is refused with a suggestion to use `volumes ls`.
+
+<Note>
+The first file transfer prepares the volume. It usually takes seconds and can take up to about 2 minutes, and the CLI waits up to 120 seconds.
+</Note>

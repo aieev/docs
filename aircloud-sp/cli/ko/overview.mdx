@@ -1,0 +1,74 @@
+---
+title: "CLI 개요"
+sidebarTitle: "개요"
+description: "터미널에서 AirCloud 서비스, 워크스페이스, 잡, 볼륨을 관리합니다"
+icon: "terminal"
+---
+
+`aircloud` CLI로 터미널에서 Air Container의 서비스, 워크스페이스, 잡, 볼륨을 관리하고 실행 중인 컨테이너에 SSH로 접속할 수 있습니다.
+
+## 설치
+
+```bash
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
+aircloud --version
+```
+
+지원 환경, 업그레이드, 삭제 방법은 [설치](/cli/ko/install)를 참고하세요.
+
+<Note>
+CLI는 기본적으로 `https://api.ap3.aieev.cloud`에 연결합니다. 다른 환경을 사용하는 경우가 아니라면 주소를 따로 설정하지 않아도 됩니다.
+</Note>
+
+## 빠른 시작
+
+<Steps>
+  <Step title="로그인">
+    ```bash
+    aircloud login
+    ```
+    브라우저가 열리면 로그인을 확인합니다. 화면이 없는 환경에서는 링크와 코드가 출력되며, 다른 기기에서 확인하면 됩니다.
+  </Step>
+  <Step title="프로젝트 선택">
+    ```bash
+    aircloud projects use <project_id>
+    ```
+    로그인 세션은 여러 프로젝트에 걸쳐 사용되므로, 명령을 실행할 프로젝트를 선택합니다. 개인 토큰은 이미 하나의 프로젝트에 속해 있습니다.
+  </Step>
+  <Step title="서비스 조회">
+    ```bash
+    aircloud serve list
+    aircloud serve get <service>
+    ```
+  </Step>
+  <Step title="셸 열기">
+    ```bash
+    aircloud ssh <service>
+    ```
+    로그인이 거부되면 먼저 공개키를 등록하세요. [접속](/cli/ko/connect)을 참고하세요.
+  </Step>
+</Steps>
+
+동작하지 않는 부분이 있다면 `aircloud doctor`를 실행하세요. 설정을 바꾸지 않고 점검하며, 문제마다 해결 명령을 알려줍니다.
+
+## 명령 그룹
+
+| 그룹 | 용도 | 페이지 |
+| --- | --- | --- |
+| `login`, `logout`, `whoami`, `projects` | 로그인과 프로젝트 선택 | [인증](/cli/ko/authentication) |
+| `serve` | 서비스 생성과 운영 | [Serve](/cli/ko/serve) |
+| `workspaces` | 워크스페이스 생성과 운영 | [워크스페이스](/cli/ko/workspaces) |
+| `jobs` | 일회성 컨테이너 잡 실행 | [잡](/cli/ko/jobs) |
+| `volumes` | 볼륨 관리와 파일 전송 | [볼륨](/cli/ko/volumes) |
+| `ssh`, `ssh-config`, `ssh-proxy`, `exec`, `cp`, `keys ssh` | 컨테이너 접속과 파일 복사 | [접속](/cli/ko/connect) |
+| `config`, `instance-types`, `doctor`, `completion`, `version` | 설정, 진단, 참고 정보 | [유틸리티](/cli/ko/utilities) |
+
+## 도움말 보기
+
+모든 명령은 `--help`로 옵션을 확인할 수 있습니다.
+
+```bash
+aircloud --help
+aircloud serve --help
+aircloud serve create --help
+```

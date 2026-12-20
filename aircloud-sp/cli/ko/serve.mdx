@@ -1,0 +1,189 @@
+---
+title: "Serve"
+description: "Air Container 서비스를 생성하고 운영합니다"
+icon: "server"
+---
+
+`aircloud serve`로 서비스를 생성하고 운영합니다. `SERVICE`를 받는 모든 명령은 서비스 id 또는 이름을 사용할 수 있습니다. 예: `aircloud serve stop web`. 이름이 두 서비스와 일치하면 해당 id를 보여주며 중단되고, 없는 이름이면 `aircloud serve list`를 안내합니다.
+
+<Note>
+워크스페이스는 [`aircloud workspaces`](/cli/ko/workspaces)로 조회하고 제어합니다. 이 페이지의 명령은 모두 API 주소를 바꾸는 `--base-url TEXT`도 받습니다.
+</Note>
+
+## `serve list`
+
+서비스 목록을 조회합니다.
+
+```bash
+aircloud serve list [--search TEXT] [--active] [--include-workspaces] [--limit N] [--offset N] [-o table|json]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--search TEXT` | 서비스 이름으로 검색합니다. | 없음 |
+| `--active` | 실행 중인 서비스만 표시합니다. | 전체 |
+| `--include-workspaces` | 워크스페이스도 함께 표시합니다. | 꺼짐 |
+| `--limit INTEGER` | 페이지 크기입니다. | 50 |
+| `--offset INTEGER` | 건너뛸 항목 수입니다. | 0 |
+| `-o, --output` | `table` 또는 `json` | `table` |
+
+```bash
+aircloud serve list --active
+```
+
+## `serve get`
+
+이름, 상태, 인스턴스 타입, 레플리카, URL, 생성 시각을 보여줍니다.
+
+```bash
+aircloud serve get SERVICE [-o table|json]
+```
+
+`-o`의 기본값은 터미널에서는 `table`, 그 외에는 `json`입니다.
+
+## `serve start`와 `serve stop`
+
+서비스를 시작하거나 중지합니다.
+
+```bash
+aircloud serve start SERVICE [--wait] [--timeout DURATION] [-o table|json]
+aircloud serve stop SERVICE [-o table|json]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--wait` | `RUNNING`이 될 때까지 기다립니다. `DEPLOY_FAILED`이면 종료 코드 1, `--timeout`에 도달하면 124로 끝납니다. | 꺼짐 |
+| `--timeout DURATION` | `--wait`의 최대 시간입니다. 예: `10m`, `1h`, `600s` | `10m` |
+
+터미널에서 이미 실행 중인 서비스를 시작하거나 이미 중지된 서비스를 중지하면 안내 메시지를 출력하고 종료 코드 0으로 끝납니다. 파이프에서는 서버 JSON을 출력합니다.
+
+```bash
+aircloud serve start web --wait
+```
+
+## `serve scale`
+
+레플리카 수를 변경합니다.
+
+```bash
+aircloud serve scale SERVICE --replicas N [-o table|json]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--replicas INTEGER` | 목표 레플리카 수입니다. 필수입니다. | 없음 |
+
+## `serve patch`
+
+중지된 서비스의 설정을 변경합니다. 지정한 옵션만 변경됩니다.
+
+```bash
+aircloud serve patch SERVICE [OPTIONS]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--command TEXT` | 컨테이너 시작 명령입니다. | 변경 안 함 |
+| `--port INTEGER` | 컨테이너 포트입니다. 1~65535 | 변경 안 함 |
+| `--health-check-path TEXT` | 헬스체크 경로입니다. | 변경 안 함 |
+| `--health-check-timeout INTEGER` | 컨테이너 헬스체크 타임아웃(초)입니다. 1 이상 | 변경 안 함 |
+| `--endpoint-health-timeout INTEGER` | 서비스 단위 헬스체크 타임아웃(초)입니다. 1 이상 | 변경 안 함 |
+| `--metric-path TEXT` | 컨테이너 메트릭 경로입니다. | 변경 안 함 |
+| `--env TEXT` | 환경 변수 `KEY=VALUE`입니다. 여러 번 지정할 수 있습니다. | 변경 안 함 |
+
+```bash
+aircloud serve patch web --port 8080 --env MODEL_NAME=llama3
+```
+
+## `serve replicas`
+
+레플리카의 상태와 가동 시간을 조회합니다. `-o json`에는 노드와 actor id가 추가됩니다.
+
+```bash
+aircloud serve replicas SERVICE [-o table|json]
+```
+
+## `serve logs`
+
+로그를 오래된 순서부터 보여줍니다.
+
+```bash
+aircloud serve logs SERVICE [OPTIONS]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--replica TEXT` | 레플리카 id로 로그를 필터링합니다. | 전체 레플리카 |
+| `-f, --follow` | 새 로그 줄을 계속 출력합니다. 중지하려면 Ctrl-C를 누르세요. | 꺼짐 |
+| `--limit INTEGER` | 해당 일자 파일의 최근 N줄입니다. 최대 50,000 | 200 |
+| `--history / --no-history` | 이전 로그 파일을 포함합니다. | 꺼짐 |
+| `--list-files` | 로그를 읽는 대신 일치하는 로그 파일 목록을 보여줍니다. | 꺼짐 |
+| `--raw` | 로그 내용과 파일 이름을 저장된 그대로 출력합니다. | 꺼짐 |
+
+```bash
+aircloud serve logs web --follow
+aircloud serve logs web --replica <replica_id> --limit 500
+```
+
+## `serve delete`
+
+서비스를 삭제합니다. 실행 중이면 먼저 중지하며, 연결된 볼륨은 유지됩니다. 워크스페이스도 삭제할 수 있습니다.
+
+```bash
+aircloud serve delete SERVICE [-y]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-y, --yes` | 확인 절차를 건너뜁니다. | 확인함 |
+
+## `serve templates`
+
+서비스용 템플릿의 id, 이름, 이미지를 조회합니다.
+
+```bash
+aircloud serve templates [-o table|json]
+```
+
+워크스페이스 템플릿은 `aircloud workspaces templates`로 조회합니다.
+
+## `serve create`
+
+서비스를 생성합니다. 서비스는 중지된 상태로 만들어지므로, 시작(`--start`, `--wait`, `aircloud serve start`)하기 전에는 아무것도 실행되지 않고 과금되지 않습니다. 옵션이 파일보다, 파일이 템플릿보다 우선합니다.
+
+```bash
+aircloud serve create [OPTIONS]
+```
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--template TEMPLATE_ID` | 템플릿에서 시작합니다. | 없음 |
+| `-f, --file FILE` | `service.yaml`입니다. 키는 생성 요청의 필드 이름입니다. | 없음 |
+| `--name TEXT` | 서비스 이름입니다. | 없음 |
+| `--image TEXT` | 컨테이너 이미지입니다. | 없음 |
+| `--registry-type TEXT` | 레지스트리 종류입니다. | `docker_hub` |
+| `--public / --private` | 이미지가 공개인지 비공개인지 지정합니다. | 레지스트리 자격 증명이 없으면 공개, 있으면 비공개 |
+| `--registry-username TEXT` | 비공개 이미지의 레지스트리 사용자 이름입니다. | 없음 |
+| `--registry-password-env VAR` | 레지스트리 비밀번호를 이 로컬 환경 변수에서 읽습니다. | 없음 |
+| `--instance-type TEXT` | 인스턴스 타입 id 또는 이름입니다. | 없음 |
+| `--port INTEGER` | 컨테이너 포트입니다. 1~65535 | 없음 |
+| `--command TEXT` | 컨테이너 시작 명령입니다. | 없음 |
+| `--env KEY=VAL` | 환경 변수입니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--replicas INTEGER` | 레플리카 수입니다. 1 이상 | 없음 |
+| `--volume VOLUME:/path` | 기존 볼륨을 id 또는 이름으로 마운트합니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--ssh-key KEY_ID` | SSH 키를 연결합니다. 여러 번 지정할 수 있습니다. | 없음 |
+| `--health-check-path TEXT` | 헬스체크 경로입니다. | 없음 |
+| `--health-check-timeout INTEGER` | 헬스체크 타임아웃(초)입니다. | 없음 |
+| `--start` | 생성 후 서비스를 시작합니다. | 꺼짐 |
+| `--wait` | 시작하고 `RUNNING`이 될 때까지 기다립니다. `DEPLOY_FAILED`이면 종료 코드 1, `--timeout`에 도달하면 124로 끝납니다. | 꺼짐 |
+| `--timeout DURATION` | `--wait`의 최대 시간입니다. | `10m` |
+| `-o, --output` | `table` 또는 `json` | `table` |
+
+비공개 이미지에는 `--registry-username`과 `--registry-password-env`가 필요하며, 레지스트리 자격 증명이 있는 템플릿을 사용해도 됩니다. 마운트할 수 있는 것은 이미 있는 볼륨뿐입니다. 볼륨은 [`aircloud volumes create`](/cli/ko/volumes)로 먼저 만드세요.
+
+```bash
+aircloud serve create --name web --image me/web:1 --instance-type ray.worker.4090 \
+  --port 8080 --volume <VOLUME>:/data --wait
+aircloud serve create --template <TEMPLATE_ID> --name web --instance-type ray.worker.4090
+aircloud serve create -f service.yaml
+```
