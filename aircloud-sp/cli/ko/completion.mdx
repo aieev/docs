@@ -1,0 +1,53 @@
+---
+title: "completion"
+description: "Bash, Zsh, Fish에서 탭 자동 완성을 설정해요."
+icon: "keyboard"
+---
+
+Tab 키로 명령과 옵션을 자동 완성해요. 서브, 워크스페이스, 볼륨, 작업, SSH 키, 프로젝트를 지정할 때도 자동 완성 후보를 확인할 수 있어요.
+
+```text
+aircloud completion [bash|zsh|fish]
+```
+
+셸 이름을 생략하면 `$SHELL`에 지정된 셸의 자동 완성 스크립트를 출력해요. 값이 비어 있거나 지원하지 않는 셸이면 `bash`, `zsh`, `fish` 중 하나를 지정해 주세요.
+
+```bash
+aircloud completion
+```
+
+## 자동 완성 설정하기
+
+Zsh나 Bash에서는 아래 `eval` 명령을 셸 설정 파일에 추가해 주세요. Zsh에서는 `compinit` 다음에 추가해 주세요.
+
+Fish에서는 아래 두 명령을 한 번씩 실행해 주세요. 두 번째 명령이 `aircloud.fish`를 덮어쓰므로 기존 파일이 있다면 내용을 먼저 확인해 주세요.
+
+<CodeGroup>
+```bash zsh
+# ~/.zshrc
+eval "$(aircloud completion zsh)"
+```
+
+```bash bash
+# ~/.bashrc
+eval "$(aircloud completion bash)"
+```
+
+```bash fish
+mkdir -p ~/.config/fish/completions
+aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+```
+</CodeGroup>
+
+새 터미널에서 `aircloud ser`를 입력하고 Tab 키를 눌러 `serve`로 완성되는지 확인해 보세요.
+
+`eval` 명령은 셸을 시작할 때마다 현재 설치된 CLI의 자동 완성 스크립트를 불러와요. Fish 예시처럼 파일로 저장했다면 CLI를 업데이트할 때마다 스크립트를 다시 생성해 주세요.
+
+## 자동 완성 후보가 없을 때
+
+CLI는 검색 결과를 최대 2초 동안 기다려요. 자동 완성 후보는 최대 100개까지 표시해요. 자동 완성은 설정을 변경하거나 로그인 세션을 갱신하지 않아요. 조회에 실패하거나 세션이 만료되면 후보가 표시되지 않을 수 있어요.
+
+## 관련 명령
+
+- [`whoami`](/cli/ko/account#whoami)로 자동 완성에 쓰는 계정과 프로젝트를 확인해요.
+- [`doctor`](/cli/ko/doctor)로 인증과 연결 상태를 점검해요.

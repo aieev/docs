@@ -1,0 +1,61 @@
+---
+title: "ssh-proxy"
+description: "Use ssh-proxy as an OpenSSH ProxyCommand to route SSH connections through a tunnel."
+icon: "network"
+---
+
+```text
+aircloud ssh-proxy [OPTIONS] SERVICE --stdio
+```
+
+Run [`ssh-config`](/cli/ssh-config) with `--install` to save the connection settings. When you connect, OpenSSH starts the proxy automatically. You don’t need to open a local port. Set `SERVICE` to the ID or name of a Serve or Workspace.
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--stdio` | Use standard input and output for SSH traffic | On even when omitted |
+| `--replica TEXT` | Select a replica by ID | Load-balanced |
+| `--host TEXT` | WebSocket host for the tunnel | From the Serve or Workspace URL |
+| `-v, --verbose` | Print connection details to standard error | Off |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+Only use `--host` with a trusted server. The CLI sends authentication headers to that host.
+
+## OpenSSH example
+
+OpenSSH replaces `%h` with the `HostName` from the `Host` entry. Keep the host key settings that `ssh-config` generated.
+
+```text
+ProxyCommand aircloud ssh-proxy %h --stdio
+```
+
+Use the alias you saved with `ssh-config`. If you run `ssh-proxy` directly in a terminal, it may print the SSH banner and wait for input.
+
+```bash
+ssh aircloud-dev
+```
+
+The proxy sends SSH traffic over standard output. Write logs to standard error and keep the two streams separate so log messages don’t interfere with the connection.
+
+## Connection retries
+
+The proxy retries temporary failures during connection setup, including timeouts and HTTP `5xx` responses.
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | Seconds per WebSocket attempt | `15` |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | Retries after the first attempt | `3` |
+
+To give VS Code Remote-SSH up to 60 seconds to connect, add the following setting to `settings.json`. This timeout is independent of the proxy’s timeout.
+
+```json
+{
+  "remote.SSH.connectTimeout": 60
+}
+```
+
+## Related commands
+
+- Set up an alias for OpenSSH and your editor with [`ssh-config`](/cli/ssh-config).
+- Run a remote command with [`ssh`](/cli/ssh).

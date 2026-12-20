@@ -1,0 +1,99 @@
+---
+title: "login / logout / whoami"
+sidebarTitle: "login / logout / whoami"
+description: "로그인하거나 로그아웃하고 현재 계정과 프로젝트를 확인해요."
+icon: "user-round"
+---
+
+세 명령은 `aircloud` 바로 뒤에 입력해요. CI에서 개인 토큰을 사용하는 방법은 [인증 가이드](/cli/ko/authentication)를 확인해 주세요.
+
+## Subcommands
+
+### `login`
+
+```text
+aircloud login [OPTIONS]
+```
+
+브라우저에서 로그인해 주세요. SSH로 접속했거나 화면이 없는 Linux를 사용한다면 터미널에 표시된 링크를 다른 기기에서 열고 코드를 확인해 주세요.
+
+```bash
+aircloud login
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--device` | 다른 기기에서 코드로 로그인 | SSH로 접속하거나 화면이 없는 Linux에서 자동 선택 |
+| `--with-token` | 표준 입력에서 개인 토큰을 읽고 검증한 뒤 저장 | 꺼짐 |
+| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+개인 토큰을 저장하려면 아래 명령을 실행하고 입력 안내가 나오면 토큰을 붙여 넣어 주세요. 입력한 토큰은 화면에 표시되지 않아요. 토큰을 명령줄 인자로 전달하면 CLI가 거부해요. `--device`와 `--with-token`을 함께 쓰면 종료 코드 `2`로 끝나요.
+
+```bash
+aircloud login --with-token
+```
+
+개인 토큰을 저장하면 해당 API 주소에 저장한 로그인 세션을 대체해요. 서버에서 기존 세션을 종료하지 못했다는 경고가 나오면 콘솔에서 기기 연결을 끊어 주세요. 브라우저로 다시 로그인하면 저장된 토큰을 로그인 세션으로 대체해요.
+
+`AIRCLOUD_TOKEN`에 값이 있으면 다른 명령은 계속 이 토큰을 사용해요. 저장된 세션이나 토큰을 사용하려면 `unset AIRCLOUD_TOKEN`을 실행해 주세요.
+
+### `logout`
+
+```text
+aircloud logout [OPTIONS]
+```
+
+선택한 API 주소로 로그인할 때 이 컴퓨터에 저장한 세션이나 개인 토큰을 삭제해요. 프로젝트 선택과 `AIRCLOUD_TOKEN`은 유지해요.
+
+```bash
+aircloud logout
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+- **로그인 세션** — 서버에서 세션 종료를 확인하지 못하면 로컬 세션을 삭제하고 종료 코드 `1`로 끝나요. [**CLI와 토큰**](https://console.ap3.aieev.cloud/ko/console/account/cli) > **로그인된 기기** > **연결 끊기**를 선택해 주세요. `logout`을 다시 실행해도 서버 세션을 종료할 수 없어요.
+- **개인 토큰** — 이 컴퓨터에서 삭제해도 토큰은 만료되거나 **CLI와 토큰** > **개인 토큰**에서 폐기할 때까지 유효해요.
+
+### `whoami`
+
+```text
+aircloud whoami [OPTIONS]
+```
+
+작업을 제출하기 전에 계정, 조직, 프로젝트, 로그인 방식과 API 주소를 확인해 주세요.
+
+```bash
+aircloud whoami -o table
+aircloud whoami -o json
+```
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-o, --output FORMAT` | `table` 또는 `json` | 터미널에서는 `table`, 그 밖에는 `json` |
+| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+터미널에서는 이름을 조회할 수 있으면 ID와 함께 표시해요. 아래는 조직과 프로젝트 출력 예시예요.
+
+```text
+Organization  Example (org-123)
+Project       demo (proj-456)
+```
+
+JSON 형식으로 조회하면 API 응답을 그대로 출력해요. 아래 예시에서 위와 같은 조직 ID와 프로젝트 ID를 확인할 수 있어요.
+
+```json
+{"org_id": "org-123", "project_id": "proj-456"}
+```
+
+## 관련 명령
+
+- [`projects use`](/cli/ko/projects#projects-use)로 로그인 세션에서 사용할 프로젝트를 선택해요.
+- [`doctor`](/cli/ko/doctor)로 환경 변수의 토큰이 저장된 세션이나 토큰보다 우선하는지 확인해요.

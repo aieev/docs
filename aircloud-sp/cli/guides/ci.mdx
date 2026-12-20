@@ -1,0 +1,46 @@
+---
+title: "Run a Job in CI"
+sidebarTitle: "CI automation"
+description: "Submit a Job with a personal token, avoid duplicate runs, and pass the exit code to CI."
+icon: "workflow"
+---
+
+## Prepare the runner
+
+[Install the CLI](/cli/install) on the CI runner and set three environment variables.
+
+| Variable | Value |
+| --- | --- |
+| `AIRCLOUD_TOKEN` | Store a [personal token](/cli/authentication#prepare-a-token-for-ci) for the project where you’ll run the Job as a CI secret. Keep shell tracing (`set -x`) off. |
+| `INSTANCE_TYPE` | Check the hourly rate in the [instance type list](/cli/instance-types) and enter the ID of an available CPU instance type. |
+| `JOB_KEY` | Combine the pipeline run ID and step name into an idempotency key such as `build-912-test`. Reuse the key when retrying the same request to avoid duplicate Jobs. Choose a new key for each new Job. |
+
+## Submit and wait
+
+<Warning>
+  Running a Job incurs charges. Stopping the CI pipeline can leave the Job running.
+</Warning>
+
+Save this as a separate Bash script and run it from CI. [`jobs submit -o table`](/cli/jobs#jobs-submit) writes only the Job ID to standard output. The last line passes the exit code from [`jobs wait`](/cli/jobs#jobs-wait) directly to CI.
+
+```bash
+#!/usr/bin/env bash
+set -eu
+: "${AIRCLOUD_TOKEN:?Missing CI secret}"
+: "${INSTANCE_TYPE:?Missing instance type ID}"
+: "${JOB_KEY:?Missing idempotency key}"
+
+aircloud whoami -o json >/dev/null
+job_id=$(aircloud jobs submit -o table \
+  --name ci-check --image python:3.12-slim \
+  --instance-type "$INSTANCE_TYPE" --timeout 5m --retries 0 \
+  --idempotency-key "$JOB_KEY" -- python -c 'print("ok")')
+printf 'Job ID: %s\n' "$job_id"
+exec aircloud jobs wait "$job_id"
+```
+
+## Recover from a failed CI step
+
+- **If you have a Job ID**, set `job_id` to the ID from the CI log. Check `status` and `reason` with `aircloud jobs get "$job_id" -o json`. To resume waiting after a CI restart, run `aircloud jobs wait "$job_id"`. [Cancel the Job](/cli/jobs#jobs-cancel) if you no longer need it.
+- **If submission returned no response**, check `aircloud jobs list` first. If you can’t find the ID, repeat the same request with the same key within 24 hours of the first submission. If the Job already exists, the API returns its original ID. Changing the request while reusing the key results in HTTP `422`.
+- **If the Job times out**, check `--timeout`. This script allows five minutes per attempt, starting when the container starts. `--retries 0` disables automatic retries. If you increase `--retries`, each additional attempt incurs charges. See [exit codes and recovery steps](/cli/troubleshooting#exit-codes).

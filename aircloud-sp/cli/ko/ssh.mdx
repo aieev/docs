@@ -1,0 +1,75 @@
+---
+title: "ssh"
+description: "WebSocket 터널을 통해 SSH로 접속해 대화형 셸을 사용하거나 명령 하나를 실행해요."
+icon: "terminal"
+---
+
+<span id="ssh" />처음 접속한다면 [SSH 접속 준비하기](/docs/ko/air-container/ssh)에서 SSH를 지원하는 템플릿과 키 생성 방법을 확인해 주세요.
+
+직접 만든 이미지에서 SSH 연결을 처리하려면 `sshd`를 실행하고 `AIRCLOUD_AUTHORIZED_KEYS`의 공개 키로 접속할 수 있도록 설정해 주세요. AirCloud가 SSH 연결을 별도로 처리하는 환경에서는 이미지 안에서 `sshd`를 실행할 필요가 없어요.
+
+```text
+aircloud ssh [OPTIONS] SERVICE [COMMAND]...
+```
+
+<span id="접속하기-전에" />`SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요.
+
+접속 전에 [공개 키를 연결해 주세요](/cli/ko/keys-ssh#keys-ssh-attach). 실행 중인 서브나 워크스페이스에 키를 연결했다면 작업 내용을 영구 볼륨에 저장한 뒤 다시 시작해 주세요. 상태가 `RUNNING`으로 바뀐 뒤에도 SSH로 접속할 수 있을 때까지 시간이 더 걸릴 수 있어요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-i, --identity-file TEXT` | 로컬 개인 키 경로 | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
+| `-u, --user TEXT` | SSH 사용자 | `root` |
+| `--replica TEXT` | 접속할 레플리카의 ID | 자동 선택(부하 분산) |
+| `-p, --port INTEGER` | 터널의 로컬 포트(1~65535) | 빈 포트(`--tunnel-only`는 `2222`) |
+| `--tunnel-only` | SSH 로그인 없이 `127.0.0.1`에서 다른 SSH 클라이언트의 연결을 기다려요. | 꺼짐 |
+| `-n, --no-stdin` | 원격 명령에 즉시 EOF 전달 | 꺼짐 |
+| `-v, --verbose` | 연결 과정 표시 | 꺼짐 |
+| `--host TEXT` | 터널의 WebSocket 호스트 | 서브나 워크스페이스 주소에서 추출 |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+`--host` 옵션은 신뢰하는 서버에만 사용해 주세요. CLI가 해당 호스트로 인증 헤더를 전송해요.
+
+## 대화형 셸
+
+macOS나 Linux 터미널(TTY)에서 실행해 주세요. 개인 키를 직접 선택하려면 두 번째 예시처럼 `-i`를 추가해 주세요.
+
+```bash
+aircloud ssh dev
+aircloud ssh -i ~/.ssh/aircloud_key dev
+```
+
+서버가 제시한 호스트 키가 서브나 워크스페이스에 등록된 호스트 키와 다르면 SSH가 연결을 거부해요. 다시 접속하기 전에 서브나 워크스페이스의 ID와 호스트 키 지문을 확인해 주세요.
+
+## 원격 명령 실행
+
+Windows나 TTY가 없는 환경에서는 실행할 원격 명령을 지정해 주세요. 원격 명령에 옵션이 있으면 명령 앞에 `--`를 입력해 주세요. CLI는 원격 명령의 종료 코드를 반환해요. SSH 연결에 실패하면 `255`를 반환해요.
+
+```bash
+aircloud ssh dev hostname
+aircloud ssh dev -- ls -la /workspace
+```
+
+기본적으로 CLI는 파이프로 받은 입력을 끝까지 원격 명령에 전달해요. 아래 반복문에서는 SSH가 `ids.txt`의 나머지 줄까지 읽지 않도록 `-n`을 사용해요. 이 옵션은 원격 명령을 지정할 때만 쓸 수 있어요.
+
+```bash
+while read -r id; do aircloud ssh -n "$id" -- hostname; done < ids.txt
+```
+
+## 로컬 터널
+
+다른 SSH 클라이언트를 사용하려면 원격 명령 없이 `--tunnel-only`를 지정해 주세요. 아래 명령을 실행한 상태에서 다른 SSH 클라이언트로 `127.0.0.1:2222`에 접속해 주세요. 접속하는 동안 아래 명령을 종료하지 마세요.
+
+```bash
+aircloud ssh dev --tunnel-only --port 2222
+```
+
+## 관련 명령
+
+- <span id="keys-ssh" />[`keys ssh`](/cli/ko/keys-ssh)로 공개 키를 등록하고 서브나 워크스페이스에 연결해요.
+- <span id="cp" />[`cp`](/cli/ko/cp)로 내 컴퓨터와 컨테이너 사이에서 파일을 복사해요.
+- <span id="exec" />[`exec`](/cli/ko/exec)로 SSH 키 없이 대화형 셸을 열어요.
+- <span id="ssh-config" />[`ssh-config`](/cli/ko/ssh-config)로 OpenSSH와 편집기에서 쓸 별칭을 설정해요.
+- <span id="ssh-proxy" />[`ssh-proxy`](/cli/ko/ssh-proxy)로 OpenSSH의 표준 입출력을 터널에 연결해요.

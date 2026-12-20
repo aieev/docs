@@ -1,0 +1,103 @@
+---
+title: "CLI basics"
+description: "Use IDs and names, choose an output format and check your CLI settings."
+icon: "book-open"
+---
+
+Add `--help` after `aircloud`, a command group or a subcommand to see the available commands, arguments and flags. Put flags for a specific subcommand after its name.
+
+```bash
+aircloud --help
+aircloud serve --help
+aircloud serve create --help
+```
+
+<span id="choose-a-resource" />
+
+## Choose an ID or name
+
+Check your account and project, then look up the ID or name you need. Instance type names vary by environment.
+
+```bash
+aircloud whoami
+aircloud serve list
+aircloud workspaces list
+aircloud jobs list
+aircloud volumes list
+aircloud instance-types list
+```
+
+| Type | ID or name to use |
+|---|---|
+| Serve, Workspace | Use an ID or the exact name. If the name isn’t unique, select the correct ID from the error message. |
+| Storage volume | Use an ID or the exact name. The CLI treats any value starting with `vol-` as an ID, regardless of case. [`volumes cp`](/cli/volumes#volumes-cp) requires an ID. |
+| Job | Use the ID from [`jobs list`](/cli/jobs#jobs-list). |
+| SSH key | Use the key ID from [`keys ssh list`](/cli/keys-ssh#keys-ssh-list) for `attach`, `detach` and `remove`. |
+| Instance type | Use the ID, name or display name from <span id="instance-types-list" />[`instance-types list`](/cli/instance-types#instance-types-list). |
+
+If a volume name starts with `vol-` or matches more than one volume, copy the ID from `aircloud volumes list`.
+
+## Common flags
+
+Check the command's help for supported flags.
+
+| Flag | Description |
+|---|---|
+| `-o`, `--output` | Select `table` or `json`. |
+| `--base-url TEXT` | Override the API URL for one command. |
+| `-y`, `--yes` | Skip confirmation. Before deleting anything, check the project and the ID of the item you plan to delete. |
+
+## Output and pipes
+
+List commands, `doctor`, `version` and `jobs submit` default to `table` even when you pipe the output to another command. Commands such as `whoami` and `serve get` use `table` in a terminal and `json` when you pipe the output or redirect it to a file.
+
+Specify `-o json` in scripts. This Bash example extracts project IDs with `jq`. With `pipefail` enabled, the pipeline fails if either command fails.
+
+```bash
+set -o pipefail
+aircloud projects list -o json | jq -r '.[].id'
+```
+
+Keep standard error separate from standard output so retry warnings stay out of the JSON.
+
+<span id="environment-variables" />
+
+## Settings and environment variables
+
+Run <span id="config" />[`config list`](/cli/config#config-list) to see which values the CLI uses and where they come from. The CLI saves settings in `~/.aircloud/config.json`. Keep `~/.aircloud/credentials.json` private.
+
+```bash
+aircloud config list
+aircloud config get api-base-url
+aircloud config get project
+```
+
+The CLI checks `--base-url`, `AIRCLOUD_API_BASE_URL` and the settings file in that order. If none specifies a URL, it uses `https://api.ap3.aieev.cloud`. Choose a trusted URL because the CLI sends credentials with authenticated requests.
+
+| Variable | Effect |
+|---|---|
+| `AIRCLOUD_TOKEN` | Overrides the saved session or token. In CI, set this variable to a personal token from your [CI secrets](/cli/guides/ci). |
+| `AIRCLOUD_PROJECT` | Overrides the project ID saved by `projects use` when you sign in with your account. A personal token works only with the project you chose when you created it. |
+| `AIRCLOUD_API_BASE_URL` | Overrides the API URL in the settings file. |
+| `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` to keep the installer from editing your shell profile. |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | Maximum wait in seconds for each SSH tunnel connection attempt (default `15`). |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH tunnel retries (default `3`). |
+| `AIRCLOUD_DEBUG` | Set to `1` for error details. Redact sensitive data before sharing logs. |
+
+## Retries
+
+For most GET requests, the CLI retries up to twice after a temporary network error or an HTTP `429`, `502`, `503` or `504` response. It waits one second before the first retry and two seconds before the second, for up to three attempts in total. It prints a warning to standard error before each retry.
+
+If you don’t receive a response to a create, update or delete request, check the result with `list` or `get` before trying again. The CLI generally doesn’t retry these requests.
+
+To prevent duplicate submissions, [`jobs submit`](/cli/jobs#jobs-submit) retries the POST request with the same idempotency key. If you resubmit manually, reuse the same key and request body.
+
+## Exit codes
+
+Run `echo "$?"` immediately after a command to check its exit code. For example, `124` can mean that the CLI stopped waiting for a Serve to deploy or that a Job exceeded its runtime limit. Check the [exit codes and recovery steps](/cli/troubleshooting#exit-codes) for your command.
+
+## Related commands
+
+- <span id="doctor" />[`doctor`](/cli/doctor) — Check settings and sign-in status.
+- <span id="tab-completion" />[`completion`](/cli/completion) — Enable tab completion for your shell.
+- <span id="version" />[`version`](/cli/version) — Check the installed version.

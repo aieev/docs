@@ -1,150 +1,62 @@
 ---
-title: "로그인과 프로젝트 선택"
+title: "인증"
 sidebarTitle: "인증"
-description: "CLI로 로그인하고, CI와 스크립트에서는 개인 토큰을 쓰고, 명령을 실행할 프로젝트를 골라요."
+description: "내 컴퓨터에서 로그인하고 CI에서 사용할 개인 토큰을 준비해요."
 icon: "key-round"
 ---
 
-내 컴퓨터에서는 AirCloud 계정으로 로그인해 주세요. 브라우저를 쓸 수 없는 CI와 스크립트에서는 개인 토큰을 써요. 둘을 관리하는 콘솔 화면은 [CLI와 토큰](/docs/ko/console/cli-and-tokens)에서 설명해요.
+여러 프로젝트를 오가며 작업하려면 AirCloud 계정으로 로그인해 주세요. CI처럼 사용자 입력 없이 스크립트를 실행할 때는 프로젝트 하나에 연결된 개인 토큰을 사용해 주세요.
 
-| 명령 | 하는 일 |
-|---|---|
-| `aircloud login` | AirCloud 계정으로 로그인해요. |
-| `aircloud logout` | 로그아웃하고 저장된 세션을 지워요. |
-| `aircloud whoami` | 지금 쓰는 자격 증명의 계정, 조직, 프로젝트를 보여 줘요. |
-| `aircloud projects list` | 들어갈 수 있는 프로젝트를 보여 줘요. `*`가 지금 프로젝트예요. |
-| `aircloud projects use [PROJECT]` | 명령을 실행할 프로젝트를 바꿔요. |
+<span id="로그인하기" />
 
-## 로그인하기
+## 내 컴퓨터에서 로그인하기
 
-<Steps>
-  <Step title="로그인 명령 실행하기">
-    ```bash
-    aircloud login
-    ```
+1. <span id="aircloud-login" />[CLI를 설치](/cli/ko/install)한 뒤 터미널에서 로그인을 시작해 주세요.
 
-    브라우저가 열리면 AirCloud 계정으로 로그인해 주세요. SSH로 접속한 서버나 화면이 없는 Linux에서는 브라우저 대신 링크와 코드가 나와요. 다른 기기에서 링크를 열고 코드를 확인해 주세요. `aircloud login --device`로 이 방식을 직접 고를 수도 있어요.
-  </Step>
-  <Step title="프로젝트 고르기">
-    로그인하면 명령을 실행할 프로젝트를 골라요. 들어갈 수 있는 프로젝트가 하나뿐이면 자동으로 골라지고, 여러 개면 번호로 골라요.
-  </Step>
-  <Step title="로그인 확인하기">
-    `Signed in as <이메일>`과 함께 계정, 조직, 프로젝트가 나오면 준비가 끝난 거예요.
-  </Step>
-</Steps>
+   ```bash
+   aircloud login
+   ```
 
-로그인 정보는 `~/.aircloud/credentials.json`에 나만 읽을 수 있게 저장되고, 만료되기 전에 자동으로 갱신돼요. 로그인한 기기는 콘솔 계정 설정의 **CLI와 토큰** > **로그인된 기기**에서 보고 연결을 끊을 수 있어요. [CLI와 토큰](https://console.ap3.aieev.cloud/ko/console/account/cli)에서 그 화면을 열 수 있어요.
+2. 브라우저에서 로그인해 주세요. 링크와 코드가 출력되면 다른 기기에서 링크를 열고 코드를 확인해 주세요. [`aircloud login --device`](/cli/ko/account#login)로 이 방식을 직접 선택할 수도 있어요.
+3. <span id="프로젝트-고르기" />목록이 나오면 원하는 프로젝트의 번호를 입력해 주세요. 접근할 수 있는 프로젝트가 하나면 자동으로 선택해요. 이전에 선택한 프로젝트를 계속 사용할 수 있다면 그 선택을 유지해요.
+4. <span id="aircloud-whoami" />`Signed in as`가 나오면 조직과 프로젝트를 확인해 주세요. [`projects use`](/cli/ko/projects#projects-use)로 프로젝트를 바꿀 수 있어요.
 
-### `aircloud login`
+   ```bash
+   aircloud whoami
+   ```
 
-```bash
-aircloud login [--device] [--with-token] [--base-url URL]
-```
+<span id="aircloud-logout" />CLI가 필요할 때 세션을 자동으로 갱신해요. 이 컴퓨터에서 로그아웃하려면 [`aircloud logout`](/cli/ko/account#logout)을 실행해 주세요. 기기 연결을 끊으려면 [**CLI와 토큰**](https://console.ap3.aieev.cloud/ko/console/account/cli) > **로그인된 기기**로 이동해 주세요.
 
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `--device` | 다른 기기에서 코드로 로그인해요. | SSH로 접속했거나 화면이 없으면 자동으로 골라요. |
-| `--with-token` | 표준 입력으로 받은 개인 토큰을 저장해요. | 꺼짐 |
-| `--base-url TEXT` | 로그인할 API 주소예요. | `https://api.ap3.aieev.cloud` |
+<span id="ci와-스크립트에서-쓰기" />
 
-로그나 CI처럼 터미널이 없는 곳에서는 링크와 코드 대신 일반 텍스트 줄로 출력해요.
+## CI용 토큰 준비하기
 
-### `aircloud whoami`
+1. 콘솔에서 [**CLI와 토큰**](/docs/ko/console/cli-and-tokens) > **개인 토큰** > **토큰 만들기**를 누르고 프로젝트를 선택해 주세요. 토큰은 `acpat_`로 시작하고 발급 후 30일 동안 유효해요.
+2. 개인 토큰은 발급 직후 한 번만 표시돼요. 이때 복사해서 CI 시크릿에 저장해 주세요. CI에서 스크립트를 실행할 때 이 값을 `AIRCLOUD_TOKEN` 환경 변수로 설정해 주세요.
+3. [작업](/cli/ko/guides/first-job)을 제출하기 전에 계정과 프로젝트를 확인해 주세요. 아래 스크립트는 `AIRCLOUD_TOKEN`이 없거나 비어 있으면 중단돼요.
 
-지금 자격 증명이 누구로 동작하는지 보여 줘요. 계정, 조직, 프로젝트, 로그인 방식, API 주소가 나와요.
-
-```bash
-aircloud whoami [-o table|json]
-```
-
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `-o, --output` | `table` 또는 `json` | 터미널에서는 `table`, 그 밖에는 `json` |
-| `--base-url TEXT` | API 주소예요. | `https://api.ap3.aieev.cloud` |
-
-### `aircloud logout`
-
-로그아웃하고 저장된 세션을 지워요.
-
-```bash
-aircloud logout
-```
-
-서버의 세션도 함께 끝나고, 프로젝트 선택은 다음 로그인을 위해 남겨 둬요. 저장된 개인 토큰도 이 컴퓨터에서 지워져요. 다만 토큰 자체는 만료되거나 콘솔의 **CLI와 토큰**에서 지울 때까지 계속 쓸 수 있어요.
-
-<Note>
-  서버에 연결할 수 없으면 이 컴퓨터는 로그아웃되지만, 경고가 나오고 종료 코드 1로 끝나요. 이럴 때는 콘솔에서 세션을 끝내 주세요(**CLI와 토큰** > **로그인된 기기** > **연결 끊기**).
-</Note>
-
-## 프로젝트 고르기
-
-로그인 세션은 내가 들어갈 수 있는 모든 프로젝트에 쓸 수 있어요. 그래서 명령을 실행할 프로젝트를 정해 둬요. 개인 토큰은 이미 프로젝트 하나에 묶여 있어서 따로 고를 필요가 없어요.
-
-```bash
-# 들어갈 수 있는 프로젝트 보기(* 표시가 지금 프로젝트)
-aircloud projects list
-
-# 이름이나 ID로 프로젝트 바꾸기
-aircloud projects use <PROJECT>
-```
-
-`projects use`를 값 없이 실행하면 목록에서 고를 수 있어요. 터미널이 없으면 이름이나 ID가 꼭 필요해요. 선택은 API 주소별로 저장돼서, 주소마다 각자의 프로젝트를 기억해요. 프로젝트 ID는 [프로젝트 설정](/docs/ko/project/settings)에서 복사할 수 있어요.
-
-| 명령 | 옵션 |
-| --- | --- |
-| `aircloud projects list` | `-o, --output table\|json`, `--base-url` |
-| `aircloud projects use [PROJECT]` | `--base-url` |
-
-`AIRCLOUD_PROJECT` 환경 변수에 프로젝트 ID를 넣으면 `projects use`로 고른 값보다 먼저 쓰여요.
-
-## CI와 스크립트에서 쓰기
-
-개인 토큰은 만들 때 고른 프로젝트 하나에서만 동작해서, 프로젝트를 따로 고르지 않아도 돼요.
-
-<Steps>
-  <Step title="개인 토큰 만들기">
-    콘솔 계정 설정의 **CLI와 토큰**에서 **개인 토큰** > **토큰 만들기**를 눌러 주세요. 토큰은 `acpat_`로 시작하고, 만든 뒤 30일 동안 쓸 수 있어요. 토큰 원문은 만든 직후 한 번만 보여 줘요.
-  </Step>
-  <Step title="환경 변수로 넣기">
-    CI의 시크릿에 토큰을 저장하고 `AIRCLOUD_TOKEN` 환경 변수로 넘겨 주세요.
-
-    ```bash
-    export AIRCLOUD_TOKEN=<YOUR_PERSONAL_TOKEN>
-    aircloud whoami
-    aircloud jobs submit -f job.yaml --wait
-    ```
-  </Step>
-</Steps>
-
-내 컴퓨터에 토큰을 저장해 두고 쓰려면 `aircloud login --with-token`을 실행하고 토큰을 붙여 넣어 주세요. 토큰은 명령 인자가 아니라 표준 입력으로 받아서 셸 기록에 남지 않아요. 터미널에서는 입력이 가려지는 프롬프트로 물어봐요. CLI가 API로 토큰을 확인한 뒤 현재 API 주소에 대해서만 저장해요.
-
-```bash
-aircloud login --with-token < token.txt
-```
+   ```bash
+   : "${AIRCLOUD_TOKEN:?Missing AIRCLOUD_TOKEN}"
+   aircloud whoami -o json
+   ```
 
 <Warning>
-  개인 토큰은 내 권한으로 동작해요. 코드나 로그에 그대로 남기지 말고, CI 시크릿 같은 안전한 곳에 넣어 주세요.
+  개인 토큰을 가진 사람은 선택한 프로젝트에서 내 권한을 사용할 수 있어요. 코드, 셸 기록, 로그에 토큰을 노출하지 마세요. 토큰을 사용하기 전에 CLI가 연결할 API 주소를 신뢰할 수 있는지 확인해 주세요.
 </Warning>
 
-## 어떤 자격 증명을 쓰는지
+<span id="어떤-자격-증명을-쓰는지" />
 
-CLI는 아래 순서로 먼저 찾은 자격 증명을 써요.
+<span id="자격-증명-우선순위" />
 
-| 순서 | 자격 증명 | 넣는 방법 | 동작 주체 |
-|---|---|---|---|
-| 1 | 개인 토큰(환경 변수) | `export AIRCLOUD_TOKEN=acpat_…` | 나. 토큰을 만들 때 고른 프로젝트 하나에서만 |
-| 2 | 저장된 개인 토큰 | `aircloud login --with-token` | 개인 토큰과 같아요. |
-| 2 | 저장된 로그인 세션 | `aircloud login` | 나. 내 모든 권한으로 |
+## 인증 정보 우선순위
 
-같은 API 주소에서는 저장된 토큰과 로그인 세션이 서로를 대신해요. 토큰을 저장하면 세션이 폐기되고, `aircloud login`으로 로그인하면 저장된 토큰이 바뀌어요. API 주소를 바꾸는 방법과 설정 값의 출처는 [유틸리티](/cli/ko/utilities#config)를 봐 주세요.
+1. `AIRCLOUD_TOKEN`에 값이 있으면 CLI가 이 값을 먼저 사용해요. 토큰 형식이 잘못되면 종료 코드 `2`로 끝나요. 저장된 세션이나 토큰을 사용하려면 `unset AIRCLOUD_TOKEN`을 실행해 주세요.
+2. 환경 변수에 토큰이 없으면 API 주소별로 저장한 로그인 세션이나 개인 토큰을 사용해요. 새로 로그인하거나 [`login --with-token`](/cli/ko/account#login)으로 토큰을 저장하면 이전 인증 정보를 덮어써요.
 
-| 항목 | 위치 |
-|---|---|
-| 로그인 세션과 저장된 토큰 | `~/.aircloud/credentials.json`(나만 읽을 수 있어요) |
-| `api-base-url` 같은 설정 | `~/.aircloud/config.json` |
+개인 토큰은 `AIRCLOUD_PROJECT`를 설정해도 발급할 때 선택한 프로젝트에서만 쓸 수 있어요.
 
-<Warning>
-  자격 증명은 `http://`로 보내지 않아요. API 주소가 `http://`로 시작하는 명령은 요청을 보내기 전에 종료 코드 2로 끝나요. `localhost`, `127.0.0.1`, `::1`만 예외예요. `aircloud config set api-base-url http://...`도 이런 주소는 저장하지 않아요. `https://`를 써 주세요.
-</Warning>
+`~/.aircloud/credentials.json`은 소유자만 읽을 수 있어요. [설정](/cli/ko/config)은 `~/.aircloud/config.json`에 따로 저장해요.
 
-`aircloud ssh`, `ssh-proxy`, `exec`도 다른 명령과 같은 자격 증명을 써요. 컨테이너가 있는 프로젝트에서 **서브** 권한이 **조회·편집**이어야 해요.
+CLI는 `localhost`, `127.0.0.1`, `::1`에만 HTTP를 허용해요. 다른 HTTP 주소를 지정하면 인증 정보를 전송하기 전에 종료 코드 `2`로 끝나요.
+
+[`ssh`](/cli/ko/ssh), [`ssh-proxy`](/cli/ko/ssh-proxy), [`exec`](/cli/ko/exec)도 같은 세션이나 토큰을 사용해요. 연결할 프로젝트에서 **서브** 권한이 **조회·편집**이어야 해요.

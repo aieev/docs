@@ -1,0 +1,69 @@
+---
+title: "ssh-config"
+description: "Preview, save or remove OpenSSH settings for a Serve or Workspace."
+icon: "settings"
+---
+
+```text
+aircloud ssh-config [OPTIONS] SERVICE
+```
+
+Set `SERVICE` to the ID or name of a Serve or Workspace. [Link your public key](/cli/keys-ssh#keys-ssh-attach), then run `aircloud ssh-config` with `--install` to update your SSH settings. You can now use the same alias in `ssh`, `scp`, Git and VS Code Remote-SSH.
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `--install` | Back up and update `~/.ssh/config` | Off |
+| `--uninstall` | Remove the entry the CLI added for this Serve or Workspace | Off |
+| `--alias TEXT` | Host alias (letters, digits, `.`, `_`, `-`) | `aircloud-` + normalized name or short ID |
+| `-i, --identity-file TEXT` | Private key path for OpenSSH | Unset |
+| `-u, --user TEXT` | SSH user | `root` |
+| `--base-url TEXT` | API address for this command | Configured API URL |
+
+Use only one of `--install` and `--uninstall`. Omit both to preview the configuration without changing files.
+
+## Preview and install
+
+Preview the settings for `dev` and check the host key before saving them.
+
+```bash
+aircloud ssh-config dev --alias aircloud-dev -i ~/.ssh/id_ed25519
+```
+
+When the server supplies a valid host key, `--install` saves it in `~/.ssh/aircloud_known_hosts` and sets `StrictHostKeyChecking yes`. SSH rejects connections if the host key changes.
+
+<Warning>
+If you see `Host key not pinned by the server; SSH will not verify it.`, SSH won’t verify the server’s host key with these settings. Running `--install` when the server no longer supplies a host key also removes the previously saved key. Check with your administrator before saving these settings.
+</Warning>
+
+Run the command below to save the settings or update the existing entry. If the path to `aircloud` changes, rerun this command. It records the absolute path so VS Code can find the CLI without relying on `PATH`.
+
+```bash
+aircloud ssh-config dev --alias aircloud-dev -i ~/.ssh/id_ed25519 --install
+```
+
+## Connect by alias
+
+In VS Code, select **Remote-SSH: Connect to Host** and choose `aircloud-dev`. For Cursor and console setup, see [Connect with SSH](/docs/air-container/ssh).
+
+In a terminal, use `ssh` to connect or `scp` to upload a file. Check the destination first because `scp` can overwrite an existing file.
+
+```bash
+ssh aircloud-dev
+scp file.txt aircloud-dev:/workspace/
+```
+
+## Remove the entry
+
+Remove the entry from `~/.ssh/config` when you no longer need it. If you already deleted the Serve or Workspace, replace `dev` with its ID.
+
+```bash
+aircloud ssh-config dev --uninstall
+```
+
+## Related commands
+
+- Connect OpenSSH to the tunnel over standard input and output with [`ssh-proxy`](/cli/ssh-proxy).
+- Run a remote command with [`ssh`](/cli/ssh).
+- Register and attach a public key with [`keys ssh`](/cli/keys-ssh).

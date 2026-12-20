@@ -1,0 +1,41 @@
+---
+title: "version"
+description: "설치된 AirCloud CLI 버전을 확인해요."
+icon: "tag"
+---
+
+아래 두 명령 중 하나로 설치된 CLI 버전을 확인해요. 로그인할 필요는 없어요.
+
+```bash
+aircloud version
+aircloud --version
+```
+
+두 명령의 출력은 같아요. 아래는 0.3.1을 설치한 경우의 예시예요.
+
+```text
+aircloud, version 0.3.1
+```
+
+**옵션**
+
+`aircloud version`에 `-o` 또는 `--output`을 추가해 출력 형식을 지정해요. 기본 형식인 `table`은 파이프로 다른 명령에 전달할 때도 한 줄로 출력해요. 스크립트에서 `version` 필드를 읽으려면 `-o json`을 사용해 주세요.
+
+```bash
+aircloud version -o json
+```
+
+JSON 출력 예시
+
+```json
+{
+  "version": "0.3.1"
+}
+```
+
+[설치 스크립트](/cli/ko/install)를 사용했다면 최신 버전 설치 명령을 다시 실행해 주세요. 이전 버전이 계속 표시되면 `command -v aircloud`로 셸이 실행하는 파일의 경로를 확인해 주세요.
+
+## 관련 명령
+
+- [`doctor`](/cli/ko/doctor)로 CLI 버전과 API 연결을 함께 점검해요.
+- CLI를 업데이트한 뒤 [`completion`](/cli/ko/completion)으로 파일에 저장해 둔 자동 완성 스크립트를 다시 생성해요.

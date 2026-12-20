@@ -14,6 +14,22 @@
       "destination": "/docs/index"
     },
     {
+      "source": "/cli/connect",
+      "destination": "/cli/ssh"
+    },
+    {
+      "source": "/cli/utilities",
+      "destination": "/cli/basics"
+    },
+    {
+      "source": "/cli/ko/connect",
+      "destination": "/cli/ko/ssh"
+    },
+    {
+      "source": "/cli/ko/utilities",
+      "destination": "/cli/ko/basics"
+    },
+    {
       "source": "/docs/air-container/use-aircloud-cli",
       "destination": "/cli/overview"
     },
@@ -774,20 +790,47 @@
                   {
                     "group": "Get started",
                     "pages": [
-                        "cli/overview",
-                        "cli/install",
-                        "cli/authentication"
+                      "cli/overview",
+                      "cli/install",
+                      "cli/authentication",
+                      "cli/basics"
                     ]
                   },
                   {
-                    "group": "Commands",
+                    "group": "Guides",
                     "pages": [
-                        "cli/serve",
-                        "cli/workspaces",
-                        "cli/jobs",
-                        "cli/volumes",
-                        "cli/connect",
-                        "cli/utilities"
+                      "cli/guides/first-serve",
+                      "cli/guides/workspace",
+                      "cli/guides/first-job",
+                      "cli/guides/ci"
+                    ]
+                  },
+                  {
+                    "group": "Command reference",
+                    "pages": [
+                      "cli/doctor",
+                      "cli/account",
+                      "cli/projects",
+                      "cli/instance-types",
+                      "cli/serve",
+                      "cli/workspaces",
+                      "cli/jobs",
+                      "cli/volumes",
+                      "cli/ssh",
+                      "cli/cp",
+                      "cli/exec",
+                      "cli/ssh-config",
+                      "cli/ssh-proxy",
+                      "cli/keys-ssh",
+                      "cli/config",
+                      "cli/completion",
+                      "cli/version"
+                    ]
+                  },
+                  {
+                    "group": "Troubleshooting",
+                    "pages": [
+                      "cli/troubleshooting"
                     ]
                   }
                 ]
@@ -1175,20 +1218,47 @@
                   {
                     "group": "시작하기",
                     "pages": [
-                        "cli/ko/overview",
-                        "cli/ko/install",
-                        "cli/ko/authentication"
+                      "cli/ko/overview",
+                      "cli/ko/install",
+                      "cli/ko/authentication",
+                      "cli/ko/basics"
                     ]
                   },
                   {
-                    "group": "명령어",
+                    "group": "사용 가이드",
                     "pages": [
-                        "cli/ko/serve",
-                        "cli/ko/workspaces",
-                        "cli/ko/jobs",
-                        "cli/ko/volumes",
-                        "cli/ko/connect",
-                        "cli/ko/utilities"
+                      "cli/ko/guides/first-serve",
+                      "cli/ko/guides/workspace",
+                      "cli/ko/guides/first-job",
+                      "cli/ko/guides/ci"
+                    ]
+                  },
+                  {
+                    "group": "명령어 레퍼런스",
+                    "pages": [
+                      "cli/ko/doctor",
+                      "cli/ko/account",
+                      "cli/ko/projects",
+                      "cli/ko/instance-types",
+                      "cli/ko/serve",
+                      "cli/ko/workspaces",
+                      "cli/ko/jobs",
+                      "cli/ko/volumes",
+                      "cli/ko/ssh",
+                      "cli/ko/cp",
+                      "cli/ko/exec",
+                      "cli/ko/ssh-config",
+                      "cli/ko/ssh-proxy",
+                      "cli/ko/keys-ssh",
+                      "cli/ko/config",
+                      "cli/ko/completion",
+                      "cli/ko/version"
+                    ]
+                  },
+                  {
+                    "group": "문제 해결",
+                    "pages": [
+                      "cli/ko/troubleshooting"
                     ]
                   }
                 ]

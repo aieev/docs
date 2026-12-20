@@ -1,0 +1,103 @@
+---
+title: "CLI 기본 사용법"
+description: "명령에 ID나 이름을 지정하고 출력 형식과 현재 설정을 확인해요."
+icon: "book-open"
+---
+
+`aircloud`, 명령 그룹 또는 하위 명령 뒤에 `--help`를 입력하면 사용 가능한 명령과 인자, 옵션을 확인할 수 있어요. 하위 명령의 옵션은 해당 명령 뒤에 써 주세요.
+
+```bash
+aircloud --help
+aircloud serve --help
+aircloud serve create --help
+```
+
+<span id="대상-지정하기" />
+
+## ID나 이름 지정하기
+
+먼저 계정과 프로젝트를 확인한 뒤 목록에서 필요한 ID나 이름을 찾아 주세요. 인스턴스 타입 이름은 환경마다 달라요.
+
+```bash
+aircloud whoami
+aircloud serve list
+aircloud workspaces list
+aircloud jobs list
+aircloud volumes list
+aircloud instance-types list
+```
+
+| 종류 | 명령에 입력할 값 |
+|---|---|
+| 서브, 워크스페이스 | ID나 정확한 이름을 써요. 이름이 중복되면 오류 메시지에서 원하는 서브나 워크스페이스의 ID를 찾아 입력해 주세요. |
+| 볼륨 | ID나 정확한 이름을 써요. 대소문자 구분 없이 `vol-`로 시작하면 ID로 처리해요. [`volumes cp`](/cli/ko/volumes#volumes-cp)에는 ID가 필요해요. |
+| 작업 | [`jobs list`](/cli/ko/jobs#jobs-list)에서 확인한 ID를 써요. |
+| SSH 키 | `attach`, `detach`, `remove`에는 [`keys ssh list`](/cli/ko/keys-ssh#keys-ssh-list)에서 확인한 키 ID를 써요. |
+| 인스턴스 타입 | <span id="instance-types-list" />[`instance-types list`](/cli/ko/instance-types#instance-types-list)에 나온 ID, 이름 또는 표시 이름을 써요. |
+
+볼륨 이름이 `vol-`로 시작하거나 이름이 중복되면 `aircloud volumes list`에서 ID를 확인해 사용해 주세요.
+
+## 공통 옵션
+
+사용할 수 있는 옵션은 각 명령의 도움말에서 확인해 주세요.
+
+| 옵션 | 설명 |
+|---|---|
+| `-o`, `--output` | `table` 또는 `json`으로 출력해요. |
+| `--base-url TEXT` | 이번 명령에만 쓸 API 주소를 지정해요. |
+| `-y`, `--yes` | 확인 절차를 건너뛰어요. 삭제 전 프로젝트와 삭제할 항목의 ID를 확인해 주세요. |
+
+## 출력과 파이프
+
+목록 조회 명령과 `doctor`, `version`, `jobs submit`은 출력을 다른 명령에 파이프로 전달해도 기본 형식이 `table`이에요. `whoami`와 `serve get` 등은 터미널에서는 `table`로, 파이프나 파일로 출력할 때는 `json`으로 표시해요.
+
+스크립트에서는 `-o json`을 명시해 주세요. 아래 Bash 예시는 `jq`로 프로젝트 ID를 추출해요. `pipefail`을 설정하면 두 명령 중 하나라도 실패할 때 파이프라인이 실패로 끝나요.
+
+```bash
+set -o pipefail
+aircloud projects list -o json | jq -r '.[].id'
+```
+
+재시도 경고가 JSON에 섞이지 않도록 표준 오류와 표준 출력을 분리해 주세요.
+
+<span id="환경-변수" />
+
+## 설정과 환경 변수
+
+<span id="config" />[`config list`](/cli/ko/config#config-list)로 현재 적용된 값과 각 값을 어디에서 읽었는지 확인해요. CLI는 설정을 `~/.aircloud/config.json`에 저장해요. 인증 정보가 담긴 `~/.aircloud/credentials.json`은 공유하지 마세요.
+
+```bash
+aircloud config list
+aircloud config get api-base-url
+aircloud config get project
+```
+
+CLI는 `--base-url`, `AIRCLOUD_API_BASE_URL`, 설정 파일 순으로 API 주소를 확인해요. 지정한 주소가 없으면 `https://api.ap3.aieev.cloud`를 사용해요. 인증 요청에는 로그인 정보가 포함되므로 신뢰할 수 있는 주소만 지정해 주세요.
+
+| 환경 변수 | 동작 |
+|---|---|
+| `AIRCLOUD_TOKEN` | 저장된 로그인 세션이나 토큰보다 우선해요. CI에서는 [CI 시크릿](/cli/ko/guides/ci)에 저장한 개인 토큰을 이 변수에 설정해 주세요. |
+| `AIRCLOUD_PROJECT` | 계정으로 로그인하면 `projects use`로 저장한 프로젝트보다 이 변수에 지정한 프로젝트 ID가 우선해요. 개인 토큰은 발급할 때 선택한 프로젝트에서만 쓸 수 있어요. |
+| `AIRCLOUD_API_BASE_URL` | 설정 파일의 API 주소보다 우선해요. |
+| `AIRCLOUD_NO_MODIFY_PATH` | `1`이면 설치 스크립트가 셸 프로필을 변경하지 않아요. |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | SSH 터널 연결을 시도할 때마다 기다리는 최대 시간이에요. 초 단위로 지정하며 기본값은 15초예요. |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH 터널 연결 재시도 횟수예요. 기본값은 3회예요. |
+| `AIRCLOUD_DEBUG` | `1`이면 오류 세부 정보를 표시해요. 로그를 공유하기 전에 민감한 정보를 지워 주세요. |
+
+## 재시도
+
+일시적인 네트워크 오류가 발생하거나 서버가 HTTP `429`, `502`, `503`, `504`로 응답하면 CLI는 대부분의 GET 요청을 최대 두 번 재시도해요. 첫 재시도 전에는 1초, 두 번째 재시도 전에는 2초 기다려요. 최초 요청을 포함해 최대 세 번 시도하고 재시도 전마다 표준 오류로 경고를 출력해요.
+
+생성, 변경, 삭제 요청의 응답을 확인하지 못했다면 다시 실행하기 전에 `list`나 `get`으로 결과를 확인해 주세요. CLI는 일반적으로 이런 요청을 재시도하지 않아요.
+
+[`jobs submit`](/cli/ko/jobs#jobs-submit)은 같은 중복 제출 방지 키(멱등성 키)로 POST 요청을 재시도해요. 직접 다시 제출할 때도 같은 키와 요청 내용을 사용해 주세요.
+
+## 종료 코드
+
+명령 실행 직후 `echo "$?"`로 종료 코드를 확인해 주세요. 같은 코드라도 명령에 따라 의미가 달라요. 예를 들어 `124`는 서브 배포를 기다리는 시간이 끝났거나 작업 실행 시간이 초과됐다는 뜻이에요. 명령별로 [종료 코드와 해결 방법](/cli/ko/troubleshooting#종료-코드)을 확인해 주세요.
+
+## 관련 명령
+
+- <span id="doctor" />[`doctor`](/cli/ko/doctor) — 설정과 로그인 상태를 점검해요.
+- <span id="탭-자동-완성" />[`completion`](/cli/ko/completion) — 셸의 탭 자동 완성을 설정해요.
+- <span id="version" />[`version`](/cli/ko/version) — 설치된 버전을 확인해요.

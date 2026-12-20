@@ -1,0 +1,67 @@
+---
+title: "CLI 문제 해결"
+sidebarTitle: "오류와 종료 코드"
+description: "로그인, 배포, SSH 접속이나 작업 실행에 실패했을 때 오류 메시지와 종료 코드로 원인을 찾아요."
+icon: "life-buoy"
+---
+
+[`aircloud doctor`](/cli/ko/doctor)를 실행하고 진단 결과 맨 아래의 `Next:`에서 먼저 할 일을 확인해 주세요. 항목별 해결 방법은 `fix:`에 나와요. `aircloud config list`로 API 주소를 확인하고 `aircloud whoami`로 계정과 프로젝트가 맞는지 확인해 주세요.
+
+```bash
+aircloud doctor
+aircloud config list
+aircloud whoami
+```
+
+## 증상별 해결 방법
+
+### 로그인했는데 리소스가 안 보여요
+
+`aircloud whoami`로 현재 프로젝트를 확인해 주세요. 아래에서 로그인 방식에 맞는 안내를 따라 주세요.
+
+- **계정으로 로그인한 경우** `aircloud projects list`에서 프로젝트 목록을 확인하고 [`aircloud projects use`](/cli/ko/projects#projects-use)로 선택해 주세요. `AIRCLOUD_PROJECT`를 설정했다면 이 값이 우선해요. 저장한 프로젝트를 쓰려면 `unset AIRCLOUD_PROJECT`를 실행해 주세요.
+- **개인 토큰을 쓰는 경우** 토큰을 발급할 때 선택한 프로젝트만 사용할 수 있어요. 계정으로 전환하려면 `unset AIRCLOUD_TOKEN`을 실행한 뒤 [다시 로그인해 주세요](/cli/ko/authentication).
+
+### 생성 요청 후 응답이 없어요
+
+응답을 받지 못해도 이미 생성됐을 수 있어요. 같은 요청을 반복하기 전에 아래에서 해당하는 명령을 실행해 이름, ID, 생성 시각을 확인해 주세요.
+
+```bash
+aircloud serve list -o json
+aircloud workspaces list -o json
+aircloud jobs list -o json
+aircloud volumes list -o json
+```
+
+- **작업을 제출했다면** 목록에 있는 작업 ID로 [`aircloud jobs wait`](/cli/ko/jobs#jobs-wait)를 실행해 결과를 기다려 주세요. ID를 찾지 못했다면 최초 제출 후 24시간 안에 [처음 사용한 중복 제출 방지 키로 같은 요청을 다시 보내 주세요](/cli/ko/guides/ci). 새 키를 쓰면 작업이 중복으로 실행되고 추가 요금이 발생할 수 있어요.
+- **서브나 워크스페이스를 시작했다면** `aircloud serve get`이나 `aircloud workspaces get`에 ID를 지정해 상태를 확인해 주세요. 실행 중에는 요금이 발생할 수 있어요.
+
+### SSH 연결에 실패해요
+
+- `Permission denied (publickey)`가 나오면 [등록된 공개 키](/cli/ko/keys-ssh#keys-ssh-list)가 내 컴퓨터의 개인 키와 한 쌍인지 확인해 주세요. 접속하려는 서브나 워크스페이스에 공개 키를 연결했는지도 확인해 주세요. 실행 중에 키를 연결했다면 필요한 파일을 백업한 뒤 서브나 워크스페이스를 다시 시작해 주세요.
+- 호스트 키가 일치하지 않으면 접속을 멈추고 서브나 워크스페이스의 ID와 호스트 키 지문을 확인해 주세요. 호스트 키 검증을 끄지 마세요.
+- 상태가 `RUNNING`으로 바뀐 직후에는 SSH 연결을 준비 중일 수 있어요. 잠시 기다린 뒤 [`aircloud ssh -v dev`](/cli/ko/ssh)로 다시 접속해 어느 단계에서 실패하는지 확인해 주세요. `dev`는 접속할 서브나 워크스페이스의 이름 또는 ID로 바꿔 주세요.
+
+### 볼륨을 삭제하거나 늘릴 수 없어요
+
+`VOLUME_IN_USE`가 나오면 `aircloud volumes list`의 `ATTACHED` 열에서 어느 서브나 작업이 볼륨을 쓰는지 확인해 주세요. 작업이 사용 중이면 끝날 때까지 기다려 주세요. 서브를 중지해도 볼륨은 연결된 상태로 남아요. 필요한 파일을 백업하고 중지된 서브에서 [볼륨을 분리한 뒤](/cli/ko/volumes#volumes-detach) 삭제해 주세요.
+
+`VOLUME_REPLICA_SYNCING`이 나오면 복제본 동기화가 끝날 때까지 기다려 주세요. [`aircloud volumes get`](/cli/ko/volumes#volumes-get)으로 현재 용량을 확인하고, 원하는 용량보다 작을 때만 다시 늘려 주세요.
+
+## 종료 코드
+
+Bash에서는 명령이 끝난 직후 `echo "$?"`를 실행하면 종료 코드가 나와요. 같은 코드가 CLI 오류를 뜻할 수도 있고, 작업이나 원격 명령의 실행 결과일 수도 있어요. 오류 메시지를 먼저 확인해 주세요. 작업이 실패했다면 [작업 상세 정보](/cli/ko/jobs#jobs-get)에서 `reason`과 `detail`도 확인해 주세요.
+
+| 코드 | 의미와 다음 조치 |
+| --- | --- |
+| `0` | 명령이 성공했어요. `--wait` 없이 시작했다면 실행 상태는 따로 확인해 주세요. |
+| `1` | 일반 오류예요. 배포에 실패했다면 `serve get`이나 `workspaces get`에 `-o json`을 붙여 `error` 값을 확인해 주세요. |
+| `2` | `--help`로 명령과 인자를 확인해 주세요. 작업을 제출하거나 결과를 기다리던 중이라면 제출이 거절됐는지, 연결이나 작업 실행에 실패했는지 확인해 주세요. |
+| `75` | 작업이 아직 시작되지 않았어요(`READY`). 콘솔에서 시작한 뒤 다시 기다려 주세요. |
+| `124` | CLI가 대기를 끝낸 뒤에도 배포가 계속될 수 있어요. [서브](/cli/ko/serve#serve-get)나 [워크스페이스](/cli/ko/workspaces#workspaces-get) 상태를 조회해 주세요. 작업의 `reason`이 `TIMEOUT`이면 실행 시간 제한을 확인해 주세요. |
+| `130` | Ctrl-C로 작업 대기를 중단했어요. 작업을 끝내려면 [`jobs cancel`](/cli/ko/jobs#jobs-cancel)을 사용해 주세요. |
+| `137` | 작업의 `reason`이 `OOM`이면 메모리 사용량을 줄이거나 메모리가 더 큰 인스턴스를 선택해 주세요. |
+| `143` | 작업이 취소됐는지 확인해 주세요. |
+| `255` | `ssh`나 `cp`로 연결할 수 없다면 서브나 워크스페이스가 실행 중인지, SSH 키가 연결돼 있는지 확인해 주세요. |
+
+문제가 계속되면 CLI 버전, 오류가 발생한 시각과 시간대, 실행한 명령, 오류 메시지를 적어 [문의해 주세요](/docs/ko/support/contact-and-feedback). 요청 ID가 있으면 함께 알려 주세요. 보내기 전에 토큰, 개인 키, 환경 변수 값은 지워 주세요.

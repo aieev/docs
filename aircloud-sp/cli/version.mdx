@@ -1,0 +1,41 @@
+---
+title: "version"
+description: "Check the installed AirCloud CLI version."
+icon: "tag"
+---
+
+Use either command to check the installed CLI version. You don’t need to sign in.
+
+```bash
+aircloud version
+aircloud --version
+```
+
+Both commands print the same version. Here’s an example.
+
+```text
+aircloud, version 0.3.1
+```
+
+**Flags**
+
+Use `-o` or `--output` with `aircloud version` to choose the output format. The default format (`table`) prints one line even when you pipe the output to another command. Use `-o json` to read the `version` field in a script.
+
+```bash
+aircloud version -o json
+```
+
+Example JSON output
+
+```json
+{
+  "version": "0.3.1"
+}
+```
+
+If you installed the CLI with the [install script](/cli/install), run the latest installer to upgrade. If you still see the old version, run `command -v aircloud` to check which executable your shell uses.
+
+## Related commands
+
+- [`doctor`](/cli/doctor) — Check the CLI version and API connection together.
+- [`completion`](/cli/completion) — After upgrading the CLI, regenerate any completion scripts you saved to a file.

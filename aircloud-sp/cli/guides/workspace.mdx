@@ -1,0 +1,104 @@
+---
+title: "Connect to a Workspace"
+description: "Create a Workspace with a persistent volume, connect over SSH and clean up."
+icon: "terminal"
+---
+
+You need OpenSSH and an SSH key pair on macOS or Linux, plus permission to edit Serves and storage in your project. After [signing in](/cli/authentication), run all commands in the same local Bash session.
+
+**Storage charges start when you create the volume. Compute charges apply while the Workspace runs.** If a command returns no response, check the volume or Workspace with `list` or `get` before retrying.
+
+## 1. Choose a template
+
+Check the active project and choose a [Workspace template](/cli/workspaces#workspaces-templates) that supports SSH and already specifies an instance type. Check the hourly rate for that type and make sure `template_data.enable_persistent_volume` is `true` in the template JSON.
+
+```bash
+aircloud whoami
+aircloud instance-types list
+aircloud workspaces templates -o json
+read -r -p "Template ID: " TEMPLATE_ID
+```
+
+## 2. Create a volume and Workspace
+
+Create a 10 GB volume just for this exercise. Enter the volume ID from the output when prompted.
+
+```bash
+LAB="demo-lab-$RANDOM"
+aircloud volumes create --name "$LAB-data" --size 10
+read -r -p "Volume ID: " VOLUME_ID
+```
+
+Create the Workspace without starting it. Find its name in the list and enter the corresponding ID.
+
+```bash
+aircloud workspaces create --name "$LAB" --template "$TEMPLATE_ID" \
+  --volume "$VOLUME_ID"
+aircloud workspaces list --search "$LAB"
+read -r -p "Workspace ID: " WORKSPACE_ID
+```
+
+## 3. Attach a public key
+
+Compare the fingerprint from `ssh-keygen` with the fingerprints in `aircloud keys ssh list`. If you find a match, skip registration and use the existing key ID.
+
+```bash
+ssh-keygen -lf "$HOME/.ssh/id_ed25519.pub"
+aircloud keys ssh list
+```
+
+For a new registration, upload only the `.pub` file. Keep the private key on your computer.
+
+```bash
+aircloud keys ssh add --file "$HOME/.ssh/id_ed25519.pub" --name "$LAB"
+aircloud keys ssh list
+```
+
+Enter the ID of the matching public key. The [key you attach](/cli/keys-ssh#keys-ssh-attach) takes effect when you next start the Workspace.
+
+```bash
+read -r -p "Key ID: " KEY_ID
+aircloud keys ssh attach "$KEY_ID" "$WORKSPACE_ID"
+```
+
+## 4. Start and connect
+
+Start the Workspace and check its status. If the CLI stops waiting with exit code `124`, run `workspaces get` before trying to start it again.
+
+```bash
+aircloud workspaces start "$WORKSPACE_ID" --wait
+aircloud workspaces get "$WORKSPACE_ID"
+```
+
+When the Workspace reaches `RUNNING`, use [SSH](/cli/ssh) to check that you can access the `/workspace` directory. The command prints `/workspace` and returns you to your local shell. If SSH is still starting, wait for it to finish and check the attached key before reconnecting.
+
+```bash
+aircloud ssh -i "$HOME/.ssh/id_ed25519" "$WORKSPACE_ID" -- \
+  'cd /workspace && pwd'
+```
+
+## 5. Stop and clean up
+
+The Workspace keeps running after you disconnect from SSH. **Back up any files that aren’t stored on a mounted volume.** Stopping the Workspace deletes those files. Compute charges end when the Workspace stops. Use `workspaces get` to confirm that it has stopped.
+
+```bash
+aircloud workspaces stop "$WORKSPACE_ID"
+aircloud workspaces get "$WORKSPACE_ID"
+```
+
+To keep the Workspace, skip deletion and run `workspaces start` when you need it again. Otherwise, verify the ID and [delete the Workspace](/cli/serve#serve-delete). Storage charges continue until you delete the volume.
+
+```bash
+aircloud serve delete "$WORKSPACE_ID"
+aircloud workspaces list --search "$LAB"
+aircloud volumes list
+```
+
+**Deleting the volume erases its files.** Before deleting it, verify that the ID belongs to the practice volume, that you have backed up your files and that nothing is attached. Check that the volume ID disappears from the list.
+
+```bash
+aircloud volumes delete "$VOLUME_ID"
+aircloud volumes list
+```
+
+If you registered a key just for this exercise, make sure no other Serve or Workspace uses it before [removing the key](/cli/keys-ssh#keys-ssh-remove).

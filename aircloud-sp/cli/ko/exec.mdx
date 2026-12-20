@@ -1,0 +1,42 @@
+---
+title: "exec"
+description: "SSH 키나 SSH 서버 없이 WebSocket으로 대화형 셸을 실행해요."
+icon: "square-terminal"
+---
+
+```text
+aircloud exec [OPTIONS] SERVICE
+```
+
+`SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요.
+
+macOS나 Linux 터미널(TTY)에서 `aircloud exec`를 실행해 주세요. 파일 전송과 포트 포워딩은 지원하지 않아요. 파일을 복사하려면 `aircloud cp`를 사용해 주세요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-c, --cmd TEXT` | 컨테이너 안에서 실행할 명령 | `bash`가 없으면 `sh` |
+| `--replica TEXT` | 접속할 레플리카의 ID | 자동 선택(부하 분산) |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
+
+## 실행 예시
+
+기본 셸을 실행하거나 `-c`로 `/bin/sh`를 지정해 보세요.
+
+```bash
+aircloud exec dev
+aircloud exec dev -c "/bin/sh"
+```
+
+`aircloud exec`는 원격 명령의 종료 코드를 반환하지 않아요. 스크립트에서 종료 코드를 확인하려면 [SSH를 설정하고](/cli/ko/ssh) `aircloud ssh`로 명령을 실행해 주세요. Windows나 TTY가 없는 환경에서도 이 방법을 사용해 주세요.
+
+```bash
+aircloud ssh dev -- hostname
+```
+
+## 관련 명령
+
+- [`ssh`](/cli/ko/ssh)로 원격 명령을 실행해요.
+- [`cp`](/cli/ko/cp)로 내 컴퓨터와 컨테이너 사이에서 파일을 복사해요.
+- [`keys ssh`](/cli/ko/keys-ssh)로 공개 키를 등록하고 서브나 워크스페이스에 연결해요.

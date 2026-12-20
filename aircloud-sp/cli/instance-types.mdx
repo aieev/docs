@@ -1,0 +1,46 @@
+---
+title: "instance-types"
+description: "Check GPU, NPU and CPU options and hourly prices."
+icon: "cpu"
+---
+
+When creating a Serve, Workspace or Job, use an instance type ID from the environment where you’ll run it.
+
+```text
+aircloud instance-types <subcommand> [OPTIONS]
+```
+
+## Subcommands
+
+### `instance-types list`
+
+Compare hardware specifications, hourly rates and availability.
+
+```bash
+aircloud instance-types list
+```
+
+The `PRICE` column shows the hourly rate in credits, such as `980 C/hr`. One credit equals 1 KRW. If GPU memory information is available, the table also includes a `VRAM` column.
+
+**Flags**
+
+| Flag | Description | Default |
+|---|---|---|
+| `--all` | Include types marked `not offered` in the table. | Off |
+| `-o`, `--output TEXT` | Select `table` or `json`. | `table` |
+| `--base-url TEXT` | Set the API URL for this command. | Configured API URL |
+
+By default, the table excludes types with `is_available: false`. With `-o json`, the CLI lists all instance types, including those marked `not offered`, even if you omit `--all`.
+
+```bash
+aircloud instance-types list --all
+aircloud instance-types list -o json
+```
+
+For `--instance-type`, specify an ID, a name such as `ray.worker.4090` or a display name. If multiple types match, find the ID you want in the error message and use that ID.
+
+## Related commands
+
+- [`serve create`](/cli/serve#serve-create) — Create a Serve.
+- [`workspaces create`](/cli/workspaces#workspaces-create) — Choose an instance type for a Workspace if the template allows it.
+- [`jobs submit`](/cli/jobs#jobs-submit) — Submit a Job with the selected instance type.
