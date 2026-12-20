@@ -13,13 +13,35 @@ icon: "terminal"
 
 <Steps>
   <Step title="설치하고 버전 확인하기">
-    macOS나 Linux를 사용한다면 터미널에서 아래 명령을 실행해 주세요. Windows를 사용하거나 이전 버전에서 업그레이드한다면 [설치 방법](/cli/ko/install)을 먼저 확인해 주세요.
+    `pip`로 설치한 적이 있다면 [설치 방식 전환 방법](/cli/ko/install#pip-설치에서-설치-스크립트로-전환하기)을 먼저 확인해 주세요.
 
-    ```bash
-    curl -fsSL https://cli.aieev.cloud/install.sh | sh
-    ```
+    운영체제를 선택해 설치 명령을 확인해 주세요.
 
-    새 터미널에서 버전이 0.3 이상인지 확인해 주세요.
+    <Tabs>
+      <Tab title="macOS">
+        Apple silicon 또는 Intel Mac에서 터미널을 열어 주세요.
+
+        ```bash
+        curl -fsSL https://cli.aieev.cloud/install.sh | sh
+        ```
+      </Tab>
+      <Tab title="Linux">
+        glibc 기반 Linux(x86_64, aarch64)에서 터미널을 열어 주세요.
+
+        ```bash
+        curl -fsSL https://cli.aieev.cloud/install.sh | sh
+        ```
+      </Tab>
+      <Tab title="Windows">
+        Windows x64에서 64비트 PowerShell 5.1 또는 7을 열어 주세요.
+
+        ```powershell
+        irm https://cli.aieev.cloud/install.ps1 | iex
+        ```
+      </Tab>
+    </Tabs>
+
+    버전이 0.3 이상인지 확인해 주세요. 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](/cli/ko/install#path-설정하기)을 확인해 주세요.
 
     ```bash
     aircloud version

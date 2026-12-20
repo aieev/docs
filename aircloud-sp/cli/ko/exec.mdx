@@ -10,7 +10,7 @@ aircloud exec [OPTIONS] SERVICE
 
 `SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요.
 
-macOS나 Linux 터미널(TTY)에서 `aircloud exec`를 실행해 주세요. 파일 전송과 포트 포워딩은 지원하지 않아요. 파일을 복사하려면 `aircloud cp`를 사용해 주세요.
+`aircloud exec`는 macOS와 Linux 터미널(TTY)에서만 지원해요. Windows에서는 [`aircloud ssh`](/cli/ko/ssh)로 `aircloud ssh dev hostname`처럼 원격 명령을 실행해 주세요. `aircloud exec`는 파일 전송과 포트 포워딩을 지원하지 않아요. 파일을 복사하려면 `aircloud cp`를 사용해 주세요.
 
 **옵션**
 
@@ -29,7 +29,7 @@ aircloud exec dev
 aircloud exec dev -c "/bin/sh"
 ```
 
-`aircloud exec`는 원격 명령의 종료 코드를 반환하지 않아요. 스크립트에서 종료 코드를 확인하려면 [SSH를 설정하고](/cli/ko/ssh) `aircloud ssh`로 명령을 실행해 주세요. Windows나 TTY가 없는 환경에서도 이 방법을 사용해 주세요.
+`aircloud exec`는 원격 명령의 종료 코드를 반환하지 않아요. 스크립트에서 종료 코드를 확인하려면 [SSH를 설정하고](/cli/ko/ssh) `aircloud ssh`로 명령을 실행해 주세요. TTY가 없는 환경에서도 이 방법을 사용해 주세요.
 
 ```bash
 aircloud ssh dev -- hostname

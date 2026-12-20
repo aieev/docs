@@ -19,15 +19,39 @@ description: "CLI로 로그인한 기기를 관리하고, 스크립트와 CI에�
 
 ## CLI로 로그인하기
 
-**시작하기**에 설치, 로그인, 확인 명령이 차례로 보여요.
+운영체제를 선택하고 아래 명령으로 [CLI를 설치](/cli/ko/install)한 뒤 로그인해 주세요.
 
-```bash
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud login
-aircloud whoami
-```
+<Tabs>
+  <Tab title="macOS">
+    Apple silicon 또는 Intel Mac에서 터미널을 열어 주세요.
 
-`aircloud login`을 실행하면 브라우저가 열려요. 로그인하면 이 화면의 **로그인된 기기** 목록에 그 터미널이 생겨요. 설치와 명령은 [CLI](/cli/ko/overview)에서 자세히 확인해 주세요.
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud login
+    aircloud whoami
+    ```
+  </Tab>
+  <Tab title="Linux">
+    glibc 기반 Linux(x86_64, aarch64)에서 터미널을 열어 주세요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud login
+    aircloud whoami
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Windows x64에서 64비트 PowerShell 5.1 또는 7을 열어 주세요.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    aircloud login
+    aircloud whoami
+    ```
+  </Tab>
+</Tabs>
+
+`aircloud login`을 실행하고 브라우저에서 로그인하면 **로그인된 기기** 목록에 이 컴퓨터가 표시돼요. `aircloud whoami`로 계정과 프로젝트를 확인해 주세요. 다른 명령은 [CLI 가이드](/cli/ko/overview)에서 확인할 수 있어요.
 
 <Note>
 화면의 로그인 명령 위에 `aircloud config set api-base-url https://api.ap3.aieev.cloud` 줄이 보이면 그대로 따라 해도 돼요. CLI 0.3 이상은 이 주소를 기본으로 써서 이 줄이 없어도 돼요.

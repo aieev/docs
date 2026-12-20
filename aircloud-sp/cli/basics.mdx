@@ -79,7 +79,7 @@ The CLI checks `--base-url`, `AIRCLOUD_API_BASE_URL` and the settings file in th
 | `AIRCLOUD_TOKEN` | Overrides the saved session or token. In CI, set this variable to a personal token from your [CI secrets](/cli/guides/ci). |
 | `AIRCLOUD_PROJECT` | Overrides the project ID saved by `projects use` when you sign in with your account. A personal token works only with the project you chose when you created it. |
 | `AIRCLOUD_API_BASE_URL` | Overrides the API URL in the settings file. |
-| `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` to keep the installer from editing your shell profile. |
+| `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` to keep the installer from editing your shell profile on macOS or Linux, or your user and session `PATH` on Windows. |
 | `AIRCLOUD_SSH_OPEN_TIMEOUT` | Maximum wait in seconds for each SSH tunnel connection attempt (default `15`). |
 | `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH tunnel retries (default `3`). |
 | `AIRCLOUD_DEBUG` | Set to `1` for error details. Redact sensitive data before sharing logs. |

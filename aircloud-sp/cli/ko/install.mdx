@@ -1,54 +1,90 @@
 ---
 title: "CLI 설치하기"
 sidebarTitle: "설치"
-description: "macOS와 Linux에서 AirCloud CLI를 설치하고, 업데이트하거나 삭제해요."
+description: "Windows, macOS, Linux에서 AirCloud CLI를 설치하고, 업데이트하거나 삭제해요."
 icon: "download"
 ---
 
 <span id="cli-설치하기" />
 
-macOS와 Linux용 설치 스크립트를 사용하면 Python을 따로 설치할 필요가 없어요.
+설치 스크립트를 사용하면 Python을 따로 설치할 필요가 없어요.
 
-## 최신 버전 설치하기
+이전 버전을 `pip`로 설치했다면 [설치 방식 전환 방법](#pip로-설치한-cli에서-옮기기)을 확인해 주세요. 버전 0.3부터는 PyPI에 배포하지 않아요.
 
-<Steps>
-  <Step title="설치 스크립트 실행하기">
-    터미널에서 아래 명령을 실행해 주세요. 이미 설치한 CLI도 이 명령을 실행하면 최신 버전으로 업데이트돼요.
+<span id="최신-버전-설치하기" />
+
+## 1단계. 최신 버전 설치하기
+
+운영체제를 선택해 설치 명령을 확인해 주세요.
+
+<Tabs>
+  <Tab title="macOS">
+    Apple silicon 또는 Intel Mac에서 터미널을 열어 주세요.
 
     ```bash
     curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
-
-    설치 스크립트는 `aircloud`를 `~/.local/bin`에 설치해요. 셸이 `aircloud` 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](#path-설정하기)을 확인해 주세요.
-  </Step>
-  <Step title="버전 확인하기">
-    버전이 0.3 이상인지 확인해 주세요.
+  </Tab>
+  <Tab title="Linux">
+    glibc 기반 Linux(x86_64, aarch64)에서 터미널을 열어 주세요.
 
     ```bash
-    aircloud --version
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
-  </Step>
-</Steps>
+  </Tab>
+  <Tab title="Windows">
+    Windows x64에서 64비트 PowerShell 5.1 또는 7을 열어 주세요.
 
-이전 버전을 `pip`로 설치했다면 [설치 방식 전환 방법](#pip로-설치한-cli에서-옮기기)을 확인해 주세요. 버전 0.3부터는 PyPI에 배포하지 않아요.
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    ```
+  </Tab>
+</Tabs>
+
+## 2단계. 버전 확인하기
+
+버전이 0.3 이상인지 확인해 주세요.
+
+```bash
+aircloud --version
+```
+
+셸이 `aircloud` 명령을 찾지 못하면 새 터미널을 열고 [PATH 설정](#path-설정하기)을 확인해 주세요.
 
 ## 지원 환경
 
-Linux에서는 glibc가 필요해요. 설치 스크립트를 실행하려면 `curl`, `tar`와 함께 `sha256sum` 또는 `shasum`이 필요해요.
+macOS와 Linux에서는 `curl`, `tar`와 함께 `sha256sum` 또는 `shasum`이 필요해요. Linux에서는 glibc도 필요해요.
 
 | OS | 아키텍처 |
 |---|---|
 | macOS | arm64(Apple silicon), x86_64(Intel) |
 | Linux | x86_64, aarch64 |
+| Windows | x64 (AMD64) |
 
-설치에는 `sudo`가 필요하지 않아요. 설치 스크립트는 다운로드한 CLI 패키지와 설치 도구(`uv`)의 SHA-256 체크섬을 확인해요. 하나라도 일치하지 않으면 설치를 중단해요.
+Windows에서는 [`aircloud ssh`](/cli/ko/ssh)로 `aircloud ssh dev hostname`처럼 원격 명령을 실행할 수 있어요. 대화형 SSH 셸과 [`aircloud exec`](/cli/ko/exec)는 macOS와 Linux에서만 지원해요.
+
+macOS와 Linux에서 설치할 때는 `sudo`가 필요하지 않아요. 설치 스크립트는 다운로드한 CLI 패키지와 설치 도구(`uv`)의 SHA-256 체크섬을 확인해요. 하나라도 일치하지 않으면 설치를 중단해요.
 
 | 위치 | 내용 |
 |---|---|
 | `~/.local/share/aircloud-cli/` | CLI와 실행 환경(`$XDG_DATA_HOME`이 있으면 `$XDG_DATA_HOME/aircloud-cli/`) |
 | `~/.local/bin/aircloud` | CLI 실행 파일 |
+| `%LOCALAPPDATA%\aircloud-cli` | Windows에서 `uv`, CLI 도구, Python을 설치하는 폴더 |
+| `%LOCALAPPDATA%\aircloud-cli\bin\aircloud.exe` | Windows 실행 파일 |
 
 ## PATH 설정하기
+
+### Windows
+
+설치 스크립트는 사용자 `PATH`와 현재 PowerShell 세션의 `PATH`에 `%LOCALAPPDATA%\aircloud-cli\bin`이 없으면 추가해요. 두 설정을 모두 유지하려면 새 PowerShell 창에서 아래 명령을 실행해 주세요. 마지막 명령은 실행 파일의 전체 경로로 버전을 확인해요.
+
+```powershell
+$env:AIRCLOUD_NO_MODIFY_PATH = '1'
+irm https://cli.aieev.cloud/install.ps1 | iex
+& "$env:LOCALAPPDATA\aircloud-cli\bin\aircloud.exe" --version
+```
+
+### macOS / Linux
 
 `~/.local/bin`이 `PATH`에 없으면 설치 스크립트가 셸 설정 파일에 아래 명령을 한 번만 추가해요.
 
@@ -68,7 +104,7 @@ curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
 
 ## 특정 버전 설치하기
 
-특정 버전을 설치하려면 해당 버전의 설치 스크립트를 실행해 주세요. 아래 예시는 0.3.1을 설치해요.
+macOS나 Linux에서 특정 버전을 설치하려면 해당 버전의 설치 스크립트를 실행해 주세요. 아래 예시는 0.3.1을 설치해요.
 
 ```bash
 curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
@@ -78,12 +114,44 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 최신 버전 설치 명령을 다시 실행하고 버전을 확인해 주세요.
 
-```bash
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud --version
-```
+<Tabs>
+  <Tab title="macOS">
+    Zsh나 Bash에서 아래 두 명령을 실행해 주세요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Bash에서 아래 두 명령을 실행해 주세요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud --version
+    ```
+  </Tab>
+  <Tab title="Windows">
+    64비트 Windows PowerShell 5.1이나 PowerShell 7에서 아래 두 명령을 실행해 주세요.
+
+    ```powershell
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    aircloud --version
+    ```
+  </Tab>
+</Tabs>
 
 ## 삭제하기
+
+### Windows에서 삭제하기
+
+1. 실행 중인 CLI 명령을 종료해 주세요. 파일 탐색기에서 `%LOCALAPPDATA%\aircloud-cli`에 CLI 설치 파일만 있는지 확인해 주세요. 이 폴더를 삭제하면 CLI와 함께 설치한 도구와 Python도 삭제돼요.
+2. **환경 변수**에서 **사용자 변수**의 `Path`를 편집해 주세요. `%LOCALAPPDATA%\aircloud-cli\bin` 항목이 있다면 이 항목만 삭제하고 새 PowerShell 창을 열어 주세요.
+3. `Get-Command aircloud -All -ErrorAction SilentlyContinue`를 실행해 주세요. 실행 파일이 계속 표시되면 `pip`나 `pipx`로 따로 설치한 버전이 있는지 확인해 주세요.
+
+`%USERPROFILE%\.aircloud`에 저장한 설정과 로그인 정보는 유지돼요.
+
+### macOS와 Linux에서 삭제하기
 
 삭제하기 전에 `XDG_DATA_HOME` 값이 설치할 때와 같은지 확인해 주세요. 아래 명령은 설치 스크립트가 생성한 실행 환경과 실행 파일을 삭제해요.
 
@@ -105,13 +173,13 @@ pip uninstall aircloud-cli
 
 `pipx`로 설치했다면 대신 `pipx uninstall aircloud-cli`를 실행해 주세요.
 
-이 페이지 맨 위의 설치 스크립트로 CLI를 다시 설치해 주세요. `aircloud` 실행 파일의 경로가 바뀌었다면 SSH 접속을 설정한 서브와 워크스페이스마다 [`aircloud ssh-config SERVICE --install`](/cli/ko/ssh-config)을 다시 실행해 주세요.
+이 페이지 맨 위의 설치 스크립트로 CLI를 다시 설치해 주세요. macOS나 Linux에서 `aircloud` 실행 파일의 경로가 바뀌었다면 SSH 접속을 설정한 서브와 워크스페이스마다 [`aircloud ssh-config SERVICE --install`](/cli/ko/ssh-config)을 다시 실행해 주세요.
 
-`PATH`에서 이전 버전의 경로가 앞에 있으면 셸은 계속 이전 버전을 실행해요. 설치 스크립트는 이전 버전을 자동으로 삭제하지 않아요. 출력된 경로와 버전을 확인한 뒤 안내에 따라 이전 버전을 삭제해 주세요.
+이전 버전이 계속 실행되면 PowerShell에서 `Get-Command aircloud -All`을, macOS나 Linux에서 `command -v aircloud`를 실행해 경로를 확인해 주세요. macOS와 Linux의 설치 스크립트는 이전 버전의 경로와 버전, 삭제 명령도 출력해요.
 
 ## 직접 설치하기
 
-Windows처럼 설치 스크립트가 지원하지 않는 환경에서는 wheel을 직접 설치해 주세요. Python 3.10 이상이 필요해요. 아래는 0.3.1 예시예요. `pip` 대신 `pipx install`이나 `uv tool install`에 같은 주소를 지정해도 돼요.
+wheel을 직접 설치하려면 Python 3.10 이상이 필요해요. 아래는 0.3.1 예시예요. `pip` 대신 `pipx install`이나 `uv tool install`에 같은 주소를 지정해도 돼요.
 
 ```bash
 pip install https://cli.aieev.cloud/releases/0.3.1/aircloud_cli-0.3.1-py3-none-any.whl
