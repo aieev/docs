@@ -1,0 +1,111 @@
+---
+title: "Install the CLI"
+sidebarTitle: "Install"
+description: "Install, upgrade and remove the aircloud CLI on macOS and Linux."
+icon: "download"
+---
+
+The CLI runs on macOS and Linux. You don't need Python on your computer.
+
+## Install the CLI
+
+<Steps>
+  <Step title="Install it">
+    Run the command below in a terminal. If the CLI is already installed, the same command upgrades it.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    ```
+
+    The installer puts `aircloud` in `~/.local/bin` and adds that folder to your `PATH`. If the command isn't found, open a new terminal.
+  </Step>
+  <Step title="Check the version">
+    Make sure the version is 0.3 or later.
+
+    ```bash
+    aircloud --version
+    ```
+  </Step>
+</Steps>
+
+If you installed an earlier version with `pip`, see [Move from a pip-installed CLI](#move-from-a-pip-installed-cli). Versions 0.3 and later are not on PyPI.
+
+## Supported platforms
+
+Linux needs glibc.
+
+| OS | Architecture |
+|---|---|
+| macOS | arm64 (Apple silicon), x86_64 (Intel) |
+| Linux | x86_64, aarch64 |
+
+The script doesn't use `sudo`. It checks the sha256 of the CLI package and of the installer tool (uv) it downloads, and stops on a mismatch.
+
+| Location | Contents |
+|---|---|
+| `~/.local/share/aircloud-cli/` | The CLI and its runtime (`$XDG_DATA_HOME/aircloud-cli/` when set) |
+| `~/.local/bin/aircloud` | The single executable |
+
+## Set up your PATH
+
+If `~/.local/bin` isn't on your `PATH`, the installer adds this line to your shell profile once. It uses `~/.zshrc` for zsh, and `~/.bash_profile` on macOS or `~/.bashrc` on Linux for bash. For other shells it only prints the line.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+To leave your profile alone and get the line printed instead, set `AIRCLOUD_NO_MODIFY_PATH=1`.
+
+```bash
+curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
+```
+
+## Install a specific version
+
+```bash
+curl -fsSL https://cli.aieev.cloud/releases/<VERSION>/install.sh | sh
+```
+
+## Upgrade
+
+Run the install command again.
+
+## Uninstall
+
+```bash
+rm -rf ~/.local/share/aircloud-cli ~/.local/bin/aircloud
+```
+
+If the installer added a `# Added by the aircloud-cli installer` line to your shell profile, remove it too. Your settings in `~/.aircloud` and the SSH blocks in `~/.ssh/config` are left as they are.
+
+## Move from a pip-installed CLI
+
+Remove the old version, install as above, and run `aircloud ssh-config <SERVICE> --install` again for each serve. The installed block holds the absolute path to `aircloud`, which changes.
+
+```bash
+pip uninstall aircloud-cli      # or: pipx uninstall aircloud-cli
+```
+
+If the old `aircloud` comes first on your `PATH`, running `aircloud` still starts the old one. The installer doesn't remove it. It prints the path, its version and the uninstall command that matches it.
+
+## Install by hand
+
+On Windows and other platforms the script doesn't support, install the wheel yourself. You need Python 3.10 or later. Use the wheel address of the version you want.
+
+```bash
+pip install https://cli.aieev.cloud/releases/<VERSION>/aircloud_cli-<VERSION>-py3-none-any.whl
+# or: pipx install <same address>    uv tool install <same address>
+```
+
+## Check your setup
+
+```bash
+aircloud version
+aircloud doctor
+```
+
+`aircloud version` prints the same version as `aircloud --version`. `aircloud doctor` checks your setup and shows a command to fix each problem. See [Utilities](/cli/utilities#doctor).
+
+<Note>
+  If a command answers `This server does not support ... yet`, the server is older than the CLI, or `api-base-url` points at another environment. Run `aircloud doctor`.
+</Note>

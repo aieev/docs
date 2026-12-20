@@ -15,11 +15,39 @@
     },
     {
       "source": "/docs/air-container/use-aircloud-cli",
-      "destination": "/docs/cli"
+      "destination": "/cli/overview"
     },
     {
       "source": "/docs/ko/air-container/use-aircloud-cli",
-      "destination": "/docs/ko/cli"
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/docs/cli",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/cli/index",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/cli/commands",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/ko/cli",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/docs/ko/cli/index",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/docs/ko/cli/commands",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/aircloud-cli",
+      "destination": "/cli/overview"
     },
     {
       "source": "/docs/air-container/access-and-connect",
@@ -611,13 +639,6 @@
                     ]
                   },
                   {
-                    "group": "CLI",
-                    "pages": [
-                      "docs/cli/index",
-                      "docs/cli/commands"
-                    ]
-                  },
-                  {
                     "group": "Reference",
                     "pages": [
                       "docs/reference/gpu-and-pricing",
@@ -743,6 +764,30 @@
                       "api-reference/endpoint/list-instance-types",
                       "api-reference/endpoint/list-endpoint-templates",
                       "api-reference/endpoint/get-endpoint-template"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "CLI",
+                "groups": [
+                  {
+                    "group": "Get started",
+                    "pages": [
+                        "cli/overview",
+                        "cli/install",
+                        "cli/authentication"
+                    ]
+                  },
+                  {
+                    "group": "Commands",
+                    "pages": [
+                        "cli/serve",
+                        "cli/workspaces",
+                        "cli/jobs",
+                        "cli/volumes",
+                        "cli/connect",
+                        "cli/utilities"
                     ]
                   }
                 ]
@@ -995,13 +1040,6 @@
                     ]
                   },
                   {
-                    "group": "CLI",
-                    "pages": [
-                      "docs/ko/cli/index",
-                      "docs/ko/cli/commands"
-                    ]
-                  },
-                  {
                     "group": "레퍼런스",
                     "pages": [
                       "docs/ko/reference/gpu-and-pricing",
@@ -1127,6 +1165,30 @@
                       "api-reference/ko/endpoint/list-instance-types",
                       "api-reference/ko/endpoint/list-endpoint-templates",
                       "api-reference/ko/endpoint/get-endpoint-template"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "CLI",
+                "groups": [
+                  {
+                    "group": "시작하기",
+                    "pages": [
+                        "cli/ko/overview",
+                        "cli/ko/install",
+                        "cli/ko/authentication"
+                    ]
+                  },
+                  {
+                    "group": "명령어",
+                    "pages": [
+                        "cli/ko/serve",
+                        "cli/ko/workspaces",
+                        "cli/ko/jobs",
+                        "cli/ko/volumes",
+                        "cli/ko/connect",
+                        "cli/ko/utilities"
                     ]
                   }
                 ]

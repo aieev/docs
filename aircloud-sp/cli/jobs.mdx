@@ -1,0 +1,184 @@
+---
+title: "Job commands"
+sidebarTitle: "Jobs"
+description: "Submit one-off container jobs, wait for the result, and read their logs."
+icon: "cpu"
+---
+
+Use `aircloud jobs` to run one-off container jobs on a GPU, NPU or CPU instance. All commands also accept `--base-url TEXT` to override the API address.
+
+| Command | What it does |
+|---|---|
+| `aircloud jobs submit [-- COMMAND]` | Submit a job and print its ID. |
+| `aircloud jobs list` | List jobs. |
+| `aircloud jobs get JOB_ID` | Show job details and the failure reason. |
+| `aircloud jobs history JOB_ID` | Show the job's runs, newest first. |
+| `aircloud jobs wait JOB_ID` | Wait for a job to finish and return the result as the exit code. |
+| `aircloud jobs logs JOB_ID` | Show job logs, oldest to newest. |
+| `aircloud jobs cancel JOB_ID` | Stop a job. |
+| `aircloud jobs delete JOB_ID` | Delete a job that has finished or hasn't started. |
+
+## Run a job and wait for the result
+
+```bash
+aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> \
+  --image <IMAGE> --volume <VOLUME>:/data --timeout 2h \
+  --wait --follow -- python train.py
+echo "exit code: $?"
+```
+
+The exit code is the job's result. See [Exit codes with `--wait`](#exit-codes-with---wait).
+
+## `jobs submit`
+
+Submit a job. It prints the job id (`-o json` prints the full job). Tokens after `--` are the container command, which replaces the image ENTRYPOINT. With `--args`, they are passed as args instead and the ENTRYPOINT is kept.
+
+```bash
+aircloud jobs submit [OPTIONS] [-- COMMAND...]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-f, --file FILE` | `job.yaml`. CLI options override file values. | None |
+| `--name TEXT` | Job name. | None |
+| `--instance-type TEXT` | Instance type id, name, or display name. | None |
+| `--image TEXT` | Container image. | None |
+| `--registry-type TEXT` | `docker_hub`, `aws_ecr`, `github_container_registry`, or `gcp_artifact_registry`. | `docker_hub` |
+| `--public / --private` | Image is public or private. A private image needs `--registry-username` and `--registry-password-env`. | Public unless registry credentials are given |
+| `--registry-username TEXT` | Registry username for a private image. | None |
+| `--registry-password-env VAR` | Read the registry password from this local environment variable. | None |
+| `--env KEY=VAL` | Environment variable. Repeatable. | None |
+| `--tag KEY=VALUE` | Tag the job. Repeatable. Filter with `jobs list --tag`. | None |
+| `--env-file FILE` | dotenv file with `KEY=VAL` lines. | None |
+| `--volume VOLUME:/path[:subpath]` | Mount a volume by id or name. Repeat for more paths of the same volume. | None |
+| `--shm-size-gb INTEGER` | Shared memory size in GB (`/dev/shm`), at least 1. | None |
+| `--workdir PATH` | Working directory in the container, an absolute path. | None |
+| `--timeout DURATION` | Max run time per attempt, such as `90m`, `2h`, `1h30m`, `3600s`, or seconds. Minimum 60s. On expiry the attempt fails with reason `TIMEOUT`. | Unlimited |
+| `--retries N` | Additional attempts after any failure except cancellation, 0 to 10. Each retry gets a fresh `--timeout`, and all attempts are billed. | 0 |
+| `--idempotency-key KEY` | Idempotency key, 1 to 255 printable ASCII characters. | Random per run |
+| `--wait` | Wait for the job to finish and exit with its result. | Off |
+| `--follow` | Stream logs while waiting. Needs `--wait`. | Off |
+| `--args` | Send the tokens after `--` as args instead of command. | Off |
+| `-o, --output` | `table` or `json`. | `table` |
+
+```bash
+aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> --image <IMAGE> \
+  --volume <VOLUME>:/data --timeout 2h --retries 2 --wait --follow -- python train.py
+aircloud jobs submit -f job.yaml --wait
+```
+
+### Exit codes with `--wait`
+
+`jobs submit --wait` and `jobs wait` exit with a code that reflects the result.
+
+| Result | Exit code |
+| --- | --- |
+| Succeeded | 0 |
+| Failed (`USER_EXIT_NONZERO`) | The container's exit code. 129 to 159 means killed by a signal. |
+| Failed (`OOM`) | 137 |
+| Failed (`TIMEOUT`) | 124 |
+| Stopped by user | 143 |
+| Ctrl-C while waiting | 130. This only stops waiting and does not cancel the job. |
+| `READY`: created in the console but not started | 75 |
+| Any other failure, such as the job could not start (image pull failed, no resources available, balance exhausted), a platform error, job not found, submit rejected, or an API or connection error | 2 |
+
+Code 2 can overlap with a container that exits 2. The exact reason is in `aircloud jobs get <id>`.
+
+### `job.yaml`
+
+CLI options override file values, and other keys are passed through as job create request fields.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Job name |
+| `instance_type` | Instance type name or id |
+| `image.url`, `image.public` | Image and whether it is public |
+| `image.username`, `image.password_env` | Registry user, and the local environment variable holding the password |
+| `registry_type` | Default `docker_hub` |
+| `command` | Container command (list). Replaces the image ENTRYPOINT. |
+| `args` | Container args (list). Passed to the image ENTRYPOINT. |
+| `working_dir` | Container working directory, an absolute path |
+| `env` | Mapping of `KEY: value` |
+| `env_file` | dotenv file, relative to the yaml |
+| `volume.id`, `volume.mounts` | Volume id, and a list of `{path, subpath?}` |
+| `shm_size_gb` | `/dev/shm` size in GB |
+| `timeout_seconds` | Max run time per attempt in seconds, at least 60. Unset means unlimited. |
+| `max_retries` | Additional attempts, 0 to 10. Default 0. |
+
+## `jobs list`
+
+```bash
+aircloud jobs list [--status STATUS] [--tag TEXT]... [--limit N] [--offset N] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--status STATUS` | `ready`, `queued`, `waiting`, `starting`, `running`, `succeeded`, `failed`, `stopping`, or `stopped`. | All |
+| `--tag TEXT` | Filter by tag `KEY=VALUE`. Repeatable. | None |
+| `--limit INTEGER` | Page size, 1 to 200. Shows the total count. | Server default |
+| `--offset INTEGER` | Skip this many jobs. | 0 |
+| `-o, --output` | `table` or `json`. | `table` |
+
+Tables use the console's wording, such as `Waiting for resources` and `Stopped`. `-o json` keeps the raw API values.
+
+## `jobs get` and `jobs history`
+
+```bash
+aircloud jobs get JOB_ID [-o table|json]
+aircloud jobs history JOB_ID [--limit N] [--offset N] [-o table|json]
+```
+
+`jobs get` defaults to `table` on a terminal and `json` otherwise. `jobs history` shows the runs of a job, newest first. Reruns share one history.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--limit INTEGER` | Runs per page, 1 to 200. | 50 |
+| `--offset INTEGER` | Skip this many runs. | 0 |
+
+## `jobs wait`
+
+Wait for a job to finish. The exit code reflects the result, as in the table above.
+
+```bash
+aircloud jobs wait JOB_ID [--follow]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--follow` | Stream logs while waiting. | Off |
+
+Ctrl-C does not cancel the job. Re-attach with `aircloud jobs wait <id>`, or cancel with `aircloud jobs cancel <id>`.
+
+## `jobs logs`
+
+Show job logs, oldest to newest.
+
+```bash
+aircloud jobs logs JOB_ID [OPTIONS]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--follow` | Stream until the job finishes. A finished job is just printed. | Off |
+| `--source [stdout\|stderr]` | Only this stream. | Both |
+| `--search TEXT` | Filter lines containing text. | None |
+| `--limit INTEGER` | Max lines (newest N), 1 to 5000. | 1000, or 100 initial lines with `--follow` |
+| `--all` | Read every line, paging through the whole log. | Off |
+| `--attempt INTEGER` | Attempt number. | Latest |
+
+```bash
+aircloud jobs logs <job_id> --source stderr --search error
+```
+
+## `jobs cancel` and `jobs delete`
+
+```bash
+aircloud jobs cancel JOB_ID [-y]
+aircloud jobs delete JOB_ID [-y]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-y, --yes` | Skip confirmation. | Ask |
+
+Cancelling a finished job reports that it already finished, and nothing is cancelled. `jobs delete` works only for finished jobs or jobs that have not started, so cancel active ones first.

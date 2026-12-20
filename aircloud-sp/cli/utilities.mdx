@@ -1,0 +1,117 @@
+---
+title: "Settings, instance types and diagnostics"
+sidebarTitle: "Utilities"
+description: "Change the API address, list instance types, turn on tab completion, check your setup, and look up environment variables."
+icon: "wrench"
+---
+
+| Command | What it does |
+|---|---|
+| `aircloud config set KEY VALUE` | Save a setting. The only key you can set is `api-base-url`. |
+| `aircloud config get KEY` | Show a setting and where it comes from. |
+| `aircloud config list` | Show every setting and its source. |
+| `aircloud instance-types list` | List the instance types you can use and their hourly price. |
+| `aircloud doctor` | Check your setup without changing anything. |
+| `aircloud completion SHELL` | Print the tab-completion script for `bash`, `zsh` or `fish`. |
+| `aircloud version` | Print the CLI version. |
+
+## `config`
+
+Manage CLI settings, stored in `~/.aircloud/config.json`.
+
+```bash
+aircloud config set KEY VALUE
+aircloud config get KEY
+aircloud config list
+```
+
+`config get` and `config list` show each value with its source: `env`, `file` or `default`.
+
+| Key | Description | Settable |
+| --- | --- | --- |
+| `api-base-url` | API address. Host only, such as `https://host[:port]`. The default is `https://api.ap3.aieev.cloud`. | Yes |
+| `project` | The project commands run in. | No. Use `aircloud projects use`. |
+
+You usually don't need to change the API address. When you do, the CLI uses the `--base-url` option first, then the `AIRCLOUD_API_BASE_URL` environment variable, then the config file, then the default. An address with a path such as `/external/api/v1` is refused with exit code 2 and nothing is saved, and so is an `http://` address.
+
+```bash
+# Show each setting and where it comes from
+aircloud config list
+
+# Change the API address
+aircloud config set api-base-url https://api.ap3.aieev.cloud
+```
+
+## `instance-types list`
+
+List the instance types (GPU, NPU, CPU) you can use. Prices are in credits per hour, shown as `980 C/hr`, where 1 credit is 1 KRW.
+
+```bash
+aircloud instance-types list [--all] [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--all` | Also list types that are not offered. | Off |
+| `-o, --output` | `table` or `json`. | `table` |
+| `--base-url TEXT` | API address. | `https://api.ap3.aieev.cloud` |
+
+The `--instance-type` option of other commands takes the ID, the name (such as `ray.worker.4090`), or the display name shown here.
+
+## `doctor`
+
+If a command doesn't work, run `aircloud doctor`. It checks the CLI version, API address, server, credential, identity, project and SSH key without changing anything. Each problem comes with a `fix:` command, and the output ends with a summary and a `Next:` step. Secrets are never printed. It exits 1 if any check fails.
+
+```bash
+aircloud doctor [-o table|json]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-o, --output` | `table` or `json`, for machine-readable output. | `table`, also when piped |
+
+## Tab completion
+
+Add the line below to your shell config to complete commands, options and resource IDs and names with Tab. This covers serves, workspaces, volumes, jobs, SSH keys and projects.
+
+<CodeGroup>
+```bash zsh
+# ~/.zshrc, after compinit
+eval "$(aircloud completion zsh)"
+```
+
+```bash bash
+# ~/.bashrc
+eval "$(aircloud completion bash)"
+```
+
+```bash fish
+aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+```
+</CodeGroup>
+
+Without a shell name, `aircloud completion` uses `$SHELL`. Completion only reads. It never writes your settings or credentials, waits at most 2 seconds, and lists nothing if anything fails.
+
+<Note>
+  The `eval` line picks up fixes after each upgrade. If you saved the script into a file, that copy stays as it was, so run the command again after upgrading.
+</Note>
+
+## `version`
+
+Print the CLI version. It is the same as `aircloud --version`.
+
+```bash
+aircloud version [-o table|json]
+```
+
+## Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `AIRCLOUD_TOKEN` | Personal token. Used before a saved login session. |
+| `AIRCLOUD_PROJECT` | Project ID. Wins over the project you chose with `projects use`. |
+| `AIRCLOUD_API_BASE_URL` | API address. Wins over the config file. |
+| `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` for the installer to leave your shell profile alone. |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | Seconds to wait for each SSH tunnel connection attempt (default 15) |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | Times to retry the SSH tunnel connection (default 3) |
+| `AIRCLOUD_DEBUG` | Set to `1` to show error details. |
