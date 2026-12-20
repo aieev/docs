@@ -8,7 +8,7 @@ Every command authenticates with the first credential it finds in the order belo
 
 | Order | Credential | How to provide it | Acts as |
 | --- | --- | --- | --- |
-| 1 | Personal token | `export AIRCLOUD_TOKEN=acpat_xxxxxxxxxxxxxxxx`. Issued in the console, for scripts and CI. | You, in the one project chosen when the token was issued |
+| 1 | Personal token | `export AIRCLOUD_TOKEN=acpat_xxxxxxxxxxxxxxxx`. Issued on the console's **CLI & tokens** page, for scripts and CI. | You, in the one project chosen when the token was issued |
 | 2 | Saved personal token | `aircloud login --with-token`. Kept on this machine for that API address. | Same as a personal token |
 | 2 | Login session | `aircloud login` | You, with all your permissions |
 
@@ -36,6 +36,8 @@ aircloud login --device
 ```
 
 ### Sign in with a personal token
+
+Create a personal token on the console's [CLI & tokens](https://console.ap3.aieev.cloud/console/account/cli) page: **Personal tokens** > **Create token**. You choose one project when creating it, and the token is shown only once, right after it is created.
 
 `--with-token` reads the token from stdin, never from an argument, so it stays out of your shell history. The CLI checks the token with the API and saves it for the current API address only. On a terminal, it asks for the token at a hidden prompt.
 
@@ -71,10 +73,10 @@ Sign out and discard the saved session.
 aircloud logout
 ```
 
-This ends the session on the server too and keeps your project choice for the next login. It also removes a saved personal token from this machine, but the token keeps working until it expires or you revoke it on the console's CLI access page.
+This ends the session on the server too and keeps your project choice for the next login. It also removes a saved personal token from this machine, but the token keeps working until it expires or you delete it on the console's **CLI & tokens** page.
 
 <Note>
-If the server cannot be reached, the CLI still signs this machine out, but it warns and exits with code 1. End the session from the console instead (CLI access > Signed-in devices).
+If the server cannot be reached, the CLI still signs this machine out, but it warns and exits with code 1. End the session from the console instead (**CLI & tokens** > **Signed-in devices** > **Disconnect**).
 </Note>
 
 ## Choose a project
