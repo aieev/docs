@@ -18,7 +18,7 @@ The installer supports these platforms (Linux requires glibc).
 | macOS | arm64 (Apple silicon), x86_64 (Intel) |
 | Linux | x86_64, aarch64 |
 
-The script does not use `sudo`. It checks the sha256 of everything it downloads and stops on a mismatch.
+The script does not use `sudo`. It checks the sha256 of the CLI package and of the installer tool (uv) it downloads, and stops on a mismatch.
 
 | Location | Contents |
 | --- | --- |
