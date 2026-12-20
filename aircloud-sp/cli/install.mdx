@@ -28,7 +28,7 @@ The CLI runs on macOS and Linux. You don't need Python on your computer.
   </Step>
 </Steps>
 
-If you installed an earlier version with `pip`, see [Move from a pip install](#move-from-a-pip-install). Versions 0.3 and later are not on PyPI.
+If you installed an earlier version with `pip`, see [Move from a pip-installed CLI](#move-from-a-pip-installed-cli). Versions 0.3 and later are not on PyPI.
 
 ## Supported platforms
 
@@ -78,7 +78,7 @@ rm -rf ~/.local/share/aircloud-cli ~/.local/bin/aircloud
 
 If the installer added a `# Added by the aircloud-cli installer` line to your shell profile, remove it too. Your settings in `~/.aircloud` and the SSH blocks in `~/.ssh/config` are left as they are.
 
-## Move from a pip install
+## Move from a pip-installed CLI
 
 Remove the old version, install as above, and run `aircloud ssh-config <SERVICE> --install` again for each serve. The installed block holds the absolute path to `aircloud`, which changes.
 
