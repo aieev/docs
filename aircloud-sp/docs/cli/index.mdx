@@ -9,7 +9,7 @@ With the AirCloud CLI (`aircloud`), you can create and manage serves, workspaces
 
 ## Before you begin
 
-- You need Python 3.10 or later. The CLI runs on macOS and Linux.
+- The CLI runs on macOS and Linux. You don't need Python on your computer.
 - You need an AirCloud account and access to at least one project.
 
 ## Install the CLI
@@ -19,8 +19,12 @@ With the AirCloud CLI (`aircloud`), you can create and manage serves, workspaces
     Run the command below in a terminal. If the CLI is already installed, the same command upgrades it.
 
     ```bash
-    pip install -U "aircloud-cli>=0.3"
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
+
+    The installer puts `aircloud` in `~/.local/bin` and adds that folder to your `PATH`. If the command isn't found, open a new terminal.
+
+    If you installed an earlier version with `pip`, remove it with `pip uninstall aircloud-cli`. Versions 0.3 and later are not on PyPI.
   </Step>
   <Step title="Check the version">
     Make sure the version is 0.3.0 or later.

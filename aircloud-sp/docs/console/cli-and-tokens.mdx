@@ -22,7 +22,7 @@ Personal tokens and CLI sign-in are for the management API, which creates, start
 **Get started** shows the install, sign-in, and check commands in order.
 
 ```bash
-pip install -U "aircloud-cli>=0.3"
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
 aircloud login
 aircloud whoami
 ```
@@ -84,7 +84,8 @@ curl https://api.ap3.aieev.cloud/external/api/v1/endpoints \
 # Add the token as AIRCLOUD_TOKEN under repository Settings → Secrets
 - name: AirCloud
   run: |
-    pip install -U "aircloud-cli>=0.3"
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
     aircloud whoami
   env:
     AIRCLOUD_TOKEN: ${{ secrets.AIRCLOUD_TOKEN }}
