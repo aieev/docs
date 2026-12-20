@@ -22,7 +22,7 @@ description: "CLI로 로그인한 기기를 관리하고, 스크립트와 CI에�
 **시작하기**에 설치, 로그인, 확인 명령이 차례로 보여요.
 
 ```bash
-pip install -U "aircloud-cli>=0.3"
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
 aircloud login
 aircloud whoami
 ```
@@ -84,7 +84,8 @@ curl https://api.ap3.aieev.cloud/external/api/v1/endpoints \
 # 저장소 Settings → Secrets에 AIRCLOUD_TOKEN으로 토큰을 등록해 주세요
 - name: AirCloud
   run: |
-    pip install -U "aircloud-cli>=0.3"
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
     aircloud whoami
   env:
     AIRCLOUD_TOKEN: ${{ secrets.AIRCLOUD_TOKEN }}

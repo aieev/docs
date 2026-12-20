@@ -11,7 +11,7 @@ AirCloud SSH has no open host or port. You get in through a tunnel opened by the
 
 - A workspace or serve created from a template with the **SSH access** badge
 - Permission to change serves in that project
-- Python 3.10 or later on your computer
+- A macOS or Linux computer
 
 ## Connect with SSH for the first time
 
@@ -46,7 +46,7 @@ AirCloud SSH has no open host or port. You get in through a tunnel opened by the
   </Step>
   <Step title="Install the CLI and sign in">
     ```bash
-    pip install -U "aircloud-cli>=0.3"
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
     aircloud login
     aircloud projects use <project_id>
     ```
