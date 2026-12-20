@@ -1,0 +1,110 @@
+---
+title: "Status values"
+sidebarTitle: "Status values"
+description: "How the statuses of serves, workspaces, jobs and volumes appear in the console and the API."
+---
+
+This page pairs the status badges in the console with the status values the management API and CLI return. Use it when you branch on status in a script or want to know what a status on screen means.
+
+## Serves and workspaces
+
+Serves and workspaces share the same statuses. The console decides the status from the API's `status` together with whether it is on (`is_active`).
+
+| Console | Meaning | API value |
+|---|---|---|
+| **Stopped** | It is off, either never started or stopped. | `is_active: false` |
+| **Starting** | It is on, and replicas are coming up. | `is_active: true` with `status` `READY`, or `UPDATING` with no running replicas |
+| **Running** | It is taking requests. | `RUNNING` |
+| **Updating** | Settings are changing while it runs. Existing replicas keep taking requests. | `is_active: true` with `UPDATING` and running replicas |
+| **Stopping** | It is shutting down. | `is_active: false` with `UPDATING` |
+| **Deployment failed** | It couldn't start. See the table below for causes. | `DEPLOY_FAILED` |
+| **Unhealthy** | It is running but not responding to health checks. | `UNHEALTHY` |
+
+- In the API, `READY` doesn't mean "ready to serve". It means it isn't running yet. Check `is_active` to see whether it is on.
+- The **In progress** filter in lists groups Starting, Updating and Stopping.
+- Unhealthy targets are still charged while they are on. Stop them when you are not using them.
+
+### Deployment failure causes
+
+When a deployment fails, the detail screen shows the cause. In the management API, the same code is in the response's `error`.
+
+| Code | Message on screen |
+|---|---|
+| `IMAGE_INACCESSIBLE` | Couldn't pull the image. Check the image name and credentials. |
+| `IMAGE_PULL_NETWORK` | Network error while pulling the image. Try again later. |
+| `RESOURCE_INSUFFICIENT` | Requested resources exceed the device limit. Lower GPU, CPU, or memory. |
+| `VALIDATION_FAILED` | Invalid input. Check memory and CPU settings. |
+| `CONTAINER_RUN_FAILED` | Container failed to start. Try again, or contact support if it persists. |
+| `DISK_FULL` | Device is out of disk space. Try again later. |
+| `DAEMON_UNREACHABLE` | The container engine on this device isn't responding. Try again later. |
+| `RAY_SCHEDULING_TIMEOUT` | Waiting for an available device. It will deploy automatically. |
+| `RAY_HEALTH_CHECK_FAILED` | Container isn't responding. Retrying on another device. |
+| `RAY_DEPLOY_FAILED` | Deployment kept failing. Check the image and resource settings. |
+| `RAY_ACTOR_DIED` | Container exited unexpectedly. Try again, or contact support if it persists. |
+| `PEER_NOT_FOUND`, `NETWORK_MISSING`, `UNKNOWN` | Internal error. Try again, and contact support if it persists. |
+
+For fixes, see [Troubleshooting](/docs/air-container/troubleshooting).
+
+## Jobs
+
+A job collects many runs. Runs are numbered #1, #2 and so on. When a run fails and is retried, the run gets attempt 1, attempt 2 and so on. The statuses below apply to jobs and attempts.
+
+| Console | List filter | Meaning | API value | CLI `--status` |
+|---|---|---|---|---|
+| **Ready** | Ready | Created but not run yet. | `READY` | `ready` |
+| **Queued** | Preparing | Waiting for its turn. | `QUEUED` | `queued` |
+| **Waiting for resources** | Preparing | Waiting for a GPU. If none frees up within 15 minutes, it fails without charge. | `PENDING` | `waiting` |
+| **Starting** | Preparing | Pulling the image and starting the container. | `STARTING` | `starting` |
+| **Running** | Running | Running. | `RUNNING` | `running` |
+| **Succeeded** | Succeeded | The command exited with code 0. | `SUCCEEDED` | `succeeded` |
+| **Failed** | Failed | It failed. See the table below for reasons. | `FAILED` | `failed` |
+| **Stopping** | Stopped | A stop was requested and it is shutting down. | `CANCELLING` | `stopping` |
+| **Stopped** | Stopped | It was stopped. | `CANCELLED` | `stopped` |
+
+### Job failure reasons
+
+A failed or stopped job carries a reason (`reason`).
+
+| Console | API value | Meaning and what to do |
+|---|---|---|
+| **Out of memory** | `OOM` | The container ran out of memory. Pick a GPU with more memory or process less at once. |
+| **Non-zero exit code** | `USER_EXIT_NONZERO` | The command exited with a non-zero code. Check the logs for the error. |
+| **Image pull failed** | `IMAGE_PULL` | The image couldn't be pulled. Check the image name and registry credentials. |
+| **Invalid command** | `COMMAND_INVALID` | The command or executable doesn't exist, or the image isn't built for x86-64, so it couldn't start. |
+| **Time limit exceeded** | `TIMEOUT` | It ran past the time limit you set. Raise the limit or split the work. |
+| **No resources available** | `CAPACITY_TIMEOUT` | No GPU could be found. You aren't charged. Pick another GPU or run it again later. |
+| **Volume attach failed** | `VOLUME_ERROR` | The volume couldn't be attached. Check the volume's status. |
+| **Balance exhausted** | `BALANCE_EXHAUSTED` | It was cancelled because the prepaid organization's balance ran out. Add credits and run it again. |
+| **Platform error** | `PLATFORM_ERROR` | It failed because of an AirCloud error. Run it again, and contact us if it keeps happening. |
+| **Node connection lost** | `PLATFORM_LOST` | The connection to the machine running it was lost. Run it again. |
+| **Stopped by user** | `USER_CANCELLED` | Someone stopped it. |
+
+For the exit codes of CLI commands that wait with `--wait`, see [CLI commands](/docs/cli/commands#exit-codes).
+
+## Volumes
+
+| Console | Meaning | API value |
+|---|---|---|
+| **Pending** | Created, but its storage isn't prepared yet. It is prepared the first time you attach it or upload files. | `PENDING` |
+| **Ready** | Ready to use. | `READY` |
+| **Error** | Something is wrong with the volume. | `ERROR` |
+| **Deleting** | It is being deleted. | `DELETING` |
+| **Rolling back** | It is returning to a snapshot. It can't be used until this finishes. | — |
+| **Restoring** | A snapshot or backup is being restored into a new volume. | — |
+| **Unknown** | The status couldn't be checked. | `UNKNOWN` |
+
+- The management API and CLI return one of `PENDING`, `READY`, `ERROR`, `DELETING` and `UNKNOWN`.
+- Right after creation, the status line shows **Not ready**. That's normal.
+- If a prepaid organization's balance goes below zero, its volumes get a **Frozen** badge. Adding credits releases them. See [Create and attach volumes](/docs/storage/volumes#check-pricing).
+
+## Releases
+
+| Console | Meaning |
+|---|---|
+| **Creating** | The Release is being created from a workspace. |
+| **Ready** | It can run as a job or serve. |
+| **Failed** | It couldn't be created. |
+| **Deleting** | It is being deleted. |
+| **Unknown** | The status couldn't be checked. |
+
+For Releases, see [Create a release](/docs/air-container/workspaces/releases).

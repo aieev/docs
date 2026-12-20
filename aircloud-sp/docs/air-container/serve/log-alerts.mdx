@@ -1,0 +1,100 @@
+---
+title: Log alerts
+description: Set conditions on a serve's or job's logs and get a notification and email when they're met.
+---
+
+With log alerts, you get a notification and email when certain text appears in the logs, appears often, or stops appearing for a while. You can catch problems such as GPU out-of-memory or server errors without watching the console. Serves and jobs both work the same way.
+
+## Before you begin
+
+- You create log alerts on the **Logs** tab of a serve or job.
+- Anyone can create rules that notify themselves. To create rules that notify other people, or to change rules other people created, you need organization settings permission (the owner). Check permissions in [Members and permissions](/docs/console/members).
+
+## Create a log alert
+
+<Steps>
+  <Step title="Open log alerts">
+    On the **Logs** tab of a serve or job, click **Log alerts**. The rule list for this serve or job opens on the right. Click **Add rule**.
+  </Step>
+  <Step title="Enter a pattern">
+    In **Pattern**, enter what to look for. You can use **Text** or **Regex**.
+
+    - Text example: `block I/O failed`
+    - Regex example: `status=5\d\d`
+
+    Regular expressions follow RE2 syntax. Lookahead, lookbehind, and backreferences aren't supported. A pattern can be up to 500 characters. You can also fill it in from [Common patterns](#common-patterns) below.
+  </Step>
+  <Step title="Choose when to alert">
+    Under **Alert when**, choose a condition.
+
+    - **It appears**: alerts when the pattern appears even once.
+    - **It appears often**: alerts when it appears at least a set number of times (2 to 10,000) within a set period (1 to 60 minutes).
+    - **It stops appearing**: alerts when no line matches the pattern for a set period (5 to 60 minutes).
+  </Step>
+  <Step title="Set how often to notify">
+    Under **Notify**, choose how often to alert again while the condition keeps being met: at most once every 30 minutes, once an hour, once every 4 hours, or once a day. With **Only once**, you're alerted the first time only, and then the rule turns off.
+  </Step>
+  <Step title="Choose recipients">
+    Under **Recipients**, choose **Me**, **Specific members** (up to 20), or **Whole organization**. Only organization members who can view this serve or job can be recipients. To also get alerts in external channels such as Slack, turn on **Also send to notification integrations** and pick the channels (up to 10).
+  </Step>
+  <Step title="Create it">
+    Enter a **Name (optional)** and click **Create**. Counting starts with logs that come in after you save, and the rule takes up to about 15 seconds to apply.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: log-alert-create | /console/projects/:id/services/:serviceId/logs | 로그 알림 시트에서 규칙 추가 창을 열고 패턴, 알림 조건, 받는 사람을 채운 상태 */}
+<Frame>
+  <img src="/images/console/en/log-alert-create.webp" alt="Create log alert dialog with pattern, condition, frequency and recipients" />
+</Frame>
+
+## Create one from a search
+
+When you type a search in the log viewer, a **Create an alert from this search** button appears next to it. Click it to open a rule with the search filled in as the pattern. It's handy when you spot an error and want an alert for it right away.
+
+## Suggested rules
+
+**Suggested rules** above the rule list shows problems that actually appeared in these logs in the last 24 hours. Click **Create** to open a rule that catches that problem.
+
+## Common patterns
+
+Pick one from **Common patterns** in the rule dialog to fill in the pattern and condition.
+
+| Pattern | Alerts when |
+|---|---|
+| GPU out of memory | `CUDA out of memory` or `OutOfMemoryError` appears |
+| CUDA/NCCL errors | An illegal memory access, NCCL error, or device-side assert appears |
+| Accelerator not found | The device can't be found or the driver (NVML) fails to initialize |
+| vLLM engine died | `EngineDeadError` appears or the engine fails to start |
+| Process killed | `Killed`, `SIGKILL`, or a dead worker process appears. Often the OS killed it for lack of memory. |
+| Segmentation fault | Native code crashes |
+| HTTP 5xx responses | 5 or more 5xx responses appear in the access or server log within 5 minutes |
+| Python exception | An unhandled exception prints a `Traceback` |
+| ERROR logs | 5 or more lines at log level ERROR, CRITICAL, or FATAL appear within 5 minutes |
+| Prompt too long | 10 or more requests over the model's max length appear within 15 minutes |
+| Logs stopped | No log line appears for 15 minutes |
+
+## How lines are counted
+
+- Health check and `/metrics` request lines aren't counted, so a server with no requests can trigger the **Logs stopped** rule.
+- ANSI color codes are removed before matching.
+- Rules made with **Add rule** ignore case. Rules made from a search follow that search's settings.
+
+## Manage rules
+
+The rule list shows each rule's condition, recipients, and when it last alerted.
+
+- **Turn on or off**: click the rule's switch.
+- **Edit**, **Delete**: choose from the rule's **More** menu. A deleted rule can't be restored.
+- **View alert history**: see the alerts this rule sent.
+
+You can create up to 20 rules per serve or job.
+
+## How alerts are delivered
+
+- When the condition is met, recipients get a console notification. Email follows each person's notification settings, which you can change in [Notifications](/docs/console/notifications).
+- To send alerts to external channels, see [External channels](/docs/console/external-channels).
+- If more than 30 log alerts fire across the organization within the last hour, further alerts are bundled into one and no email is sent. If a rule fires too often, adjust its **It appears often** condition or **Notify** setting.
+
+## Muted errors
+
+Errors you muted with "Stop alerting this error" on a serve error notification are listed under **Muted errors** in the log alerts panel. They aren't alerted even if they happen again. To get them again, click **Alert again**. Muting and unmuting error notifications needs organization settings permission (the owner).

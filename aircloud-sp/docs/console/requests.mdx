@@ -1,59 +1,84 @@
 ---
-title: "Requests and Waitlist"
-icon: "inbox"
-description: "Ask for what isn't in the catalog, and track how it was handled"
+title: "Requests and feedback"
+description: "Request GPUs, templates, models, and long-term rentals, send feedback, and read replies from our team."
 ---
 
-When the GPU, template, or model you need is not available, you can ask for it from the console instead of opening a separate support ticket. Every request lands in **My requests**, where you can follow its status and read our team's reply.
+If a GPU or template you need is missing, or you need a higher replica limit, send a request. Everything you sent, plus replies from our team, is under **Requests & feedback** in the organization area.
 
-## What You Can Request
+## Requests you can send
 
-| Request | Where you start it | What it does |
-| :-- | :-- | :-- |
-| **Join the waitlist** | GPU selection in the container create flow | For a GPU that is sold out. You are notified — in the console and by email — as soon as capacity frees up. |
-| **Replica limit increase** | Replica settings, or the limits page | Raises how many replicas your organization can run. Once approved, the new limit applies automatically. |
-| **Request a GPU** | GPU selection | For a GPU model AirCloud does not offer yet, such as H200 or B200. |
-| **Request a template** | Template picker | For a framework or image that is not in the template list. |
-| **Request a model** | Air API model list | For a model you would like to use on Air API. |
-| **Rental inquiry** | Long-term Rentals | For a [long-term rental](/docs/console/long-term-rentals) — a configuration that is not listed, or custom terms. |
+| Type | Send it when | Where |
+|---|---|---|
+| New GPU | You need a GPU that isn't listed | **Requests & feedback** › **Request a resource**, or "Can't find the GPU you need?" in the GPU list |
+| Template | The framework or image you need isn't in the template list | **Request a resource**, or "Can't find the template you need?" in the template list |
+| New model | There's a model you'd like to use on Air API | **Request a resource** |
+| Rental | You want to rent GPUs for a month or longer | **Request a resource**, or the **Long-term Rentals** screen. See [Long-term rentals](/docs/console/long-term-rentals) |
+| Waitlist | The GPU you picked is fully used, so you can't create it now | **Join the waitlist** on a create screen |
+| Quota increase | You need more replicas than your organization's limit | **Request limit increase** on a create screen or a serve |
+| Deletion inquiry | You can't delete the organization directly in the console | **Send an inquiry** on the organization deletion screen |
 
-Waitlist and limit-increase requests carry the details we need to act on them — how many replicas you need, the volume size, and how long you expect to need it.
+## Send a request
 
-<Note>
-  Requests are recorded per organization, so the same request is not submitted twice. If a teammate already asked for the same thing, you'll see that instead of a duplicate.
-</Note>
+<Steps>
+  <Step title="Open the request form">
+    In **Requests & feedback** in the organization sidebar, select **Request a resource** and choose a type (New GPU, Template, New model, Rental).
+  </Step>
+  <Step title="Enter what you need">
+    Enter the GPU, template, or model name and how many you need. Telling us what you'll run in **Message (optional)** helps us review it.
+  </Step>
+  <Step title="Send">
+    Select **Send request**. Once it's received, you get a "Request received" notification and email.
+  </Step>
+</Steps>
 
-## Track Your Requests
+If your organization already sent the same request, no new one is created and you see "Your organization already sent this request". Check that request's status in Requests & feedback.
 
-Open **My requests** in the console. It has two tabs — **Requests** and **My feedback** — and you can filter by status, kind, and requester, or narrow it to your own requests only.
+### Waitlist and quota increase
 
-| Status | Description |
-| :-- | :-- |
-| **Pending** | Received and under review. |
-| **Approved** | Approved. For a limit increase, the new limit is already in effect. |
-| **Fulfilled** | Delivered — the resource is available. |
-| **Rejected** | Declined. The reply explains why. |
-| **Cancelled** | You withdrew the request. |
+When you create a workspace, job, or serve and the GPU you picked isn't available, the create screen tells you.
 
-You can cancel a request while it is still open. Cancelling closes it for good, but you can always send the same request again later.
+- **Join the waitlist**: Send it when that GPU is fully used. Enter **Replicas needed** (1 to 1000), **Volume size needed (GB)**, and **How long** (Short term, A month or more, Ongoing). When capacity frees up, you get a "Waitlisted GPU capacity available" notification and email.
+- **Request limit increase**: Send it when you'd exceed the number of replicas your organization can run at once. **Desired maximum limit** must be greater than your current limit. When it's approved, you get a "Replica limit increase approved" notification and email.
 
-## Getting Notified
+If a waitlist entry or limit increase request for the same GPU is already pending, you can't send another.
 
-- **Request received** — confirms your request reached us.
-- **Request outcome** — tells you how it was handled, with our team's reply attached.
-- **Waitlisted GPU capacity available** — sent to you, not the organization owner, in the console and by email.
-- **Replica limit increase approved** — sent when the new limit takes effect.
+## Check your requests
 
-See [Notifications](/docs/console/notifications) to choose which channels you receive these on.
+{/* SCREENSHOT: requests-list | /console/requests | 요청 탭. 조회 옵션(상태, 종류, 요청자)과 진행 중·종결로 나뉜 요청 목록, 담당자 답변이 보이게 */}
+<Frame>
+  <img src="/images/console/en/requests-list.webp" alt="Requests tab with filters and the request list" />
+</Frame>
 
-## Related Documentation
+The **Resource requests** tab under **Requests & feedback** shows every request your organization sent. Requests from teammates are marked "Sent by a teammate".
 
-<Columns cols={2}>
-  <Card title="GPU Availability and Limits" icon="gauge" href="/docs/reference/gpu-availability-and-limits" cta="View Reference" arrow="true">
-    Understand availability, sold-out GPUs, and replica limits.
-  </Card>
+| Option | Values |
+|---|---|
+| Status | All, Open, Closed |
+| Type | New GPU, Template, New model, Rental, Waitlist, Quota increase, Deletion inquiry |
+| Requester | Mine only, the whole organization |
 
-  <Card title="Long-term Rentals" icon="calendar-clock" href="/docs/console/long-term-rentals" cta="View Guide" arrow="true">
-    Secure GPUs for a fixed term at a lower hourly rate.
-  </Card>
-</Columns>
+| Status | Meaning |
+|---|---|
+| Received | Our team is reviewing it |
+| Approved | We accepted the request |
+| Done | What you asked for is in place |
+| Declined | We didn't accept the request. See the reply for the reason |
+| Cancelled | You cancelled the request |
+
+When the status changes or a reply is added, you get a "Request outcome" notification and email. Expand a request to read the **Reply from our team**.
+
+### Cancel a request
+
+Select **Cancel request** in the request menu to close it. It can't be reopened, but you can send the same request again.
+
+## Send feedback
+
+Tell us about anything that got in your way, or features you'd like.
+
+1. Select **Help** at the top right of the header, then **Send feedback**.
+2. Write your thoughts under **Feedback**. You can write up to 5,000 characters.
+3. Select **Submit**.
+
+Feedback you sent appears on the **Feedback** tab under **Requests & feedback**. When our team replies, it changes to "Replied" and you get a "Reply to my feedback" notification and email. Only you can see your Feedback tab.
+
+For urgent issues, [contact us](/docs/support/contact-and-feedback) or reach our support team from [Air Assistant](/docs/console/air-assistant).

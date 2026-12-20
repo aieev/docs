@@ -1,146 +1,86 @@
 ---
-title: "Contact and Support"
-description: "We're here to help you get the most out of AirCloud."
+title: "Contact and feedback"
+sidebarTitle: "Contact and feedback"
+description: "Send requests and feedback from the console, or reach our support team and community."
 icon: "mail"
 ---
 
-If you need help, have a technical inquiry, or want to request a model, reach out through the channels below.
+Request the GPUs or templates you need right from the console, and ask our support team or community when you get stuck. Pick the channel that fits.
 
-<div onClick={openSearch} style={{ cursor: "pointer" }}>
-  <Card title="Ask the Docs" icon="message-circle-question">
-    Ask our AI assistant trained on AirCloud documentation.
+<Columns cols={3}>
+  <Card title="Ask Air Assistant" icon="bot-message-square" href="/docs/console/air-assistant">
+    Ask about how to use AirCloud and your own resources with **Air Assistant** in the console header, and contact support from there.
   </Card>
-</div>
-
-<Card title="Ask Air Assistant in the Console" icon="bot-message-square" href="/docs/console/air-assistant">
-  Ask how-to questions and check your own account (GPUs, endpoints, usage, credits) in plain language, right inside the console.
-</Card>
-
-<Card title="Send Us a Message" icon="message-circle-question-mark" href="https://www.aieev.com/ko/contact">
-  Submit your inquiry through our Contact Us page.
-</Card>
-
-For sales inquiries or technical support, feel free to reach out directly.
-
-<Columns cols={2}>
-  <Column>
-    <Card title="Hyunkyung Kim" icon="mail" href="mailto:hk.kim@aieev.com">
-      For general inquiries, email \
-      [hk.kim@aieev.com](mailto:hk.kim@aieev.com).
-    </Card>
-  </Column>
-  <Column>
-    <Card title="Byungsoo Park" icon="mail" href="mailto:bspark@aieev.com">
-      For technical inquiries, email \
-      [bspark@aieev.com](mailto:bspark@aieev.com).
-    </Card>
-  </Column>
+  <Card title="Discord community" icon="message-circle" href="https://discord.gg/g2WPmAYVkj">
+    Talk with other users and the AirCloud team.
+  </Card>
+  <Card title="Contact page" icon="mail" href="https://www.aieev.com/contact">
+    Ask about adoption or contracts.
+  </Card>
 </Columns>
 
-## Ask from Inside the Console
+## Make requests in the console
 
-For most product requests, the console is the fastest route — the request is recorded with the context we need, and you can track the reply on the **My requests** page.
+Request resources such as GPUs, templates and limits from the console. Your requests appear in the **Resource requests** tab of **Requests & feedback**, along with requests from other members of your organization. You get a notification when a request is handled.
 
-| What you need | Where to ask |
-| :-- | :-- |
-| A GPU that is sold out | Join the waitlist from the GPU selection |
-| A GPU model we don't offer | **Request a GPU** from the GPU selection |
-| A framework or image that isn't a template | **Request a template** from the template picker |
-| A model for Air API | **Request a model** from the Air API model list |
-| More replicas | **Request limit increase** from the replica settings |
-| A long-term rental | **Rental inquiry** from Long-term Rentals |
+| What you need | Where to request it |
+|---|---|
+| A GPU that isn't listed | **Can't find the GPU you need?** on the GPU picker, or **Request a resource** in **Requests & feedback** |
+| A GPU with no availability right now | **Join the waitlist** on the create screen |
+| More replicas | **Request more replicas** when the limit runs short |
+| A template that isn't listed | **Can't find the template you need?** in the template list, or **Request a resource** |
+| A long-term GPU rental | **Ask about rentals** on the long-term rentals screen, or **Request a resource** |
+| Deleting an organization or leaving | **Send an inquiry** in the organization deletion dialog |
 
-See [Requests and Waitlist](/docs/console/requests) for how requests are tracked and answered.
+A request shows one of these statuses: **Received**, **Approved**, **Done**, **Declined** or **Cancelled**. See [Requests](/docs/console/requests).
 
-## What Can You Contact Us About?
+## Send feedback
 
-- How to use Air API
-- Air Container deployment issues
-- Model addition requests
-- Sales and technical consultation
-- Onboarding and organization setup
-- Other technical inquiries
+Tell us what bothers you or what you'd like to see.
 
-## Helpful Information to Include
+<Steps>
+  <Step title="Open the feedback form">
+    In the console header, open the **Help** menu and choose **Send feedback**.
+  </Step>
+  <Step title="Write and send">
+    You can write up to 5,000 characters.
+  </Step>
+  <Step title="Check the reply">
+    Your feedback and our replies appear in the **Feedback** tab of **Requests & feedback**. Feedback with a reply is marked **Replied**.
+  </Step>
+</Steps>
 
-Providing the following details helps us respond faster.
+## Contact support
 
-- Organization or Project name
-- Feature in use (e.g., Air API, Air Container)
-- Description of the issue
-- Steps to reproduce
-- Screenshots or log output (if available)
-- For model requests: model name, intended use case, expected traffic or scale, and preferred response speed or deployment type
+You can contact the AirCloud support team right from Air Assistant.
 
-## Common HTTP Errors
+<Steps>
+  <Step title="Open Air Assistant">
+    Choose **Air Assistant** in the console header.
+  </Step>
+  <Step title="Open the contact form">
+    Under **Need help?**, choose **Send issue to the AirCloud support team** or **Contact support directly**.
+  </Step>
+  <Step title="Write and send">
+    Describe your issue. Turn on **Include recent conversation** to send up to 30 recent messages from your Air Assistant chat. Your account email is always included.
+  </Step>
+</Steps>
 
-The following are frequently encountered issues and how to resolve them.
+<Warning>
+Don't include passwords or API keys in your message.
+</Warning>
 
-<AccordionGroup>
-  <Accordion title="401 Unauthorized">
-    Authentication failed. Please verify your API key or access credentials.
-  </Accordion>
+If Air Assistant isn't available, use the [contact page](https://www.aieev.com/contact).
 
-  <Accordion title="404 Not Found">
-    The requested container ID or endpoint path is incorrect. Please check the container ID or route.
-  </Accordion>
+## Information to include
 
-  <Accordion title="500 Internal Server Error">
-    If an internal server error occurs, please try again later or contact the AirCloud support team at [**contact@aieev.com**](mailto:contact@aieev.com).
-  </Accordion>
-</AccordionGroup>
+Including the following helps us look into your issue faster.
 
-## Troubleshooting
+- Your organization and project names
+- The ID of the affected target (serve, workspace, job or volume)
+- The `trace_id` from the error response, or the `x-request-id` response header
+- When the problem happened
+- The error message or logs you saw
+- Steps to reproduce the problem
 
-Common issues encountered during use and how to resolve them.
-
-<AccordionGroup>
-  <Accordion title="[A]. API Key Authentication Failure">
-    - Symptom: API request authentication fails
-    - Cause: Expired or invalid API key
-    - Resolution:
-      - Verify that the API key is still valid (check expiration)
-      - Generate a new API key from the AirCloud dashboard
-  </Accordion>
-
-  <Accordion title="[B]. GPU Allocation Error">
-    - Symptom: GPU not detected when starting a container
-    - Cause: Node instability or driver mismatch
-    - Resolution:
-      - Redeploy to a new instance
-      - Check compatibility between the container runtime and GPU driver
-  </Accordion>
-
-  <Accordion title="[C]. Network Connection Failure">
-    - Symptom: Container cannot connect to external endpoints
-    - Cause: Incorrect port configuration, DNS issue, or firewall blocking
-    - Resolution:
-      - Verify that the container exposes the correct port and the service is listening
-      - Test external connectivity using curl from inside the container
-      - Check that outbound traffic is not blocked in security group settings
-  </Accordion>
-
-  <Accordion title="[D]. Health Check Failure / Stuck at Initialization">
-    - Symptom: Deployment stalls at the health check stage
-    - Cause: The /health endpoint is not returning HTTP 200 OK
-    - Resolution:
-      - Confirm the correct health check URL and port are exposed
-      - Review logs for error messages or model loading delays
-  </Accordion>
-
-  <Accordion title="[E]. Autoscaling Not Triggering">
-    - Symptom: No scaling occurs despite high load
-    - Cause: Scaling threshold set too high or replicas in an unhealthy state
-    - Resolution:
-      - Adjust autoscaling parameters such as CPU threshold and latency
-      - Ensure all replicas pass health checks
-  </Accordion>
-
-  <Accordion title="[F]. 502/503 Gateway Error">
-    - Symptom: API returns a server error (502/503)
-    - Cause: Application not bound to the expected port or crashed during startup
-    - Resolution:
-      - Confirm the service is running on `0.0.0.0:<PORT>`
-      - If model loading takes time, increase the health check timeout
-  </Accordion>
-</AccordionGroup>
+Check what an error code means in [Error codes](/docs/reference/error-codes) first.

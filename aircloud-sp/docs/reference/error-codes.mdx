@@ -1,67 +1,147 @@
 ---
-title: "Deployment Error Codes"
-description: "What each container deployment error means and how to resolve it"
-icon: "circle-alert"
+title: "Error codes"
+sidebarTitle: "Error codes"
+description: "Error formats and codes returned by the management API and serve calls, and how to fix them."
 ---
 
-When a container ends up in **DEPLOY FAILED** or **UNHEALTHY**, an **Error Details** chip appears next to its status in the console. Opening it shows the diagnosed cause, the raw message from the platform, and a shortcut to the container's runtime logs.
+When a call to the management API or a serve fails, the response's `code` tells you why. Check the error format, the codes you are likely to see, and how to fix each one.
 
-This page lists the codes you may see there.
+For the cause codes shown when a serve or workspace fails to deploy, see [Status values](/docs/reference/status#deployment-failure-causes).
 
-## Image and Registry
+## Error response format
 
-| Code | Meaning | What to do |
-| :-- | :-- | :-- |
-| `IMAGE_INACCESSIBLE` | The image could not be pulled. | Check the image URL and, for private registries, the username and password or access token. |
-| `IMAGE_PULL_NETWORK` | A network error occurred while pulling the image. | Transient. Try again in a few minutes. |
+The management API (`https://api.ap3.aieev.cloud/external/api/v1`) returns errors as `application/problem+json`.
 
-## Resources
+```json
+{
+  "type": "/errors/user-token-required",
+  "title": "User Token Required",
+  "status": 403,
+  "detail": "API keys cannot perform this operation. Use a user token: aircloud login, or a personal token.",
+  "code": "USER_TOKEN_REQUIRED",
+  "instance": "/external/api/v1/endpoints",
+  "trace_id": "b1f6c0e2a7d94f3e9c1a5d8e2f4b6a10"
+}
+```
 
-| Code | Meaning | What to do |
-| :-- | :-- | :-- |
-| `RESOURCE_INSUFFICIENT` | The requested resources exceed what the device can provide. | Lower the GPU, CPU, memory, or shared-memory settings, or pick a larger instance type. |
-| `DISK_FULL` | The device ran out of disk space. | Transient. Try again later, or reduce the persistent volume size. |
-| `VALIDATION_FAILED` | The submitted configuration is invalid. | Check the memory and CPU settings. |
+| Field | Details |
+|---|---|
+| `type` | A path for the kind of error: the `code` in lowercase with hyphens. |
+| `title` | A readable title for the `code`. |
+| `status` | The HTTP status code. |
+| `detail` | A human-readable explanation. |
+| `code` | The code to branch on in your program. |
+| `instance` | The requested path. |
+| `trace_id` | The request ID, the same as the `x-request-id` response header. Include it when you contact us. |
+| `context` | Extra information some errors carry. |
+| `errors` | In 422 responses, the list of invalid fields. For example: `[{"field": "num_replicas", "code": "missing", "message": "Field required"}]` |
 
-## Scheduling and Runtime
+The `detail` of a 500 response is always `Internal server error`. If the same error keeps happening, contact us with the `trace_id`.
 
-| Code | Meaning | What to do |
-| :-- | :-- | :-- |
-| `RAY_SCHEDULING_TIMEOUT` | No device is free yet. | Nothing to do — the container deploys automatically once a device frees up. If it persists, the GPU may be sold out; check availability or join the waitlist. |
-| `RAY_HEALTH_CHECK_FAILED` | The deployed container is not responding to health checks. | The platform retries on another device. If it keeps failing, verify the health check path and port, and raise the health check timeout for slow-loading models. |
-| `RAY_DEPLOY_FAILED` | Deployment failed repeatedly. | Check the image and the resource settings, then redeploy. |
-| `RAY_ACTOR_DIED` | The container exited unexpectedly. | Check the runtime logs for the process's own error. Retry, and contact support if it persists. |
-| `CONTAINER_RUN_FAILED` | The container failed to start. | Check the startup command and the runtime logs. |
-| `DAEMON_UNREACHABLE` | The container engine on the device is not responding. | Transient. Try again later. |
-| `RAY_UNKNOWN` | An unclassified deployment error. | Check the runtime logs, then contact support with the raw message. |
+## Default codes by status
 
-## Platform
+When there is no more specific code, you get the default code for the status.
 
-These indicate a problem on the AirCloud side rather than in your configuration.
+| Status | Default code | Status | Default code |
+|---|---|---|---|
+| 400 | `BAD_REQUEST` | 413 | `PAYLOAD_TOO_LARGE` |
+| 401 | `UNAUTHENTICATED` | 422 | `VALIDATION_FAILED` |
+| 403 | `PERMISSION_DENIED` | 429 | `RATE_LIMITED` |
+| 404 | `NOT_FOUND` | 500 | `INTERNAL` |
+| 405 | `METHOD_NOT_ALLOWED` | 502 | `UPSTREAM_BAD_RESPONSE` |
+| 409 | `CONFLICT` | 503 | `UPSTREAM_UNAVAILABLE` |
+| | | 504 | `UPSTREAM_TIMEOUT` |
 
-| Code | Meaning | What to do |
-| :-- | :-- | :-- |
-| `PEER_NOT_FOUND` | Internal error during deployment. | Retry. Contact support if it persists. |
-| `NETWORK_MISSING` | Internal error during deployment. | Contact support. |
-| `ENDPOINT_NOT_FOUND` | The endpoint could not be found. | Reload the container list. Contact support if it persists. |
-| `UPSTREAM_UNAVAILABLE` | A platform service is temporarily unavailable. | Try again later. |
-| `UPSTREAM_TIMEOUT` | A platform service took too long to respond. | Try again later. |
-| `DB_ERROR` | Temporary platform error. | Try again later. |
-| `INTERNAL_ERROR` | Temporary platform error. | Try again later. |
-| `UNKNOWN` | The cause could not be determined. | Contact support with the raw message from the Error Details dialog. |
+## Authentication and permission errors
 
-<Tip>
-  The Error Details dialog also shows the **raw message** from the platform. When contacting support, include that message along with the container ID and the time the failure occurred.
-</Tip>
+| Code | Status | Cause | Fix |
+|---|---|---|---|
+| `UNAUTHENTICATED` | 401 | No credential was sent, the personal token expired or was deleted, or the login token expired. | Sign in again with `aircloud login` or create a new personal token. |
+| `USER_TOKEN_REQUIRED` | 403 | You called the management API with a project API key (`sk-…`). | Use a login token or a personal token (`acpat_…`). API keys are only for calling serves. |
+| `PERMISSION_DENIED` | 403 | You can't access the project, or you lack a required permission (for example, `Missing project permission: service.write`). You also get this when you use a personal token outside the project it was created for. | Ask a project owner for the permission, or create a personal token in that project. |
+| `PROJECT_MISMATCH` | 403 | The `project_id` in the request body differs from the token's project. | Leave out `project_id` or match it to the token's project. |
+| `BAD_REQUEST` | 400 | You called with a login token but didn't choose a project. | Put the project ID in the `X-Aircloud-Project` header. In the CLI, run `aircloud projects use <PROJECT>`. |
+| `RATE_LIMITED` | 429 | One user sent more than 10 requests a second or 600 a minute. | Wait for the time in the `Retry-After` header, then retry. |
+| `AUTHORIZATION_UNAVAILABLE` | 503 | The permission service isn't responding for a moment. | Try again shortly. |
+| `ORGANIZATION_DELETION_IN_PROGRESS` | 409 | The organization is being deleted. | New requests aren't processed for an organization that is being deleted. |
 
-## Related Documentation
+For token types and headers, see [Authentication](/docs/get-started/authentication).
 
-<Columns cols={2}>
-  <Card title="Troubleshooting" icon="wrench" href="/docs/air-container/troubleshooting" cta="View Guide" arrow="true">
-    Diagnose common deployment and runtime issues.
-  </Card>
+## Request and resource errors
 
-  <Card title="Monitoring" icon="chart-line" href="/docs/air-container/monitoring" cta="View Monitoring" arrow="true">
-    Read runtime logs to find the underlying cause.
-  </Card>
-</Columns>
+| Code | Status | Cause | Fix |
+|---|---|---|---|
+| `VALIDATION_FAILED` | 422 | A value in the request body doesn't match the expected format. | Check the invalid fields in `errors`. |
+| `INSUFFICIENT_BALANCE` | 402 | The organization doesn't have enough credits to start. | Add credits. See [Credits and billing](/docs/console/billing). |
+| `QUOTA_EXCEEDED` | 409 | The organization's replica limit was exceeded. `context` holds the limit (`limit`), the number in use (`current`) and how many you can start now (`max_startable_replicas`). | Lower the replica count or request a higher limit. See [GPUs and pricing](/docs/reference/gpu-and-pricing#replica-limits). |
+| `NOT_FOUND` | 404 | The target wasn't found. | Check the ID and the project. |
+
+## Volume errors
+
+| Code | Status | Cause | Fix |
+|---|---|---|---|
+| `VOLUME_NAME_INVALID` | 400 | The name breaks the naming rules. | Use 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit. |
+| `VOLUME_NAME_DUPLICATE` | 400 | A volume with this name already exists in the project. | Choose another name. |
+| `VOLUME_SIZE_EXCEEDED` | 400 | The size is above the maximum. | Lower the size. |
+| `VOLUME_SIZE_SHRINK_NOT_ALLOWED` | 400 | You tried to shrink a volume. | Volumes can only grow. Enter a size larger than the current one. |
+| `VOLUME_SYNC_NEEDS_REPLICA` | 400 | You tried to turn on synchronous replication without a replica. | Keep at least one replica, then turn it on. |
+| `VOLUME_FROZEN` | 400 | The volume is frozen because the balance ran out. | Add credits to release it. |
+| `VOLUME_NOT_FOUND` | 404 | The volume wasn't found. | Check the volume ID (`vol-…`). |
+| `VOLUME_IN_USE` | 409 | A serve or an unfinished job is using the volume. | Detach it from the serve, and wait for or cancel the job, then try again. |
+| `VOLUME_REPLICA_SYNCING` | 409 | A replica is syncing. | Try again after syncing finishes. |
+| `VOLUME_INSUFFICIENT_CAPACITY` | 507 | The machine doesn't have room to grow the volume. | Try again later, and contact us if it continues. |
+| `STORAGE_MANAGER_TIMEOUT` | 504 | Storage took too long to respond. The request may still be in progress. | Check the result in the volume list, then try again. |
+
+## Job errors
+
+| Code | Status | Cause | Fix |
+|---|---|---|---|
+| `JOB_NOT_STARTED` | 409 | You tried to cancel a job that hasn't started. | Delete a job that hasn't started instead of cancelling it. |
+| `JOB_NOT_TERMINAL` | 409 | You tried to delete a job that hasn't finished. | Cancel the job first. |
+| `JOB_HAS_SCHEDULE` | 409 | You tried to delete the source job of a scheduled run. | Delete the schedule first. |
+
+Why a job itself failed isn't an error code. It is in the job's `reason`. See [Status values](/docs/reference/status#job-failure-reasons).
+
+## Serve call errors
+
+When AirCloud rejects a call to a serve endpoint (`https://api.ap3.aieev.cloud/endpoints/<ALIAS>/...`), you get one of the errors below. Rejected responses carry the code in the `x-aircloud-error` header.
+
+On OpenAI-compatible paths (`/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`, `/v1/responses`, `/v1/models` and `/v1/audio/…`), the error comes in OpenAI format so OpenAI SDKs can read it. Other paths use the problem+json format above.
+
+```json
+{
+  "error": {
+    "message": "No API key in the request. Send your API key in the Authorization header (Authorization: Bearer <key>).",
+    "type": "authentication_error",
+    "code": "invalid_api_key",
+    "param": null
+  }
+}
+```
+
+| Status | `x-aircloud-error` | OpenAI `error.code` | Cause | Fix |
+|---|---|---|---|---|
+| 401 | `UNAUTHENTICATED` | `invalid_api_key` | The API key is missing or wrong. | Send a project API key as `Authorization: Bearer <YOUR_API_KEY>`. |
+| 401 | `API_KEY_INACTIVE` | `api_key_inactive` | The key was disabled or deleted. | Turn the key back on or create a new one. |
+| 401 | `API_KEY_EXPIRED` | `api_key_expired` | The key has expired. | Create a new key. |
+| 403 | `API_KEY_ENDPOINT_NOT_ALLOWED` | `insufficient_permissions` | This serve isn't in the key's access list. | Edit the key and add this serve to its access. |
+| 402 | `INSUFFICIENT_BALANCE` | `insufficient_credit` | The organization doesn't have enough credits. | Add credits. |
+| 403 | `ORGANIZATION_SUSPENDED` | `organization_suspended` | The organization is suspended. | Contact us. |
+| 404 | `NOT_FOUND` | `not_found` | No serve exists at this address. | Copy the endpoint again from the serve's screen. |
+| 429 | `ENDPOINT_OVERLOADED` | `endpoint_overloaded` | The serve is getting more requests than it can take right now. | Retry shortly. If it happens often, add replicas. |
+| 502 | `UPSTREAM_UNAVAILABLE` | `upstream_unavailable` | AirCloud couldn't check the request for a moment. | Try again shortly. |
+
+- For a serve with an IP allowlist, calls from outside the list are rejected before the API key is checked.
+- An error without the `x-aircloud-error` header may come from the app inside the serve or a step in front of it. Check the serve's logs.
+
+To manage API keys, see [Manage keys](/docs/project/keys). For how to call a serve, see [Call a serve](/docs/air-container/serve/call).
+
+## Retry requests
+
+- For a 429 response, wait for the time in the `Retry-After` header, then retry.
+- 502, 503 and 504 usually go away if you try again shortly.
+- When you resend a create request, make sure you don't create the same thing twice. For job submission (`POST /jobs`), add an `Idempotency-Key` header. Within 24 hours, resending with the same key and body returns the job created first instead of creating a new one.
+
+## When you contact us
+
+If the same error keeps happening, send the response's `trace_id` (or the `x-request-id` header), the serve ID and the time of the error. For how to reach us, see [Contact and feedback](/docs/support/contact-and-feedback).

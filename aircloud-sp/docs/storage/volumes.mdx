@@ -1,0 +1,166 @@
+---
+title: "Create and attach volumes"
+sidebarTitle: "Volumes"
+description: "Create a volume, attach it to a workspace, job or serve, and manage its protection and size."
+icon: "hard-drive"
+---
+
+A volume is storage for datasets, checkpoints and model files. Attach a volume to a workspace, job or serve, and your data stays when the container restarts or stops.
+
+Data saved to a path that is not on a volume is lost when the container restarts or stops. Save anything you need to keep under a volume path.
+
+## Before you begin
+
+- To view volumes, you need at least **Read** on **Storage** in the project. To create, change or delete them, you need **Read & edit**. See [Members and permissions](/docs/console/members) for how permissions work.
+- Volume prices are shown in KRW and billed daily. See [Check pricing](#check-pricing) for details.
+
+## Create a volume
+
+<Steps>
+  <Step title="Open the create screen">
+    In the project sidebar, open **Storage** › **Volumes** and click **Create volume**.
+  </Step>
+  <Step title="Enter a name and size">
+    For **Volume name**, enter 3 to 63 lowercase letters, digits and hyphens (-). The name must start and end with a letter or digit, and it must be unique within the project.
+
+    For **Size (GB)**, enter a whole number from 1 to 1000. The default is 30 GB. After creation the size can only grow, so pick what you need.
+  </Step>
+  <Step title="Choose a starting point">
+    Under **Starting point**, choose **Empty volume** for a blank volume. Choose **Restore from a snapshot** to create the volume from another volume's snapshot or backup. A restored volume takes the source volume's size and protection level.
+  </Step>
+  <Step title="Choose protection">
+    Under **Protection level**, choose how replicas are kept. The default is **1 replica**. If you need it, turn on **Automatic snapshots** under **Protection options**. [Protect your data](#protect-your-data) explains each option.
+
+    **Estimated monthly cost** at the bottom shows the price for the size you entered. It does not apply your organization's free tier.
+  </Step>
+  <Step title="Create the volume">
+    Click **Create volume**. The new volume appears in the volume list.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: volume-create-form | /console/projects/:id/volumes/new | 이름·용량을 입력하고 보호 수준과 예상 월 요금까지 보이게 */}
+<Frame>
+  <img src="/images/console/en/volume-create-form.webp" alt="Create volume screen with name, size, protection level and estimated monthly cost" />
+</Frame>
+
+A new volume first shows **Not ready**. Its storage is prepared the first time you attach it to a workspace, job or serve, or the first time you upload files to it. To upload data before you attach it, see [Upload and download files](/docs/storage/files).
+
+<Note>
+  You can also create the `/workspace` volume while you create a workspace. In that case you don't need to create it on the Volumes screen first.
+</Note>
+
+## Attach a volume
+
+You attach a volume when you create a workspace, job or serve, or when you change its settings, not from the volume screen. The **Attachments** tab on a volume only shows where it is attached.
+
+### Attach to a workspace
+
+Every workspace has exactly one `/workspace` volume. Its path is fixed at `/workspace` and it is attached read-write. Your code, packages, virtual environment and Releases live on it. When you create a workspace, choose **Create new** to make a new volume or **Existing volume** to pick one.
+
+To add volumes for datasets or results, click **Add volume**. The default path is `/data/<volume name>`, and the mode is **Read-write** or **Read-only**. Another workspace's `/workspace` volume can only be added as an extra volume in **Read-only** mode.
+
+For the full screen, see [Create a workspace](/docs/air-container/workspaces/create).
+
+### Attach to a serve
+
+When you create a serve or change its settings, turn on **Persistent volume** and enter the **Volume Mount Path**. You can enter several paths separated by commas. Data saved outside the mount paths does not survive when the serve is recreated.
+
+A serve with a persistent volume runs only on the machine that holds the volume, so it does not fall back to another GPU automatically. You can change the persistent volume after you stop the serve. For the full screen, see [Create a serve](/docs/air-container/serve/create).
+
+### Attach to a job
+
+When you create a job, pick an existing volume to attach. The default mount path is `/workspace`. You can't create a volume from the job form, so create the volume first. For the full screen, see [Create a job](/docs/air-container/jobs/create).
+
+### Mount path rules
+
+| Rule | Details |
+|---|---|
+| Count | You can attach up to 8 volumes to one environment. |
+| Path format | Use an absolute path that starts with `/` and does not overlap another volume's path. You can't attach the same volume twice. |
+| System paths | `/bin`, `/boot`, `/dev`, `/etc`, `/lib`, `/lib32`, `/lib64`, `/opt`, `/proc`, `/root`, `/run`, `/sbin`, `/sys`, `/tmp`, `/usr`, `/var` and paths under them are not allowed. `/` and `/home` themselves are not allowed either. |
+| Workspace extra volumes | `/workspace`, paths under it, and `/data/runs` are not allowed. `/data/runs` is reserved for job result volumes. |
+
+### Speed
+
+On a machine that holds the volume's data, the volume uses the local disk, which is the fastest path. This suits work with many small files, such as model files and package installs. On any other machine the volume is reached over the network. That is fine for reading large files in order, but work with many small files can be much slower.
+
+## Check attachments
+
+Open the **Attachments** tab on a volume to see the environments that mount it. The table shows **Type**, **Name**, **Run state**, **Mount path** and **Access**. If **Access** is network, work with many small files can be slow.
+
+To change an attachment, open the workspace or serve and change the volume in its settings.
+
+## Protect your data
+
+Use the **Protection** tab on a volume to manage replicas, snapshots and backups. The price changes with what you turn on, and the confirmation dialog shows the new estimated cost before you apply it.
+
+### Protection level
+
+| Protection level | Details |
+|---|---|
+| **No replica** | The data lives on one machine only. If that machine fails, the volume is unavailable until it recovers. |
+| **1 replica** | The default. If the machine holding the volume fails, it switches to the replica automatically. |
+| **1 replica + synchronous replication** | A write finishes only after the replica receives it, so no written data is lost when it switches to the replica. Writes get slower. |
+
+You can change the protection level while the volume is available. You can't change it while a replica is syncing, so wait until syncing finishes. **Current replication status** shows whether the replicas are healthy or syncing.
+
+### Snapshots
+
+Snapshots keep point-in-time copies of the volume on a schedule. Use them to bring back data that was deleted or damaged by mistake.
+
+- Turn on **Use snapshots**, choose the **Interval** and **Retention**, and click **Save settings**. Retention applies to automatic snapshots only. Manual snapshots stay until you delete them.
+- Click **Create snapshot now** to save the current state right away.
+- In the snapshot history, choose **Restore into a new volume** to create a new volume and leave the original unchanged.
+- Choose **Roll back** to return the volume to that point. Data changed since then is lost. Stop every workspace, job and serve that uses the volume before you roll back. The volume can't be reached over S3 during the rollback.
+
+<Warning>
+  Turning off **Use snapshots** deletes every snapshot of this volume, including manual ones. This can't be undone.
+</Warning>
+
+### Backups
+
+Turn on **Use external backup** to back up the volume's data to an external store on a schedule. Backups are billed by the stored size, and a shorter interval costs more. You can also **Restore into a new volume** from a backup. Turning backups off deletes every backup of this volume.
+
+## Grow a volume
+
+On the volume's **Settings** tab, click **Change capacity** and enter the **New size (GB)**. Enter a whole number larger than the current size, up to 1000 GB. The change applies without restarting attached environments.
+
+You can't shrink a volume. If you need a smaller one, create a new volume and move your data.
+
+On the same tab, **Rename** changes the name. The volume ID, data and attachments stay the same.
+
+## Delete a volume
+
+<Steps>
+  <Step title="Detach the volume">
+    You can't delete a volume that is attached to a workspace or serve, or used by a job that hasn't finished. Detach it in the workspace or serve settings first.
+  </Step>
+  <Step title="Delete it">
+    On the volume's **Settings** tab, click **Delete** next to **Delete volume**. Type `DELETE` in the dialog to confirm.
+  </Step>
+</Steps>
+
+Deleting a volume deletes all its data, snapshots and backups. They can't be recovered.
+
+<Note>
+  Deleting a workspace keeps its `/workspace` volume, and you keep paying for it. If you no longer need it, delete the volume too.
+</Note>
+
+## Check pricing
+
+- Volumes are billed on the size you created, not on what you use. Billing is daily.
+- The price per GB per month with 1 replica is shown above the volume list. The price changes with the protection level, synchronous replication, snapshots and backups.
+- Your organization has a free tier for volumes. **Estimated monthly cost** on the create screen does not apply it.
+
+If a prepaid organization's balance goes below zero, its volumes are **Frozen**. You can't open files on a frozen volume, raise its protection level, or turn on snapshots or backups. The volume is released when you add credits. A frozen volume that isn't attached may be deleted after a grace period. To add credits, see [Credits and billing](/docs/console/billing).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Upload and download files" icon="upload" href="/docs/storage/files">
+    Move files in and out of a volume with the console or S3 tools.
+  </Card>
+  <Card title="Create a workspace" icon="laptop" href="/docs/air-container/workspaces/create">
+    Create a development environment with a `/workspace` volume.
+  </Card>
+</Columns>

@@ -14,12 +14,492 @@
       "destination": "/docs/index"
     },
     {
-      "source": "/aircloud-cli",
+      "source": "/docs/air-container/use-aircloud-cli",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/ko/air-container/use-aircloud-cli",
       "destination": "/cli/ko/overview"
     },
     {
-      "source": "/ko/air-container/access-and-connect/aircloud-cli",
+      "source": "/docs/cli",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/cli/index",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/cli/commands",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/ko/cli",
       "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/docs/ko/cli/index",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/docs/ko/cli/commands",
+      "destination": "/cli/ko/overview"
+    },
+    {
+      "source": "/aircloud-cli",
+      "destination": "/cli/overview"
+    },
+    {
+      "source": "/docs/air-container/access-and-connect",
+      "destination": "/docs/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/ko/air-container/access-and-connect",
+      "destination": "/docs/ko/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/air-container/access-and-connect/ssh-access",
+      "destination": "/docs/air-container/ssh"
+    },
+    {
+      "source": "/docs/ko/air-container/access-and-connect/ssh-access",
+      "destination": "/docs/ko/air-container/ssh"
+    },
+    {
+      "source": "/docs/air-container/connect-with-ssh",
+      "destination": "/docs/air-container/ssh"
+    },
+    {
+      "source": "/docs/ko/air-container/connect-with-ssh",
+      "destination": "/docs/ko/air-container/ssh"
+    },
+    {
+      "source": "/docs/air-container/use-web-terminal",
+      "destination": "/docs/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/ko/air-container/use-web-terminal",
+      "destination": "/docs/ko/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/air-container/deploy-a-container",
+      "destination": "/docs/air-container/serve/create"
+    },
+    {
+      "source": "/docs/ko/air-container/deploy-a-container",
+      "destination": "/docs/ko/air-container/serve/create"
+    },
+    {
+      "source": "/docs/air-container/templates",
+      "destination": "/docs/air-container/workspaces/create"
+    },
+    {
+      "source": "/docs/ko/air-container/templates",
+      "destination": "/docs/ko/air-container/workspaces/create"
+    },
+    {
+      "source": "/docs/air-container/container-management",
+      "destination": "/docs/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/ko/air-container/container-management",
+      "destination": "/docs/ko/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/air-container/autoscaling-and-scheduling",
+      "destination": "/docs/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/ko/air-container/autoscaling-and-scheduling",
+      "destination": "/docs/ko/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/air-container/monitoring",
+      "destination": "/docs/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/ko/air-container/monitoring",
+      "destination": "/docs/ko/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/air-container/log-alerts",
+      "destination": "/docs/air-container/serve/log-alerts"
+    },
+    {
+      "source": "/docs/ko/air-container/log-alerts",
+      "destination": "/docs/ko/air-container/serve/log-alerts"
+    },
+    {
+      "source": "/docs/air-container/shared-storage",
+      "destination": "/docs/storage/volumes"
+    },
+    {
+      "source": "/docs/ko/air-container/shared-storage",
+      "destination": "/docs/ko/storage/volumes"
+    },
+    {
+      "source": "/docs/reference/infrastructure-and-resource-types",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/reference/infrastructure-and-resource-types",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/reference/gpu-availability-and-limits",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/reference/gpu-availability-and-limits",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/air-container/access-and-connect/web-terminal",
+      "destination": "/docs/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/ko/air-container/access-and-connect/web-terminal",
+      "destination": "/docs/ko/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/air-container/advanced-settings",
+      "destination": "/docs/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/ko/air-container/advanced-settings",
+      "destination": "/docs/ko/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/air-container/autoscaling",
+      "destination": "/docs/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/ko/air-container/autoscaling",
+      "destination": "/docs/ko/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/air-container/container-image",
+      "destination": "/docs/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/ko/air-container/container-image",
+      "destination": "/docs/ko/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/air-container/create-a-container",
+      "destination": "/docs/air-container/serve/create"
+    },
+    {
+      "source": "/docs/ko/air-container/create-a-container",
+      "destination": "/docs/ko/air-container/serve/create"
+    },
+    {
+      "source": "/docs/air-container/endpoint-testing",
+      "destination": "/docs/air-container/serve/call"
+    },
+    {
+      "source": "/docs/ko/air-container/endpoint-testing",
+      "destination": "/docs/ko/air-container/serve/call"
+    },
+    {
+      "source": "/docs/air-container/monitoring-api-testing",
+      "destination": "/docs/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/ko/air-container/monitoring-api-testing",
+      "destination": "/docs/ko/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/air-container/quickstart",
+      "destination": "/docs/get-started/quickstart"
+    },
+    {
+      "source": "/docs/ko/air-container/quickstart",
+      "destination": "/docs/ko/get-started/quickstart"
+    },
+    {
+      "source": "/docs/air-container/resource-configuration",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/air-container/resource-configuration",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/get-started/credits-and-billing-overview",
+      "destination": "/docs/console/billing"
+    },
+    {
+      "source": "/docs/ko/get-started/credits-and-billing-overview",
+      "destination": "/docs/ko/console/billing"
+    },
+    {
+      "source": "/docs/get-started/organizations-and-projects",
+      "destination": "/docs/get-started/concepts"
+    },
+    {
+      "source": "/docs/ko/get-started/organizations-and-projects",
+      "destination": "/docs/ko/get-started/concepts"
+    },
+    {
+      "source": "/docs/operations",
+      "destination": "/docs/air-container"
+    },
+    {
+      "source": "/docs/ko/operations",
+      "destination": "/docs/ko/air-container"
+    },
+    {
+      "source": "/docs/operations/index",
+      "destination": "/docs/air-container"
+    },
+    {
+      "source": "/docs/ko/operations/index",
+      "destination": "/docs/ko/air-container"
+    },
+    {
+      "source": "/docs/operations/api-testing",
+      "destination": "/docs/air-container/serve/call"
+    },
+    {
+      "source": "/docs/ko/operations/api-testing",
+      "destination": "/docs/ko/air-container/serve/call"
+    },
+    {
+      "source": "/docs/operations/endpoint-status",
+      "destination": "/docs/reference/status"
+    },
+    {
+      "source": "/docs/ko/operations/endpoint-status",
+      "destination": "/docs/ko/reference/status"
+    },
+    {
+      "source": "/docs/operations/runtime-logs",
+      "destination": "/docs/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/ko/operations/runtime-logs",
+      "destination": "/docs/ko/air-container/serve/monitor"
+    },
+    {
+      "source": "/docs/operations/scheduled-scaling",
+      "destination": "/docs/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/ko/operations/scheduled-scaling",
+      "destination": "/docs/ko/air-container/serve/scaling"
+    },
+    {
+      "source": "/docs/operations/settings",
+      "destination": "/docs/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/ko/operations/settings",
+      "destination": "/docs/ko/air-container/serve/settings"
+    },
+    {
+      "source": "/docs/operations/troubleshooting",
+      "destination": "/docs/air-container/troubleshooting"
+    },
+    {
+      "source": "/docs/ko/operations/troubleshooting",
+      "destination": "/docs/ko/air-container/troubleshooting"
+    },
+    {
+      "source": "/docs/operations/usage",
+      "destination": "/docs/console/usage"
+    },
+    {
+      "source": "/docs/ko/operations/usage",
+      "destination": "/docs/ko/console/usage"
+    },
+    {
+      "source": "/docs/organizations-billing/billing-and-payments",
+      "destination": "/docs/console/billing"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/billing-and-payments",
+      "destination": "/docs/ko/console/billing"
+    },
+    {
+      "source": "/docs/organizations-billing/billing-faq",
+      "destination": "/docs/console/billing"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/billing-faq",
+      "destination": "/docs/ko/console/billing"
+    },
+    {
+      "source": "/docs/organizations-billing/credits",
+      "destination": "/docs/console/billing"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/credits",
+      "destination": "/docs/ko/console/billing"
+    },
+    {
+      "source": "/docs/organizations-billing/email-invitations",
+      "destination": "/docs/console/members"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/email-invitations",
+      "destination": "/docs/ko/console/members"
+    },
+    {
+      "source": "/docs/organizations-billing/member-management",
+      "destination": "/docs/console/members"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/member-management",
+      "destination": "/docs/ko/console/members"
+    },
+    {
+      "source": "/docs/organizations-billing/organizations",
+      "destination": "/docs/console/organization"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/organizations",
+      "destination": "/docs/ko/console/organization"
+    },
+    {
+      "source": "/docs/organizations-billing/pricing-overview",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/pricing-overview",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/organizations-billing/projects",
+      "destination": "/docs/project/settings"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/projects",
+      "destination": "/docs/ko/project/settings"
+    },
+    {
+      "source": "/docs/organizations-billing/roles-and-permissions",
+      "destination": "/docs/console/members"
+    },
+    {
+      "source": "/docs/ko/organizations-billing/roles-and-permissions",
+      "destination": "/docs/ko/console/members"
+    },
+    {
+      "source": "/docs/reference/cloud-types",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/reference/cloud-types",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/reference/container-registry-support",
+      "destination": "/docs/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/ko/reference/container-registry-support",
+      "destination": "/docs/ko/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/reference/environment-variables",
+      "destination": "/docs/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/ko/reference/environment-variables",
+      "destination": "/docs/ko/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/reference/glossary",
+      "destination": "/docs/get-started/concepts"
+    },
+    {
+      "source": "/docs/ko/reference/glossary",
+      "destination": "/docs/ko/get-started/concepts"
+    },
+    {
+      "source": "/docs/reference/health-check-reference",
+      "destination": "/docs/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/ko/reference/health-check-reference",
+      "destination": "/docs/ko/reference/container-runtime-reference"
+    },
+    {
+      "source": "/docs/reference/security-and-compliance",
+      "destination": "/docs/support/faq"
+    },
+    {
+      "source": "/docs/ko/reference/security-and-compliance",
+      "destination": "/docs/ko/support/faq"
+    },
+    {
+      "source": "/docs/reference/supported-gpu-types",
+      "destination": "/docs/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/ko/reference/supported-gpu-types",
+      "destination": "/docs/ko/reference/gpu-and-pricing"
+    },
+    {
+      "source": "/docs/support",
+      "destination": "/docs/support/contact-and-feedback"
+    },
+    {
+      "source": "/docs/ko/support",
+      "destination": "/docs/ko/support/contact-and-feedback"
+    },
+    {
+      "source": "/docs/support/index",
+      "destination": "/docs/support/faq"
+    },
+    {
+      "source": "/docs/ko/support/index",
+      "destination": "/docs/ko/support/faq"
+    },
+    {
+      "source": "/docs/support/contact",
+      "destination": "/docs/support/contact-and-feedback"
+    },
+    {
+      "source": "/docs/ko/support/contact",
+      "destination": "/docs/ko/support/contact-and-feedback"
+    },
+    {
+      "source": "/docs/support/feedback-request-a-model",
+      "destination": "/docs/console/requests"
+    },
+    {
+      "source": "/docs/ko/support/feedback-request-a-model",
+      "destination": "/docs/ko/console/requests"
+    },
+    {
+      "source": "/air-container/access-and-connect/ssh-access",
+      "destination": "/docs/air-container/ssh"
+    },
+    {
+      "source": "/air-container/access-and-connect/web-terminal",
+      "destination": "/docs/air-container/workspaces/connect"
+    },
+    {
+      "source": "/ko/air-container/access-and-connect/ssh-access",
+      "destination": "/docs/ko/air-container/ssh"
+    },
+    {
+      "source": "/ko/air-container/access-and-connect/web-terminal",
+      "destination": "/docs/ko/air-container/workspaces/connect"
+    },
+    {
+      "source": "/ko/air-container/access-and-connect",
+      "destination": "/docs/ko/air-container/workspaces/connect"
+    },
+    {
+      "source": "/docs/api-reference/index",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/docs/ko/api-reference/index",
+      "destination": "/api-reference/ko/introduction"
     }
   ],
   "icons": {
@@ -55,179 +535,399 @@
     "languages": [
       {
         "language": "en",
-        "tabs": [
+        "versions": [
           {
-            "tab": "Documentation",
-            "groups": [
+            "version": "New AirCloud",
+            "tabs": [
               {
-                "group": "Get started",
-                "pages": [
-                  "docs/index",
-                  "docs/get-started/quickstart",
-                  "docs/get-started/concepts",
-                  "docs/get-started/authentication"
-                ]
-              },
-              {
-                "group": "Air API",
-                "pages": [
-                  "docs/air-api/index",
-                  "docs/air-api/models-and-playground",
-                  "docs/air-api/api-usage-guide",
-                  "docs/air-api/openai-compatible-api",
-                  "docs/air-api/monitoring",
-                  "docs/air-api/troubleshooting"
-                ]
-              },
-              {
-                "group": "Air Container",
-                "pages": [
-                  "docs/air-container/index",
-                  "docs/air-container/deploy-a-container",
-                  "docs/air-container/templates",
-                  "docs/air-container/container-management",
-                  "docs/air-container/autoscaling-and-scheduling",
-                  "docs/air-container/monitoring",
-                  "docs/air-container/log-alerts",
-                  "docs/air-container/troubleshooting",
+                "tab": "Documentation",
+                "groups": [
                   {
-                    "group": "Access and Connect",
-                    "icon": "link",
+                    "group": "Get started",
                     "pages": [
-                      "docs/air-container/access-and-connect",
-                      "docs/air-container/use-web-terminal",
-                      "docs/air-container/use-aircloud-cli",
-                      "docs/air-container/connect-with-ssh"
+                      "docs/index",
+                      "docs/get-started/quickstart",
+                      "docs/get-started/concepts",
+                      "docs/get-started/authentication"
                     ]
                   },
-                  "docs/air-container/shared-storage"
+                  {
+                    "group": "Air Container",
+                    "pages": [
+                      "docs/air-container/index",
+                      {
+                        "group": "Workspaces",
+                        "pages": [
+                          "docs/air-container/workspaces/create",
+                          "docs/air-container/workspaces/connect",
+                          "docs/air-container/workspaces/releases",
+                          "docs/air-container/workspaces/manage"
+                        ]
+                      },
+                      {
+                        "group": "Jobs",
+                        "pages": [
+                          "docs/air-container/jobs/create",
+                          "docs/air-container/jobs/runs",
+                          "docs/air-container/jobs/schedules"
+                        ]
+                      },
+                      {
+                        "group": "Serve",
+                        "pages": [
+                          "docs/air-container/serve/create",
+                          "docs/air-container/serve/call",
+                          "docs/air-container/serve/scaling",
+                          "docs/air-container/serve/monitor",
+                          "docs/air-container/serve/settings",
+                          "docs/air-container/serve/log-alerts"
+                        ]
+                      },
+                      "docs/air-container/ssh",
+                      "docs/air-container/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Air API",
+                    "pages": [
+                      "docs/air-api/index",
+                      "docs/air-api/models-and-playground",
+                      "docs/air-api/api-usage-guide",
+                      "docs/air-api/openai-compatible-api",
+                      "docs/air-api/monitoring",
+                      "docs/air-api/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Storage",
+                    "pages": [
+                      "docs/storage/volumes",
+                      "docs/storage/files"
+                    ]
+                  },
+                  {
+                    "group": "Project",
+                    "pages": [
+                      "docs/project/overview",
+                      "docs/project/keys",
+                      "docs/project/settings"
+                    ]
+                  },
+                  {
+                    "group": "Organization and account",
+                    "pages": [
+                      "docs/console/console-tour",
+                      "docs/console/organization",
+                      "docs/console/members",
+                      "docs/console/usage",
+                      "docs/console/billing",
+                      "docs/console/long-term-rentals",
+                      {
+                        "group": "Notifications",
+                        "pages": [
+                          "docs/console/notifications",
+                          "docs/console/external-channels",
+                          "docs/console/desktop-notifications"
+                        ]
+                      },
+                      "docs/console/requests",
+                      "docs/console/air-assistant",
+                      "docs/console/settings",
+                      "docs/console/organization-deletion",
+                      "docs/console/account",
+                      "docs/console/cli-and-tokens"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "docs/reference/gpu-and-pricing",
+                      "docs/reference/container-runtime-reference",
+                      "docs/reference/status",
+                      "docs/reference/error-codes"
+                    ]
+                  },
+                  {
+                    "group": "Support",
+                    "pages": [
+                      "docs/support/faq",
+                      "docs/support/contact-and-feedback",
+                      "docs/support/release-notes"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Reference",
-                "pages": [
-                  "docs/reference/infrastructure-and-resource-types",
-                  "docs/reference/container-runtime-reference",
-                  "docs/reference/gpu-availability-and-limits",
-                  "docs/reference/error-codes"
+                "tab": "Models",
+                "groups": [
+                  {
+                    "group": "Models",
+                    "pages": [
+                      "models/index",
+                      "models/qwen3-8-27b",
+                      "models/qwen3-6-35b-a3b",
+                      "models/qwen3-5-9b",
+                      "models/qwen3-32b",
+                      "models/llama3-3-70b",
+                      "models/deepseek-v4-flash",
+                      "models/qwen3-embedding-8b",
+                      "models/qwen3-tts"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Console",
-                "pages": [
-                  "docs/console/organization",
-                  "docs/console/billing",
-                  "docs/console/long-term-rentals",
-                  "docs/console/requests",
-                  "docs/console/air-assistant",
-                  "docs/console/notifications",
-                  "docs/console/external-channels",
-                  "docs/console/desktop-notifications",
-                  "docs/console/account",
-                  "docs/console/organization-deletion"
+                "tab": "API Reference",
+                "groups": [
+                  {
+                    "group": "Overview",
+                    "pages": [
+                      "api-reference/introduction"
+                    ]
+                  },
+                  {
+                    "group": "Authentication",
+                    "pages": [
+                      "api-reference/endpoint/get-auth-config",
+                      "api-reference/endpoint/get-me",
+                      "api-reference/endpoint/list-projects"
+                    ]
+                  },
+                  {
+                    "group": "Endpoints",
+                    "pages": [
+                      "api-reference/endpoint/list-endpoints",
+                      "api-reference/endpoint/create-endpoint",
+                      "api-reference/endpoint/get-endpoint",
+                      "api-reference/endpoint/patch-endpoint",
+                      "api-reference/endpoint/delete-endpoint",
+                      "api-reference/endpoint/start-endpoint",
+                      "api-reference/endpoint/stop-endpoint",
+                      "api-reference/endpoint/scale-endpoint",
+                      "api-reference/endpoint/reissue-ssh-host-key",
+                      "api-reference/endpoint/detach-endpoint-volume"
+                    ]
+                  },
+                  {
+                    "group": "Replicas and logs",
+                    "pages": [
+                      "api-reference/endpoint/list-replicas",
+                      "api-reference/endpoint/list-logs",
+                      "api-reference/endpoint/get-log-content"
+                    ]
+                  },
+                  {
+                    "group": "Jobs",
+                    "pages": [
+                      "api-reference/endpoint/list-jobs",
+                      "api-reference/endpoint/create-job",
+                      "api-reference/endpoint/get-job",
+                      "api-reference/endpoint/delete-job",
+                      "api-reference/endpoint/cancel-job",
+                      "api-reference/endpoint/list-job-runs",
+                      "api-reference/endpoint/get-job-logs",
+                      "api-reference/endpoint/get-job-usage"
+                    ]
+                  },
+                  {
+                    "group": "Usage",
+                    "pages": [
+                      "api-reference/endpoint/get-usage"
+                    ]
+                  },
+                  {
+                    "group": "Volumes",
+                    "pages": [
+                      "api-reference/endpoint/list-volumes",
+                      "api-reference/endpoint/create-volume",
+                      "api-reference/endpoint/get-volume",
+                      "api-reference/endpoint/delete-volume",
+                      "api-reference/endpoint/resize-volume",
+                      "api-reference/endpoint/list-volume-snapshots",
+                      "api-reference/endpoint/presign-volume-file"
+                    ]
+                  },
+                  {
+                    "group": "SSH keys",
+                    "pages": [
+                      "api-reference/endpoint/list-ssh-keys",
+                      "api-reference/endpoint/create-ssh-key",
+                      "api-reference/endpoint/update-ssh-key",
+                      "api-reference/endpoint/delete-ssh-key",
+                      "api-reference/endpoint/link-ssh-key",
+                      "api-reference/endpoint/unlink-ssh-key"
+                    ]
+                  },
+                  {
+                    "group": "Catalog",
+                    "pages": [
+                      "api-reference/endpoint/list-instance-types",
+                      "api-reference/endpoint/list-endpoint-templates",
+                      "api-reference/endpoint/get-endpoint-template"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Support",
-                "pages": [
-                  "docs/support/faq",
-                  "docs/support/contact-and-feedback",
-                  "docs/support/release-notes"
+                "tab": "CLI",
+                "groups": [
+                  {
+                    "group": "Get started",
+                    "pages": [
+                        "cli/overview",
+                        "cli/install",
+                        "cli/authentication"
+                    ]
+                  },
+                  {
+                    "group": "Commands",
+                    "pages": [
+                        "cli/serve",
+                        "cli/workspaces",
+                        "cli/jobs",
+                        "cli/volumes",
+                        "cli/connect",
+                        "cli/utilities"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Release Notes",
+                "groups": [
+                  {
+                    "group": "Release Notes",
+                    "pages": [
+                      "release-notes/index"
+                    ]
+                  }
                 ]
               }
             ]
           },
           {
-            "tab": "Models",
-            "groups": [
+            "version": "Current AirCloud (ap-1)",
+            "tabs": [
               {
-                "group": "Models",
-                "pages": [
-                  "models/index",
-                  "models/qwen3-8-27b",
-                  "models/qwen3-6-35b-a3b",
-                  "models/qwen3-5-9b",
-                  "models/qwen3-32b",
-                  "models/llama3-3-70b",
-                  "models/deepseek-v4-flash",
-                  "models/qwen3-embedding-8b",
-                  "models/qwen3-tts"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "API Reference",
-            "groups": [
-              {
-                "group": "Overview",
-                "pages": [
-                  "api-reference/introduction"
+                "tab": "Documentation",
+                "groups": [
+                  {
+                    "group": "Get started",
+                    "pages": [
+                      "legacy/docs/index",
+                      "legacy/docs/get-started/quickstart",
+                      "legacy/docs/get-started/concepts",
+                      "legacy/docs/get-started/authentication"
+                    ]
+                  },
+                  {
+                    "group": "Air API",
+                    "pages": [
+                      "legacy/docs/air-api/index",
+                      "legacy/docs/air-api/models-and-playground",
+                      "legacy/docs/air-api/api-usage-guide",
+                      "legacy/docs/air-api/openai-compatible-api",
+                      "legacy/docs/air-api/monitoring",
+                      "legacy/docs/air-api/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Air Container",
+                    "pages": [
+                      "legacy/docs/air-container/index",
+                      "legacy/docs/air-container/deploy-a-container",
+                      "legacy/docs/air-container/templates",
+                      "legacy/docs/air-container/container-management",
+                      "legacy/docs/air-container/autoscaling-and-scheduling",
+                      "legacy/docs/air-container/monitoring",
+                      "legacy/docs/air-container/log-alerts",
+                      "legacy/docs/air-container/troubleshooting",
+                      {
+                        "group": "Access and Connect",
+                        "icon": "link",
+                        "pages": [
+                          "legacy/docs/air-container/access-and-connect",
+                          "legacy/docs/air-container/use-web-terminal",
+                          "legacy/docs/air-container/use-aircloud-cli",
+                          "legacy/docs/air-container/connect-with-ssh"
+                        ]
+                      },
+                      "legacy/docs/air-container/shared-storage"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "legacy/docs/reference/infrastructure-and-resource-types",
+                      "legacy/docs/reference/container-runtime-reference",
+                      "legacy/docs/reference/gpu-availability-and-limits",
+                      "legacy/docs/reference/error-codes"
+                    ]
+                  },
+                  {
+                    "group": "Console",
+                    "pages": [
+                      "legacy/docs/console/organization",
+                      "legacy/docs/console/billing",
+                      "legacy/docs/console/long-term-rentals",
+                      "legacy/docs/console/requests",
+                      "legacy/docs/console/air-assistant",
+                      "legacy/docs/console/notifications",
+                      "legacy/docs/console/external-channels",
+                      "legacy/docs/console/desktop-notifications",
+                      "legacy/docs/console/account",
+                      "legacy/docs/console/organization-deletion"
+                    ]
+                  },
+                  {
+                    "group": "Support",
+                    "pages": [
+                      "legacy/docs/support/faq",
+                      "legacy/docs/support/contact-and-feedback",
+                      "legacy/docs/support/release-notes"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Endpoints",
-                "pages": [
-                  "api-reference/endpoint/list-endpoints",
-                  "api-reference/endpoint/get-endpoint",
-                  "api-reference/endpoint/start-endpoint",
-                  "api-reference/endpoint/stop-endpoint",
-                  "api-reference/endpoint/scale-endpoint",
-                  "api-reference/endpoint/patch-endpoint"
-                ]
-              },
-              {
-                "group": "Replicas",
-                "pages": [
-                  "api-reference/endpoint/list-replicas"
-                ]
-              },
-              {
-                "group": "Logs",
-                "pages": [
-                  "api-reference/endpoint/list-logs",
-                  "api-reference/endpoint/get-log-content"
-                ]
-              },
-              {
-                "group": "Authentication",
-                "pages": [
-                  "api-reference/endpoint/get-me"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "CLI",
-            "groups": [
-              {
-                "group": "Get started",
-                "pages": [
-                  "cli/overview",
-                  "cli/install",
-                  "cli/authentication"
-                ]
-              },
-              {
-                "group": "Commands",
-                "pages": [
-                  "cli/serve",
-                  "cli/workspaces",
-                  "cli/jobs",
-                  "cli/volumes",
-                  "cli/connect",
-                  "cli/utilities"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "Release Notes",
-            "groups": [
-              {
-                "group": "Release Notes",
-                "pages": [
-                  "release-notes/index"
+                "tab": "API Reference",
+                "groups": [
+                  {
+                    "group": "Overview",
+                    "pages": [
+                      "legacy/api-reference/introduction"
+                    ]
+                  },
+                  {
+                    "group": "Endpoints",
+                    "pages": [
+                      "legacy/api-reference/endpoint/list-endpoints",
+                      "legacy/api-reference/endpoint/get-endpoint",
+                      "legacy/api-reference/endpoint/start-endpoint",
+                      "legacy/api-reference/endpoint/stop-endpoint",
+                      "legacy/api-reference/endpoint/scale-endpoint",
+                      "legacy/api-reference/endpoint/patch-endpoint"
+                    ]
+                  },
+                  {
+                    "group": "Replicas",
+                    "pages": [
+                      "legacy/api-reference/endpoint/list-replicas"
+                    ]
+                  },
+                  {
+                    "group": "Logs",
+                    "pages": [
+                      "legacy/api-reference/endpoint/list-logs",
+                      "legacy/api-reference/endpoint/get-log-content"
+                    ]
+                  },
+                  {
+                    "group": "Authentication",
+                    "pages": [
+                      "legacy/api-reference/endpoint/get-me"
+                    ]
+                  }
                 ]
               }
             ]
@@ -236,179 +936,399 @@
       },
       {
         "language": "ko",
-        "tabs": [
+        "versions": [
           {
-            "tab": "문서",
-            "groups": [
+            "version": "새 AirCloud",
+            "tabs": [
               {
-                "group": "시작하기",
-                "pages": [
-                  "docs/ko/index",
-                  "docs/ko/get-started/quickstart",
-                  "docs/ko/get-started/concepts",
-                  "docs/ko/get-started/authentication"
-                ]
-              },
-              {
-                "group": "Air API",
-                "pages": [
-                  "docs/ko/air-api/index",
-                  "docs/ko/air-api/models-and-playground",
-                  "docs/ko/air-api/api-usage-guide",
-                  "docs/ko/air-api/openai-compatible-api",
-                  "docs/ko/air-api/monitoring",
-                  "docs/ko/air-api/troubleshooting"
-                ]
-              },
-              {
-                "group": "Air Container",
-                "pages": [
-                  "docs/ko/air-container/index",
-                  "docs/ko/air-container/deploy-a-container",
-                  "docs/ko/air-container/templates",
-                  "docs/ko/air-container/container-management",
-                  "docs/ko/air-container/autoscaling-and-scheduling",
-                  "docs/ko/air-container/monitoring",
-                  "docs/ko/air-container/log-alerts",
-                  "docs/ko/air-container/troubleshooting",
+                "tab": "문서",
+                "groups": [
                   {
-                    "group": "접속 및 연결",
-                    "icon": "link",
+                    "group": "시작하기",
                     "pages": [
-                      "docs/ko/air-container/access-and-connect",
-                      "docs/ko/air-container/use-web-terminal",
-                      "docs/ko/air-container/use-aircloud-cli",
-                      "docs/ko/air-container/connect-with-ssh"
+                      "docs/ko/index",
+                      "docs/ko/get-started/quickstart",
+                      "docs/ko/get-started/concepts",
+                      "docs/ko/get-started/authentication"
                     ]
                   },
-                  "docs/ko/air-container/shared-storage"
+                  {
+                    "group": "Air Container",
+                    "pages": [
+                      "docs/ko/air-container/index",
+                      {
+                        "group": "워크스페이스",
+                        "pages": [
+                          "docs/ko/air-container/workspaces/create",
+                          "docs/ko/air-container/workspaces/connect",
+                          "docs/ko/air-container/workspaces/releases",
+                          "docs/ko/air-container/workspaces/manage"
+                        ]
+                      },
+                      {
+                        "group": "작업",
+                        "pages": [
+                          "docs/ko/air-container/jobs/create",
+                          "docs/ko/air-container/jobs/runs",
+                          "docs/ko/air-container/jobs/schedules"
+                        ]
+                      },
+                      {
+                        "group": "서브",
+                        "pages": [
+                          "docs/ko/air-container/serve/create",
+                          "docs/ko/air-container/serve/call",
+                          "docs/ko/air-container/serve/scaling",
+                          "docs/ko/air-container/serve/monitor",
+                          "docs/ko/air-container/serve/settings",
+                          "docs/ko/air-container/serve/log-alerts"
+                        ]
+                      },
+                      "docs/ko/air-container/ssh",
+                      "docs/ko/air-container/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Air API",
+                    "pages": [
+                      "docs/ko/air-api/index",
+                      "docs/ko/air-api/models-and-playground",
+                      "docs/ko/air-api/api-usage-guide",
+                      "docs/ko/air-api/openai-compatible-api",
+                      "docs/ko/air-api/monitoring",
+                      "docs/ko/air-api/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "스토리지",
+                    "pages": [
+                      "docs/ko/storage/volumes",
+                      "docs/ko/storage/files"
+                    ]
+                  },
+                  {
+                    "group": "프로젝트",
+                    "pages": [
+                      "docs/ko/project/overview",
+                      "docs/ko/project/keys",
+                      "docs/ko/project/settings"
+                    ]
+                  },
+                  {
+                    "group": "조직과 계정",
+                    "pages": [
+                      "docs/ko/console/console-tour",
+                      "docs/ko/console/organization",
+                      "docs/ko/console/members",
+                      "docs/ko/console/usage",
+                      "docs/ko/console/billing",
+                      "docs/ko/console/long-term-rentals",
+                      {
+                        "group": "알림",
+                        "pages": [
+                          "docs/ko/console/notifications",
+                          "docs/ko/console/external-channels",
+                          "docs/ko/console/desktop-notifications"
+                        ]
+                      },
+                      "docs/ko/console/requests",
+                      "docs/ko/console/air-assistant",
+                      "docs/ko/console/settings",
+                      "docs/ko/console/organization-deletion",
+                      "docs/ko/console/account",
+                      "docs/ko/console/cli-and-tokens"
+                    ]
+                  },
+                  {
+                    "group": "레퍼런스",
+                    "pages": [
+                      "docs/ko/reference/gpu-and-pricing",
+                      "docs/ko/reference/container-runtime-reference",
+                      "docs/ko/reference/status",
+                      "docs/ko/reference/error-codes"
+                    ]
+                  },
+                  {
+                    "group": "지원",
+                    "pages": [
+                      "docs/ko/support/faq",
+                      "docs/ko/support/contact-and-feedback",
+                      "docs/ko/support/release-notes"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "레퍼런스",
-                "pages": [
-                  "docs/ko/reference/infrastructure-and-resource-types",
-                  "docs/ko/reference/container-runtime-reference",
-                  "docs/ko/reference/gpu-availability-and-limits",
-                  "docs/ko/reference/error-codes"
+                "tab": "모델",
+                "groups": [
+                  {
+                    "group": "모델",
+                    "pages": [
+                      "models/ko/index",
+                      "models/ko/qwen3-8-27b",
+                      "models/ko/qwen3-6-35b-a3b",
+                      "models/ko/qwen3-5-9b",
+                      "models/ko/qwen3-32b",
+                      "models/ko/llama3-3-70b",
+                      "models/ko/deepseek-v4-flash",
+                      "models/ko/qwen3-embedding-8b",
+                      "models/ko/qwen3-tts"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "콘솔",
-                "pages": [
-                  "docs/ko/console/organization",
-                  "docs/ko/console/billing",
-                  "docs/ko/console/long-term-rentals",
-                  "docs/ko/console/requests",
-                  "docs/ko/console/air-assistant",
-                  "docs/ko/console/notifications",
-                  "docs/ko/console/external-channels",
-                  "docs/ko/console/desktop-notifications",
-                  "docs/ko/console/account",
-                  "docs/ko/console/organization-deletion"
+                "tab": "API 레퍼런스",
+                "groups": [
+                  {
+                    "group": "개요",
+                    "pages": [
+                      "api-reference/ko/introduction"
+                    ]
+                  },
+                  {
+                    "group": "인증",
+                    "pages": [
+                      "api-reference/ko/endpoint/get-auth-config",
+                      "api-reference/ko/endpoint/get-me",
+                      "api-reference/ko/endpoint/list-projects"
+                    ]
+                  },
+                  {
+                    "group": "엔드포인트",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-endpoints",
+                      "api-reference/ko/endpoint/create-endpoint",
+                      "api-reference/ko/endpoint/get-endpoint",
+                      "api-reference/ko/endpoint/patch-endpoint",
+                      "api-reference/ko/endpoint/delete-endpoint",
+                      "api-reference/ko/endpoint/start-endpoint",
+                      "api-reference/ko/endpoint/stop-endpoint",
+                      "api-reference/ko/endpoint/scale-endpoint",
+                      "api-reference/ko/endpoint/reissue-ssh-host-key",
+                      "api-reference/ko/endpoint/detach-endpoint-volume"
+                    ]
+                  },
+                  {
+                    "group": "레플리카와 로그",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-replicas",
+                      "api-reference/ko/endpoint/list-logs",
+                      "api-reference/ko/endpoint/get-log-content"
+                    ]
+                  },
+                  {
+                    "group": "작업",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-jobs",
+                      "api-reference/ko/endpoint/create-job",
+                      "api-reference/ko/endpoint/get-job",
+                      "api-reference/ko/endpoint/delete-job",
+                      "api-reference/ko/endpoint/cancel-job",
+                      "api-reference/ko/endpoint/list-job-runs",
+                      "api-reference/ko/endpoint/get-job-logs",
+                      "api-reference/ko/endpoint/get-job-usage"
+                    ]
+                  },
+                  {
+                    "group": "사용량",
+                    "pages": [
+                      "api-reference/ko/endpoint/get-usage"
+                    ]
+                  },
+                  {
+                    "group": "볼륨",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-volumes",
+                      "api-reference/ko/endpoint/create-volume",
+                      "api-reference/ko/endpoint/get-volume",
+                      "api-reference/ko/endpoint/delete-volume",
+                      "api-reference/ko/endpoint/resize-volume",
+                      "api-reference/ko/endpoint/list-volume-snapshots",
+                      "api-reference/ko/endpoint/presign-volume-file"
+                    ]
+                  },
+                  {
+                    "group": "SSH 키",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-ssh-keys",
+                      "api-reference/ko/endpoint/create-ssh-key",
+                      "api-reference/ko/endpoint/update-ssh-key",
+                      "api-reference/ko/endpoint/delete-ssh-key",
+                      "api-reference/ko/endpoint/link-ssh-key",
+                      "api-reference/ko/endpoint/unlink-ssh-key"
+                    ]
+                  },
+                  {
+                    "group": "카탈로그",
+                    "pages": [
+                      "api-reference/ko/endpoint/list-instance-types",
+                      "api-reference/ko/endpoint/list-endpoint-templates",
+                      "api-reference/ko/endpoint/get-endpoint-template"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "지원",
-                "pages": [
-                  "docs/ko/support/faq",
-                  "docs/ko/support/contact-and-feedback",
-                  "docs/ko/support/release-notes"
+                "tab": "CLI",
+                "groups": [
+                  {
+                    "group": "시작하기",
+                    "pages": [
+                        "cli/ko/overview",
+                        "cli/ko/install",
+                        "cli/ko/authentication"
+                    ]
+                  },
+                  {
+                    "group": "명령어",
+                    "pages": [
+                        "cli/ko/serve",
+                        "cli/ko/workspaces",
+                        "cli/ko/jobs",
+                        "cli/ko/volumes",
+                        "cli/ko/connect",
+                        "cli/ko/utilities"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "릴리즈 노트",
+                "groups": [
+                  {
+                    "group": "릴리즈 노트",
+                    "pages": [
+                      "release-notes/ko/index"
+                    ]
+                  }
                 ]
               }
             ]
           },
           {
-            "tab": "모델",
-            "groups": [
+            "version": "기존 AirCloud (ap-1)",
+            "tabs": [
               {
-                "group": "모델",
-                "pages": [
-                  "models/ko/index",
-                  "models/ko/qwen3-8-27b",
-                  "models/ko/qwen3-6-35b-a3b",
-                  "models/ko/qwen3-5-9b",
-                  "models/ko/qwen3-32b",
-                  "models/ko/llama3-3-70b",
-                  "models/ko/deepseek-v4-flash",
-                  "models/ko/qwen3-embedding-8b",
-                  "models/ko/qwen3-tts"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "API 레퍼런스",
-            "groups": [
-              {
-                "group": "개요",
-                "pages": [
-                  "api-reference/ko/introduction"
+                "tab": "문서",
+                "groups": [
+                  {
+                    "group": "시작하기",
+                    "pages": [
+                      "legacy/docs/ko/index",
+                      "legacy/docs/ko/get-started/quickstart",
+                      "legacy/docs/ko/get-started/concepts",
+                      "legacy/docs/ko/get-started/authentication"
+                    ]
+                  },
+                  {
+                    "group": "Air API",
+                    "pages": [
+                      "legacy/docs/ko/air-api/index",
+                      "legacy/docs/ko/air-api/models-and-playground",
+                      "legacy/docs/ko/air-api/api-usage-guide",
+                      "legacy/docs/ko/air-api/openai-compatible-api",
+                      "legacy/docs/ko/air-api/monitoring",
+                      "legacy/docs/ko/air-api/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Air Container",
+                    "pages": [
+                      "legacy/docs/ko/air-container/index",
+                      "legacy/docs/ko/air-container/deploy-a-container",
+                      "legacy/docs/ko/air-container/templates",
+                      "legacy/docs/ko/air-container/container-management",
+                      "legacy/docs/ko/air-container/autoscaling-and-scheduling",
+                      "legacy/docs/ko/air-container/monitoring",
+                      "legacy/docs/ko/air-container/log-alerts",
+                      "legacy/docs/ko/air-container/troubleshooting",
+                      {
+                        "group": "접속 및 연결",
+                        "icon": "link",
+                        "pages": [
+                          "legacy/docs/ko/air-container/access-and-connect",
+                          "legacy/docs/ko/air-container/use-web-terminal",
+                          "legacy/docs/ko/air-container/use-aircloud-cli",
+                          "legacy/docs/ko/air-container/connect-with-ssh"
+                        ]
+                      },
+                      "legacy/docs/ko/air-container/shared-storage"
+                    ]
+                  },
+                  {
+                    "group": "레퍼런스",
+                    "pages": [
+                      "legacy/docs/ko/reference/infrastructure-and-resource-types",
+                      "legacy/docs/ko/reference/container-runtime-reference",
+                      "legacy/docs/ko/reference/gpu-availability-and-limits",
+                      "legacy/docs/ko/reference/error-codes"
+                    ]
+                  },
+                  {
+                    "group": "콘솔",
+                    "pages": [
+                      "legacy/docs/ko/console/organization",
+                      "legacy/docs/ko/console/billing",
+                      "legacy/docs/ko/console/long-term-rentals",
+                      "legacy/docs/ko/console/requests",
+                      "legacy/docs/ko/console/air-assistant",
+                      "legacy/docs/ko/console/notifications",
+                      "legacy/docs/ko/console/external-channels",
+                      "legacy/docs/ko/console/desktop-notifications",
+                      "legacy/docs/ko/console/account",
+                      "legacy/docs/ko/console/organization-deletion"
+                    ]
+                  },
+                  {
+                    "group": "지원",
+                    "pages": [
+                      "legacy/docs/ko/support/faq",
+                      "legacy/docs/ko/support/contact-and-feedback",
+                      "legacy/docs/ko/support/release-notes"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "엔드포인트",
-                "pages": [
-                  "api-reference/ko/endpoint/list-endpoints",
-                  "api-reference/ko/endpoint/get-endpoint",
-                  "api-reference/ko/endpoint/start-endpoint",
-                  "api-reference/ko/endpoint/stop-endpoint",
-                  "api-reference/ko/endpoint/scale-endpoint",
-                  "api-reference/ko/endpoint/patch-endpoint"
-                ]
-              },
-              {
-                "group": "레플리카",
-                "pages": [
-                  "api-reference/ko/endpoint/list-replicas"
-                ]
-              },
-              {
-                "group": "로그",
-                "pages": [
-                  "api-reference/ko/endpoint/list-logs",
-                  "api-reference/ko/endpoint/get-log-content"
-                ]
-              },
-              {
-                "group": "인증",
-                "pages": [
-                  "api-reference/ko/endpoint/get-me"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "CLI",
-            "groups": [
-              {
-                "group": "시작하기",
-                "pages": [
-                  "cli/ko/overview",
-                  "cli/ko/install",
-                  "cli/ko/authentication"
-                ]
-              },
-              {
-                "group": "명령어",
-                "pages": [
-                  "cli/ko/serve",
-                  "cli/ko/workspaces",
-                  "cli/ko/jobs",
-                  "cli/ko/volumes",
-                  "cli/ko/connect",
-                  "cli/ko/utilities"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "릴리즈 노트",
-            "groups": [
-              {
-                "group": "릴리즈 노트",
-                "pages": [
-                  "release-notes/ko/index"
+                "tab": "API 레퍼런스",
+                "groups": [
+                  {
+                    "group": "개요",
+                    "pages": [
+                      "legacy/api-reference/ko/introduction"
+                    ]
+                  },
+                  {
+                    "group": "엔드포인트",
+                    "pages": [
+                      "legacy/api-reference/ko/endpoint/list-endpoints",
+                      "legacy/api-reference/ko/endpoint/get-endpoint",
+                      "legacy/api-reference/ko/endpoint/start-endpoint",
+                      "legacy/api-reference/ko/endpoint/stop-endpoint",
+                      "legacy/api-reference/ko/endpoint/scale-endpoint",
+                      "legacy/api-reference/ko/endpoint/patch-endpoint"
+                    ]
+                  },
+                  {
+                    "group": "레플리카",
+                    "pages": [
+                      "legacy/api-reference/ko/endpoint/list-replicas"
+                    ]
+                  },
+                  {
+                    "group": "로그",
+                    "pages": [
+                      "legacy/api-reference/ko/endpoint/list-logs",
+                      "legacy/api-reference/ko/endpoint/get-log-content"
+                    ]
+                  },
+                  {
+                    "group": "인증",
+                    "pages": [
+                      "legacy/api-reference/ko/endpoint/get-me"
+                    ]
+                  }
                 ]
               }
             ]

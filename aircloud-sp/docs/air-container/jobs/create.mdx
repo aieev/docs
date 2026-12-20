@@ -1,0 +1,134 @@
+---
+title: Create a job
+description: Enter an image and a command, pick a GPU, and create a job that runs right away.
+---
+
+A job is a run that produces a result, like model training or data processing. It stops by itself when the command finishes, and you pay only for the time it runs. Follow this page to create a job in the console and run it right away.
+
+## Before you begin
+
+- **Decide on the image and the command.** The image must be built for linux/amd64 to run on AirCloud machines.
+- **You need a volume to keep result files.** The job form can only attach a volume that already exists. If you don't have one, create it first in [Create and attach volumes](/docs/storage/volumes).
+- Prepaid organizations need **a balance above 0 C** to run a job. Add credits in [Credits and billing](/docs/console/billing).
+- You need permission to run jobs in the project. Check it in [Members and permissions](/docs/console/members).
+
+## Create and run a job
+
+<Steps>
+  <Step title="Open the job form">
+    In your project, open **Jobs** and click **Create Job**. The form has three sections: **Image**, **GPU**, and **Review settings**.
+  </Step>
+  <Step title="Enter the image and command">
+    Enter the image to run in **Container image**. Docker Hub images work without a domain.
+
+    ```text
+    pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+    ```
+
+    Once you enter an image, the console reads details such as its size, platforms, and default command and shows them in a card. If there's no linux/amd64 image, you see a warning.
+
+    For a private image, click **Private image? Add credentials** and enter the registry and credentials. You can use Docker Hub, AWS Elastic Container Registry (ECR), GitHub Container Registry, and GCP Artifact Registry. ECR and GCP Artifact Registry also need a region.
+
+    In **Command**, enter what to run inside the container. You can write several lines, and the command runs in a shell (`/bin/sh -c`).
+
+    ```bash
+    python train.py --epochs 10
+    ```
+  </Step>
+  <Step title="Pick a GPU">
+    In the **GPU** section, pick the GPU to run the job on. Each GPU shows its hourly price and how many are free.
+
+    You can pick a GPU that has nothing free right now. The job then waits in line. It runs if a machine frees up within 15 minutes and fails otherwise. Waiting isn't charged. If you only want to hear when one frees up, click **Just notify me when it frees up**.
+  </Step>
+  <Step title="Review settings">
+    **Review settings** is filled with defaults. Click **Change** only on the items you want to change. Defaults and limits for each item are listed in [Settings](#settings) below.
+
+    To keep result files, turn on **Attach a volume** under **Results** and pick a volume and a mount path.
+  </Step>
+  <Step title="Check the cost and create">
+    In the **Summary** panel on the right, check your settings and the **Estimated cost** for 10 minutes, 1 hour, and 1 day. If you set a time limit, the most it can cost is shown too.
+
+    Click **Create and run** to create the job and run it right away. If nothing is free on the GPU you picked, the button changes to **Create and queue**.
+
+    To run it later, click **Create without running**. The job stays in the Ready state, and you can start it later or schedule it with [Scheduled runs](/docs/air-container/jobs/schedules).
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: job-create-form | /console/projects/:id/jobs/create | 이미지 주소와 실행 명령을 적고 GPU를 고른 상태에서 오른쪽 요약 칸의 예상 비용까지 보이게 */}
+<Frame>
+  <img src="/images/console/en/job-create-form.webp" alt="Create job screen with image address, command, GPU and estimated cost" />
+</Frame>
+
+## Check the result
+
+Once the job is created, you can follow it on the job detail page. The status usually moves through **Queued** → **Waiting for resources** → **Starting** → **Running**, and ends as **Succeeded** or **Failed** when the command finishes.
+
+For what each status means, how to read logs and metrics, and what to do when a run fails, see [Check runs](/docs/air-container/jobs/runs).
+
+## Settings
+
+| Item | Default | Description |
+|---|---|---|
+| Results | Not attached | Turn on **Attach a volume** to mount the volume you pick at **Mount path** (default `/workspace`). Without a volume, files written inside the container are gone when the run ends. |
+| Environment variables | None | Values the container gets when it starts. Put secrets such as tokens here too. You can paste `.env` content. Up to 100 variables and 32 KiB in total. |
+| Name | Empty | Shown in lists and notifications. If empty, the start of the job ID is shown. Up to 100 characters. |
+| Tags | None | Used to organize and filter jobs. Up to 20 tags, 30 characters each. |
+| Advanced › Run › Working directory | The image's `WORKDIR` | The folder the command starts in. Use an absolute path. |
+| Advanced › Run limits › Max retries | None | Reruns a failed run 0 to 10 times. Runs you stop yourself aren't retried. Retried runs are billed too. |
+| Advanced › Run limits › Time limit | None | Stops an attempt that runs past this many seconds. Enter 60 or more. |
+| Advanced › Placement › Shared memory (/dev/shm) | Half of the machine's memory | Available after you pick a GPU. Change it only for workloads that use a lot of shared memory, like PyTorch DataLoader. |
+
+<Tip>
+To run code on the volume with a relative path like `python train.py`, set **Working directory** to the volume's mount path. Attaching a volume doesn't change the working directory by itself.
+</Tip>
+
+## Pricing
+
+- Jobs are **billed in 10-minute units (10 minutes minimum)**. Billing stops when the command finishes.
+- Waiting for a GPU isn't charged, and neither is a run that fails because no GPU freed up within 15 minutes.
+- Retried runs are billed too.
+
+See per-GPU prices in [GPUs and pricing](/docs/reference/gpu-and-pricing).
+
+## Create from a workspace release
+
+You can run a release made in a workspace as a job. A release is a frozen copy of a workspace's current code and packages. To make one, see [Create a release](/docs/air-container/workspaces/releases).
+
+<Steps>
+  <Step title="Choose a release">
+    In the **Image** section of the job form, select **Workspace release** and choose the release to run. Only ready releases are shown.
+  </Step>
+  <Step title="Choose what to run">
+    Under **Run**, select **Command** or **Notebook**.
+
+    - **Command**: runs in a shell in `/workspace`. For example: `python train.py`
+    - **Notebook**: enter the path of an `.ipynb` file inside `/workspace`. The notebook runs top to bottom, and the executed notebook is kept on the result volume at `/data/runs/(Job ID)/`. A notebook needs a result volume.
+  </Step>
+  <Step title="Attach an output volume and run">
+    To keep results, turn on **Attach an output volume** and pick a volume. It's mounted at `/data/runs`. Pick a GPU and click **Create and run**.
+  </Step>
+</Steps>
+
+A job made from a release differs in these ways:
+
+- `/workspace` is a copy of the release, so changed files are gone when the job ends. Write anything you want to keep to `/data/runs`.
+- It runs as soon as it's created. You can't set retries, tags, or a working directory.
+- If you leave the name empty, it's named `<release name>-job`.
+
+## Create with the CLI or API
+
+You can also create the same job from a terminal or from code.
+
+- In the job form, click **View API request** to see a request body with your current settings. Send this body to `POST /external/api/v1/jobs` with a personal token to create the same job. See the [API reference](/api-reference/introduction) for details.
+- With the CLI, use `aircloud jobs submit`.
+
+```bash
+aircloud jobs submit \
+  --name resnet-baseline \
+  --instance-type "<GPU name>" \
+  --image pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime \
+  --follow \
+  -- python train.py --epochs 10
+```
+
+See all options in [CLI commands](/docs/cli/commands).

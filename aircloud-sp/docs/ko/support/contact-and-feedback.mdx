@@ -1,148 +1,86 @@
 ---
-title: "문의 및 피드백"
-description: "AirCloud를 불편없이 이용할 수 있도록 도와드립니다. "
+title: "문의와 피드백"
+sidebarTitle: "문의와 피드백"
+description: "콘솔에서 요청이나 피드백을 보내거나, 전담팀과 커뮤니티에 문의할 수 있어요."
 icon: "mail"
 ---
 
-AirCloud 사용 중 도움이 필요하거나, 기술 문의 또는 모델 요청이 필요한 경우 아래 채널을 통해 문의할 수 있습니다.
+필요한 GPU나 템플릿은 콘솔에서 바로 요청하고, 쓰다가 막히면 전담팀이나 커뮤니티에 물어볼 수 있어요. 상황에 맞는 곳을 골라 주세요.
 
-<div onClick={openSearch} style={{ cursor: "pointer" }}>
-  <Card title="문서에 질문하기" icon="message-circle-question">
-    저희 문서로 훈련된 AI 어시스턴트에게 질문하세요.
+<Columns cols={3}>
+  <Card title="Air Assistant에 묻기" icon="bot-message-square" href="/docs/ko/console/air-assistant">
+    콘솔 머리의 **Air Assistant**에서 사용법과 내 리소스를 물어보고, 전담팀에 바로 문의할 수 있어요.
   </Card>
-</div>
-
-<Card title="콘솔에서 Air Assistant에게 묻기" icon="bot-message-square" href="/docs/ko/console/air-assistant">
-  콘솔 안에서 사용법과 내 계정 정보(GPU, 엔드포인트, 사용량, 크레딧)를 자연어로 바로 확인할 수 있습니다.
-</Card>
-
-<Card title="채널에 메시지 보내기" icon="message-circle-question-mark" href="https://www.aieev.com/ko/contact">
-  Contact us 페이지로 문의사항을 전달해주세요.
-</Card>
-
-도입 상담 및 기술 지원이 필요한 경우 아래로 연락해 주세요.
-
-<Columns cols={2}>
-  <Column>
-    <Card title="김현경 매니저" icon="mail" href="mailto:hk.kim@aieev.com">
-      궁금한 점이 있으시면 \
-      [hk.kim@aieev.com](mailto:hk.kim@aieev.com)으로 이메일을 보내주세요.
-    </Card>
-  </Column>
-  <Column>
-    <Card title="박병수 매니저" icon="mail" href="mailto:bspark@aieev.com">
-      개발 관련 문의사항이 있으시면\
-      [bspark@aieev.com](mailto:bspark@aieev.com)으로 이메일을 보내주세요.
-    </Card>
-  </Column>
+  <Card title="Discord 커뮤니티" icon="message-circle" href="https://discord.gg/g2WPmAYVkj">
+    다른 사용자, AirCloud 팀과 이야기할 수 있어요.
+  </Card>
+  <Card title="문의 페이지" icon="mail" href="https://www.aieev.com/contact">
+    도입 상담이나 계약 문의를 남길 수 있어요.
+  </Card>
 </Columns>
 
-## 콘솔에서 바로 요청하기
+## 콘솔에서 요청하기
 
-제품 관련 요청은 콘솔이 가장 빠릅니다. 필요한 정보가 함께 기록되고, **요청 내역** 페이지에서 답변까지 확인할 수 있습니다.
+GPU, 템플릿, 한도처럼 필요한 자원은 콘솔에서 요청해 주세요. 보낸 요청은 **요청 내역**의 **요청** 탭에 모이고, 같은 조직 구성원이 보낸 요청도 함께 보여요. 처리되면 알림이 와요.
 
 | 필요한 것 | 요청하는 곳 |
-| :-- | :-- |
-| 품절된 GPU | GPU 선택 화면에서 대기 신청 |
-| 제공하지 않는 GPU 모델 | GPU 선택 화면의 **GPU 요청** |
-| 템플릿에 없는 프레임워크·이미지 | 템플릿 선택 화면의 **템플릿 요청** |
-| Air API에서 쓸 모델 | Air API 모델 목록의 **모델 요청** |
-| 더 많은 레플리카 | 레플리카 설정의 **한도 증가 요청** |
-| 장기 임대 | 장기 임대 화면의 **임대 문의** |
+|---|---|
+| 목록에 없는 GPU | GPU 고르기 화면의 **찾는 GPU가 없나요?**, 또는 **요청 내역**의 **새 요청** |
+| 지금 자리가 없는 GPU | 만들기 화면의 **대기 신청하기** |
+| 더 많은 레플리카 | 한도가 모자랄 때 나오는 **한도 늘리기 요청** |
+| 목록에 없는 템플릿 | 템플릿 목록의 **원하는 템플릿이 없나요?**, 또는 **새 요청** |
+| GPU 장기 임대 | 장기 임대 화면의 **임대 문의**, 또는 **새 요청** |
+| 조직 삭제나 탈퇴 | 조직 삭제 창의 **문의 남기기** |
 
-요청이 어떻게 처리되고 답변되는지는 [요청과 대기 신청](/docs/ko/console/requests)을 참고하세요.
+요청 상태는 **접수됨**, **승인됨**, **반영 완료**, **반려됨**, **취소됨** 중 하나로 보여요. 자세한 내용은 [요청 내역](/docs/ko/console/requests)을 봐 주세요.
 
-## 어떤 내용을 문의할 수 있나요?
+## 피드백 보내기
 
-- Air API 사용 방법
-- Air Container 배포 문제
-- 모델 추가 요청
-- 도입 및 기술 상담
-- 온보딩 및 조직 설정 관련 문의
-- 기타 기술 문의
+불편한 점이나 바라는 기능을 알려 주세요.
 
-## 문의 시 함께 보내면 좋은 정보
+<Steps>
+  <Step title="피드백 창 열기">
+    콘솔 머리의 **도움말** 메뉴에서 **피드백 보내기**를 눌러 주세요.
+  </Step>
+  <Step title="내용 쓰고 보내기">
+    5,000자까지 쓸 수 있어요.
+  </Step>
+  <Step title="답변 확인하기">
+    보낸 피드백과 답변은 **요청 내역**의 **내 피드백** 탭에서 볼 수 있어요. 답변이 달리면 **답변 완료**가 붙어요.
+  </Step>
+</Steps>
 
-아래 정보를 함께 전달하면 더 빠르게 확인할 수 있습니다.
+## 전담팀에 문의하기
 
-- Organization 또는 Project 이름
-- 사용 중인 기능 (예: Air API, Air Container)
-- 발생한 문제 상황
-- 재현 단계
-- 화면 캡처 또는 로그 정보 (가능 시)
-- 모델 요청의 경우, 필요한 모델명, 예상 사용 목적, 요청 규모 또는 트래픽 특성, 원하는 응답 속도 또는 운영 형태를 추가로 보내주시면 좋습니다. 
+Air Assistant에서 AirCloud 전담팀에 바로 문의할 수 있어요.
 
-## 자주 발생하는 HTTP 오류
+<Steps>
+  <Step title="Air Assistant 열기">
+    콘솔 머리의 **Air Assistant**를 눌러 주세요.
+  </Step>
+  <Step title="문의 창 열기">
+    **도움이 필요하신가요?**에서 **AirCloud 전담팀에 이슈 전달하기**나 **전담팀에 직접 문의하기**를 눌러 주세요.
+  </Step>
+  <Step title="내용 쓰고 보내기">
+    문의 내용을 써 주세요. **최근 대화 함께 전달**을 켜면 Air Assistant와 나눈 최근 대화 30개까지 함께 가요. 계정 이메일은 늘 함께 전달돼요.
+  </Step>
+</Steps>
 
-실제 사용자 사용 과정 중 자주 발생하는 문제 사례와 해결 방법입니다. 아래를 확인하여 순서대로 처리할 수 있습니다.
+<Warning>
+비밀번호와 API 키는 문의 내용에 넣지 말아 주세요.
+</Warning>
 
-<AccordionGroup>
-  <Accordion title="401 Unauthorized">
-    인증 실패의 경우, API 키 또는 접근 권한 정보를 다시 확인해 주세요.
-  </Accordion>
+Air Assistant를 쓸 수 없을 때는 [문의 페이지](https://www.aieev.com/contact)를 이용해 주세요.
 
-  <Accordion title="404 Not Found">
-    요청한 컨테이너 ID 또는 엔드포인트 경로가 잘못된 경우입니다. 컨테이너 ID 또는 라우트를 다시 확인해 주세요.
-  </Accordion>
+## 문의할 때 함께 보낼 정보
 
-  <Accordion title="500 Internal Server Error">
-    내부 서버 오류가 발생할 경우, 잠시 후 다시 시도하거나 AirCloud 지원팀([**contact@aieev.com**](mailto:contact@aieev.com))으로 문의해 주세요.
+아래 정보를 함께 보내 주시면 더 빨리 확인할 수 있어요.
 
-    ## [**​**](https://docs.aieev.com/docs/ko/support#%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0)
-  </Accordion>
-</AccordionGroup>
+- 조직 이름과 프로젝트 이름
+- 문제가 생긴 대상의 ID(서브, 워크스페이스, 작업, 볼륨)
+- 오류 응답의 `trace_id`, 또는 응답 헤더 `x-request-id`
+- 문제가 생긴 시각
+- 화면에 나온 오류 문구나 로그
+- 문제를 다시 만들 수 있는 순서
 
-## 문제 해결
-
-실제 사용자 사용 과정 중 자주 발생하는 문제 사례와 해결 방법입니다. 아래를 확인하여 순서대로 처리할 수 있습니다.
-
-<AccordionGroup>
-  <Accordion title="[A]. API 키 인증 실패시">
-    - 증상: API 요청 인증에 실패함
-    - 원인: 만료되었거나 잘못된 API 키 사용
-    - 해결 방법:
-      - API 키가 유효한지 확인합니다 (만료 여부 확인)
-      - AirCloud 대시보드에서 새로운 API 키를 발급받아 사용
-  </Accordion>
-
-  <Accordion title="[B]. GPU 할당 오류 발생시">
-    - 증상: 컨테이너 시작 시 GPU가 감지되지 않음
-    - 원인: 노드 불안정성 또는 드라이버 불일치
-    - 해결 방법:
-      - 새로운 인스턴스로 재배포
-      - 사용 중인 컨테이너 런타임과 드라이버의 호환성 확인
-  </Accordion>
-
-  <Accordion title="[C]. 네트워크 연결 실패">
-    - 증상: 컨테이너가 외부 엔드포인트에 연결하지 못함
-    - 원인: 포트 설정 오류, DNS 문제, 방화벽 차단
-    - 해결 방법:
-      - 컨테이너가 올바른 포트를 노출하고 서비스가 수신 중인지 확인
-      - 컨테이너 내부에서 curl 명령어로 외부 연결 테스트
-      - 보안 그룹 설정에서 아웃바운드 트래픽이 차단되지 않았는지 확인
-  </Accordion>
-
-  <Accordion title="[D]. 헬스 체크 실패 / 초기화 단계에서의 멈춤">
-    - 증상: 배포가 헬스 체크 단계에서 멈춤
-    - 원인: /health 경로에서 HTTP 200 OK 응답을 반환하지 않음
-    - 해결 방법:
-      - 올바른 헬스 체크 url 및 포트가 노출되어 있는지 확인
-      - 로그를 확인하여 에러 메시지나 모델 로딩 지연 여부 파악
-  </Accordion>
-
-  <Accordion title="[E]. 오토스케일링 미작동">
-    - 증상: 높은 부하에도 불구하고 확장이 발생하지 않음
-    - 원인: 스케일링 임계값이 너무 높거나, 레플리카 상태가 비정상
-    - 해결 방법:
-      - CPU 임계값, 지연 시간 등 오토스케일링 파라미터 조정
-      - 모든 레플리카가 헬스 체크를 정상 통과하는지 확인
-  </Accordion>
-
-  <Accordion title="[F]. 502/503 게이트웨이 오류">
-    - 증상: API 응답이 서버 오류(502/503)를 반환
-    - 원인: 애플리케이션이 예상 포트에 바인딩되지 않았거나 시작 중 충돌 발생
-    - 해결 방법:
-      - 서비스가 `0.0.0.0:<PORT>`에 정상적으로 실행 중인지 확인
-      - 모델 로딩 시간이 길 경우 헬스 체크 타임아웃을 늘려서 설정
-  </Accordion>
-</AccordionGroup>
+오류 코드의 뜻은 [오류 코드](/docs/ko/reference/error-codes)에서 먼저 확인해 보세요.

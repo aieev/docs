@@ -1,0 +1,88 @@
+---
+title: Scheduled runs
+description: Set a schedule that starts a new run of a job with the same settings at set times.
+---
+
+With a schedule, a job starts a new run with the same settings at set times. Use it to retrain a model every morning or process data every few hours.
+
+## Before you begin
+
+- A schedule **uses the original job's settings as they are**. Create a job with the settings you want first. If you don't need to run it now, create it with **Create without running**. See [Create a job](/docs/air-container/jobs/create).
+- You need permission to run jobs in the project.
+
+## Add a schedule
+
+<Steps>
+  <Step title="Open the schedule dialog">
+    On the job detail page, open the **Schedules** tab and click **Add schedule**. You can also click **More** on the job's row in the list and select **Add schedule**.
+  </Step>
+  <Step title="Enter a name">
+    In **Name**, enter a name that tells the schedule apart. For example: Daily morning training
+  </Step>
+  <Step title="Set the schedule">
+    In **Schedule (cron)**, enter a cron expression. A cron expression has five fields: minute, hour, day, month, weekday. Common examples are in [Cron examples](#cron-examples) below.
+
+    The minimum interval is 10 minutes. Billing uses 10-minute clock intervals, so start on the hour or on a 10-minute mark.
+  </Step>
+  <Step title="Choose a time zone">
+    In **Time zone**, choose the time zone to read the cron expression in. The default is `Asia/Seoul`. You can use IANA time zone names such as `UTC` and `America/New_York`.
+  </Step>
+  <Step title="Add it">
+    To start the schedule right away, leave **Turn on right away** on. It's on by default. Click **Add** to create the schedule, and the card shows the next run times.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: job-schedule-dialog | /console/projects/:id/jobs/:jobId/schedules | 정기 실행 추가 창에 이름, 실행 주기 (cron), 시간대를 채운 상태 */}
+<Frame>
+  <img src="/images/console/en/job-schedule-dialog.webp" alt="Add schedule dialog with name, cron schedule and time zone" />
+</Frame>
+
+## Cron examples
+
+| Cron expression | Runs at |
+|---|---|
+| `0 9 * * 1-5` | 9:00 AM, Monday through Friday |
+| `0 0 * * *` | Midnight every day |
+| `0 */2 * * *` | On the hour, every 2 hours |
+| `*/30 * * * *` | Every 30 minutes |
+| `0 8-18 * * 1-5` | On the hour from 8 AM to 6 PM on weekdays |
+
+The weekday field uses 0 through 6, and Sunday is 0.
+
+## How schedules run
+
+- **A slot is skipped while the previous one is still running.** If a run this schedule started hasn't finished, no new run starts at the next scheduled time.
+- **Missed slots are skipped too.** If a slot is more than 5 minutes late, it doesn't run and the schedule waits for the next time.
+- **Manual runs aren't blocked.** Even with a schedule running, **Run now** starts another run.
+- Runs started by a schedule are marked **Scheduled** in the run history.
+- Each run is billed like a manual run, in 10-minute units (10 minutes minimum).
+- If a run fails, you get a notification and an email, per your notification settings.
+
+## Check a schedule
+
+The schedule card on the **Schedules** tab shows:
+
+| Item | What it shows |
+|---|---|
+| On / Off | Whether the schedule is running. Use the switch to turn it on or off. |
+| Next run | The upcoming run times. A schedule that's off shows **Would run at (if turned on)**. |
+| Last run | The last run this schedule started. Open it with **View the last run it started**. |
+| Last skipped | The last skipped slot and why: **Previous run still in progress** or **Missed the scheduled time**. |
+| Runs | How many runs this schedule has started. |
+
+The run history column in the job list also shows the next run time, and a schedule that's off shows as **Schedule off**.
+
+## Change a schedule
+
+- **Turn it on or off**: click the switch on the schedule card. Nothing runs while it's off.
+- **Edit it**: when you edit a schedule, you can change its name, cron expression, and time zone.
+- **Change run settings**: you can't change settings such as the image or GPU from a schedule. Duplicate the original job with **Duplicate and edit**, then add a schedule to the new job.
+- **Delete it**: runs already started are kept when you delete a schedule.
+
+<Note>
+If the person who created the schedule loses permission to run jobs in the project, the schedule turns off by itself. When someone with permission turns it back on, it runs as that person.
+</Note>
+
+## Delete a job that has a schedule
+
+You can't delete a job that's the source of a schedule. Delete the schedule first, then delete the job. To delete a run, see [Check runs](/docs/air-container/jobs/runs#delete-a-run).

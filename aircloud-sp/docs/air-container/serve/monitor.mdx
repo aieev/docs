@@ -1,0 +1,108 @@
+---
+title: Status and logs
+description: Check a serve's status, replicas, metrics, and logs, and find out why a deployment failed.
+---
+
+On the serve detail page, you can check whether the serve is taking requests properly, how many replicas are running, and what it logs. You also use it to find the cause when a deployment fails or responses look wrong.
+
+## Read the status
+
+The serve list and detail page show the serve's status as a badge.
+
+| Status | Meaning | Requests |
+|---|---|---|
+| Stopped | It's off. No replicas are running, and nothing is charged. | Not taken |
+| Starting | Getting machines and bringing up replicas. | Taken by replicas as soon as they're ready |
+| Running | Replicas are taking requests. | Taken |
+| Updating | Settings are being changed. | Still taken |
+| Stopping | Replicas are being cleaned up. Billing stops once that's done. | Not taken |
+| Deployment failed | Replicas couldn't start. | Not taken |
+| Unhealthy | Some replicas are failing health checks. Responses may be slow or fail. | Partly or not taken |
+
+The **In progress** chip in the serve list groups serves that are starting, updating, or stopping. For status values used by the API and CLI, see [Status values](/docs/reference/status).
+
+## Check the current state on the overview
+
+When you open a serve, the **Overview** tab comes first. The card at the top tells you the current situation.
+
+- **Stopped**: shows the endpoint address, the estimated cost, and how many machines with the chosen GPU are free. Click **Start container** to start it.
+- **Starting**: shows which of three steps it's on: allocating resources, starting replicas, and checking readiness. Click **View live logs** to watch the startup logs. If it waits a long time because nothing is free, try **Clone with another GPU**. The GPU can't be changed after creation.
+- **Running**: shows the endpoint address, an example request, the request count and error rate for the last hour, and the cost.
+- **Deployment failed**, **Unhealthy**: shows the cause and what to do. See [Find why a deployment failed](#find-why-a-deployment-failed) below.
+
+Below the card, you can see:
+
+- **Replicas**: each replica's name, status, GPU usage, CPU, memory, and uptime, with a link to its logs.
+- **Extra ports** and **IP allowlist**: the addresses of listed ports and the allowed IP ranges. See [Call a serve](/docs/air-container/serve/call) for details.
+- **Configuration**: current settings such as the image, GPU, replicas, and auth mode.
+
+{/* SCREENSHOT: serve-detail-overview | /console/projects/:id/services/:serviceId | 실행 중인 서브의 상태 카드와 레플리카 표가 함께 보이게 */}
+<Frame>
+  <img src="/images/console/en/serve-detail-overview.webp" alt="Overview of a running serve with the status card and replica table" />
+</Frame>
+
+## View metrics
+
+On the **Metrics** tab, you can see the serve's traffic and resource usage. Choose a range of 1 hour, 6 hours, 24 hours, 7 days, 30 days, or since deployment. The default is 24 hours.
+
+| Section | What it shows |
+|---|---|
+| Summary | Replicas, requests, error rate (share of 5xx responses), p90 latency, and average GPU utilization |
+| Replicas | How the replica count changed over time |
+| Traffic | How requests came in over time |
+| Resources | Resource usage per replica |
+
+When you set the autoscaling trigger, it helps to watch GPU utilization and p90 latency together. See [Replicas and scaling](/docs/air-container/serve/scaling#choose-the-scale-up-trigger) for details.
+
+## View logs
+
+On the **Logs** tab, you can see logs per replica.
+
+<Steps>
+  <Step title="Pick a replica">
+    Pick a replica from the list on the left. Replicas that are up show as **running**, and replicas that are gone show as **stopped**. A replica that never logged a line shows **no logs**.
+  </Step>
+  <Step title="Search and filter">
+    Use the tools at the top to find the lines you want.
+
+    - **Live**: new lines appear as they're written. Pause it to stop showing new lines, and resume to load what you missed.
+    - **Search by keyword**, **Search by RegEx**: find lines by text or regular expression.
+    - **Time Range**: set a start and end time.
+    - **Log Level**: choose from Debug, Info, Warning, and Error.
+    - **Log Source**: choose Standard Output (stdout) or Standard Error (stderr).
+  </Step>
+  <Step title="Change view options">
+    Under **View Options**, turn **Show Timestamp**, **Show Raw Data**, **Hide Health Checks & Metrics**, **Word Wrap**, and **Follow latest logs** on or off.
+  </Step>
+  <Step title="Download">
+    Download the logs you're viewing with **Download**, or logs from every replica with **Download all**.
+  </Step>
+</Steps>
+
+Logs have these limits:
+
+- Only the last 7 days of logs are shown.
+- The view holds up to 50,000 lines. Older lines aren't loaded and are left out of downloads.
+
+To get notified when certain text appears, click **Log alerts** and create a rule. See [Log alerts](/docs/air-container/serve/log-alerts).
+
+### When you don't see logs
+
+- If you see "No logs yet", your app hasn't written anything yet. New lines show up as soon as they're written.
+- AirCloud adds the `PYTHONUNBUFFERED=1` environment variable to serves by default, so `print` output from Python apps shows up right away. If you set a variable with the same name yourself, your value wins.
+- If an app in another language buffers its output, logs may show up late or go missing. Turn off output buffering or flush after each line.
+
+## Find why a deployment failed
+
+When a serve shows **Deployment failed** or **Unhealthy**, the overview card shows the cause and what to do. Click the error icon (**Error Details**) next to the status badge at the top of the detail page to see the cause and the raw message in the **Deployment Error Details** dialog.
+
+Common causes:
+
+| Cause | What to do |
+|---|---|
+| The image couldn't be pulled. | Check the image name for typos and, for a private image, the credentials. Fix them on the **Settings** tab, then start again. |
+| It didn't pass the health check. | Check that the app takes requests on the **Port** and that the **Health check path** returns 200. For serves that download large models, raise the **Readiness timeout**. |
+| The container exited unexpectedly. | Check the last log lines before it exited on the **Logs** tab. If it ran out of memory, clone it with a larger GPU. |
+| It's waiting for a free machine. | It deploys automatically once a machine is free. If it takes long, try **Clone with another GPU**. |
+
+If it keeps failing to start, it stops retrying. Fix the cause, then start it again. See the full list in [Error codes](/docs/reference/error-codes) and common problems in [Troubleshooting](/docs/air-container/troubleshooting).

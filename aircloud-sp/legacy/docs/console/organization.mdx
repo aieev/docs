@@ -1,0 +1,202 @@
+---
+title: "Organization Management"
+icon: "building"
+description: "Manage members, usage, long-term rentals, and organization settings"
+---
+
+<Warning>
+  This page is for the **current AirCloud (ap-1)** at `ap-1.aieev.cloud:3000`. For the new AirCloud, switch the version at the bottom of the sidebar.
+</Warning>
+
+An **Organization** is the top-level management unit in AirCloud. Members, Projects, usage, and billing are all managed at the Organization level.
+
+<Card title="Best Practices for Managing Your Organization" type="tip">
+  - Create separate Projects for **API testing** and **production workloads**.
+  - Define member roles and project access permissions to keep your organization secure.
+  - Regularly review usage and billing to avoid unexpected costs.
+  - Verify your available credits and billing status before deploying workloads.
+</Card>
+
+## Invite Members
+
+You can invite members to your Organization and assign roles. Permissions are determined by each member's assigned role.
+
+![Member Eng](/images/member-eng.png)
+
+| Role | Description |
+| :-- | :-- |
+| **Owner** | Full administrative access to the Organization, including member management, billing, credits, and creating or deleting Projects. |
+| **Member** | Can access assigned Projects and use AirCloud services, but cannot modify Organization settings or access billing features. |
+
+To invite a member:
+
+1. Open the **Members** tab in the Organization page.
+2. Click **\+ Invite** in the upper-right corner.
+
+![Invite Members](/docs/images/quickstart/quickstart-invite-team.png)
+
+Then complete the following steps:
+
+1. **Email Address** — Enter the email address of the member to invite. Multiple email addresses can be entered, separated by commas.
+2. **Role** — Select either **Owner** or **Member**.
+3. **Project Access** — Choose which Projects the member can access. You can grant access to all Projects or select individual Projects.
+4. **Send Invitation** — Click **Invite** to send an invitation email.
+
+<Card title="Before Inviting Members" type="warning">
+  - **Each AirCloud account can belong to only one Organization.** Members who already belong to another Organization cannot be invited.
+  - The invited user must register using the same email address that received the invitation.
+  - If the invited user is already signed in to another account, they should sign out before accepting the invitation to avoid authentication issues.
+</Card>
+
+## Usage Management
+
+### Usage
+
+![Image](/images/image-21.png)
+
+The **Usage** page provides an overview of your Organization's spending over time. Container and API usage is measured every 10 minutes; actual credit deductions are available on the **Settlement** tab.
+
+#### View Options
+
+Expand **Options** at the top of the page to configure the following:
+
+| Option | Description |
+| :-- | :-- |
+| **Date Range** | Set a custom start and end date, or pick a preset — **Today, 7D, 1M, 3M, 6M, 1Y, or All time**. |
+| **Granularity** | Aggregate the chart and table by **Daily** or **Monthly**. |
+| **Service** | Filter by **All**, **Air Container**, or **Air API**. |
+| **Unused Items** | Choose whether to **Include** or **Exclude** items with no usage in the results. |
+
+#### Summary Cards
+
+| Card | Description |
+| :-- | :-- |
+| **TOTAL SPEND** | Total spend across the selected period. |
+| **ON DEMAND** | Cost from on-demand GPU usage. |
+| **RESERVED** | Cost from long-term rental usage. |
+| **API CALL** | Cost from Air API calls. |
+
+#### Usage Trend
+
+The chart displays Air Container and Air API usage cost, excluding RESERVED cost. The table below breaks down usage by Organization for each day (or month) in the selected range.
+
+### Settlement
+
+![Image](/images/image-22.png)
+
+The **Settlement** page records the credits actually **deducted or credited** to your Organization. While Usage shows cost measured every 10 minutes, Settlement reflects how that usage was actually billed.
+
+#### View Options
+
+| Option | Description |
+| :-- | :-- |
+| **Date Range** | Set a custom start and end date, or use a preset (Today, 7D, 1M, 3M, 6M, 1Y, All time). |
+| **View Unit** | Choose **Organization**, **Project**, or **Container**. Selecting Project or Container reveals a tag list to filter down to specific items. |
+| **Unused Items** | Choose whether to **Include** or **Exclude** items with no usage. |
+| **Usage Type** | Options depend on the selected View Unit<br /><br />\* **Organization**: Reserved / On Demand / API Call<br />\* **Project**: On Demand / API Call<br />\* **Container**: On Demand. |
+| **Transaction Type** | Filter by **All**, **Deposit**, or **Withdrawal**. |
+
+<Tip>
+  To see how much a specific container cost, set **View Unit** to **Container**. Deleted containers are included, which is useful for historical cost analysis.
+</Tip>
+
+#### Aggregate View vs. Item View
+
+Use the toggle in the upper-right to switch between two ways of viewing Settlement data.
+
+| View | Description |
+| :-- | :-- |
+| **Aggregate View** | Groups transactions by type — RESERVED, ON DEMAND, and API CALL. Each group is collapsible and includes a totals row. |
+| **Item View** | Lists individual transactions recorded at 10-minute intervals. Each row can be expanded to show detailed billing information. |
+
+**Aggregate View columns**
+
+| Group | Columns |
+| :-- | :-- |
+| **RESERVED** | Payment Date, GPU Model, Quantity, Applied Period, Amount, Status |
+| **ON DEMAND** | Organization, GPU Type, Usage Time, Amount |
+| **API CALL** | Organization, Model, Calls, Tokens, Amount |
+
+**Item View columns**
+
+| Column | Description |
+| :-- | :-- |
+| **Payment Date** | Time the transaction was deducted or credited. |
+| **Type** | Transaction type (Deposit or Withdrawal). |
+| **Usage Type** | Billing type, such as On Demand, Reserved, or API Call. |
+| **Interval** | Billing period for the transaction (for example, `2026-07-22 11:20:00 ~ 2026-07-22 11:30:00`). |
+| **Credits** | Credits deducted or granted for the interval. |
+
+Click the chevron on a row to expand its detail and see the fields below.
+
+![Image](/images/image-23.png)
+
+| Detail Field | Description |
+| :-- | :-- |
+| **GPU** | GPU model used. |
+| **Interval** | The 10-minute billing interval. |
+| **Hourly Rate** | Hourly rate for the GPU. |
+| **Job Type** | Workload type (for example, `SERVE_REPLICA`). |
+| **Amount** | Credits deducted for the interval. |
+| **Raw Description** | Original description recorded by the billing system. |
+
+#### Export Settlement Data
+
+Click **Export** in the upper-right corner to download the filtered Settlement data.
+
+You can configure:
+
+- **Date Range**
+- **Columns** (including custom column order)
+- **File Format** (`CSV`, `JSON`, or `TXT`)
+
+<Info>
+  Exporting a large number of transactions may take several minutes.
+</Info>
+
+## Long-term Rentals
+
+A **long-term rental** secures the GPUs you use regularly for a fixed term, starting from **one month**. While a rental is running, containers on the same GPU are already paid for up to the rented quantity, so no usage charges are added on top, and longer terms come with a lower hourly rate.
+
+Rentals belong to the Organization and are shared across all its Projects. Manage them from **Organization → Long-term Rentals**.
+
+<Card title="Long-term Rentals" icon="calendar-clock" href="/legacy/docs/console/long-term-rentals" arrow="true">
+  Terms, discounts, payment, status, cancellation, and how a rental applies to your containers.
+</Card>
+
+## Organization Settings
+
+The **Organization Settings** page allows Organization Owners to manage basic organization information, billing methods, and payment methods.
+
+Changes take effect only after clicking **Save**.
+
+| Field | Description |
+| :-- | :-- |
+| **Organization Name** | Name used to identify the Organization. |
+| **Description** | Brief description of the Organization. |
+| **Billing Method** | Prepaid or Postpaid. |
+| **Payment Method** | Registered payment method used for credits or invoices. |
+| **Organization ID** | Unique identifier assigned when the Organization is created. This value cannot be changed. |
+
+AirCloud uses a **prepaid** billing model by default. **Postpaid** billing is available for selected enterprise customers.
+
+| Billing Method | Description |
+| :-- | :-- |
+| **Prepaid** | Purchase credits in advance and consume them based on usage. |
+| **Postpaid** | Use the service first and receive an invoice according to the billing cycle. |
+
+For Postpaid billing, available credits are consumed first. Once the balance becomes negative, usage continues to accumulate as a negative balance. At the end of each month, an invoice is automatically generated for the outstanding amount. After payment is completed, the balance is reset to zero.
+
+Enabling **Automatic Payment** allows invoices to be paid automatically using the registered payment method.
+
+## Related Documentation
+
+<Columns cols={2}>
+  <Card title="Billing" icon="credit-card" href="/legacy/docs/console/billing" cta="View Documentation" arrow="true">
+    Learn how to purchase credits, configure Auto Top-up, and manage invoices.
+  </Card>
+
+  <Card title="Contact and Feedback" icon="mail" href="/legacy/docs/support/contact-and-feedback" cta="Contact Us" arrow="true">
+    Contact the AirCloud team or submit product feedback.
+  </Card>
+</Columns>

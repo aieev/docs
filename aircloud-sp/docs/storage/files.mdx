@@ -1,0 +1,179 @@
+---
+title: "Upload and download files"
+sidebarTitle: "Upload and download files"
+description: "Move files in and out of a volume with the console, S3 tools or the CLI."
+---
+
+You can upload datasets and model files to a volume and download result files from it. For a few files, use the console. For many or large files, S3 tools or the CLI are faster.
+
+| Method | Best for |
+|---|---|
+| [Console](#upload-files-in-the-console) | Uploading or downloading a few files right away |
+| [Import from an address](#import-from-an-address) | Pulling a web address or a Hugging Face repository without going through your computer |
+| [S3 tools](#move-files-with-s3-tools) | Many or large files, with tools such as aws-cli, rclone or boto3 |
+| [CLI](#move-files-with-the-cli) | Moving one file at a time from a terminal |
+
+## Before you begin
+
+- You need a volume. If you don't have one yet, create it in [Create and attach volumes](/docs/storage/volumes).
+- To upload or delete files, you need **Read & edit** on **Storage** in the project. To view or create S3 keys, you need **Manage keys**.
+- You can upload files to a **Not ready** volume that isn't attached anywhere yet. The volume is prepared the first time you use the **Files** tab or S3. You can upload data first and attach the volume to a workspace, job or serve later.
+
+## Upload files in the console
+
+<Steps>
+  <Step title="Open the Files tab">
+    In **Storage** › **Volumes**, open a volume and click the **Files** tab. **Browse files** at the top of the volume opens the same screen. The first use of a volume can take about a minute to prepare.
+  </Step>
+  <Step title="Go to the target folder">
+    Click a folder to open it, and click **Go to parent folder** to go back. To make a folder, click **New folder** and enter a name. A folder name can't contain a slash (/).
+  </Step>
+  <Step title="Upload files">
+    Click **Upload** or drop files onto the list. Files go straight between your browser and the volume. Files over 64 MB are uploaded in parts.
+
+    If a file with the same name exists, choose **Overwrite** or **Skip existing files**. Overwriting can't be undone.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: volume-files-tab | /console/projects/:id/volumes/:volumeId/files | 폴더 몇 개와 파일이 있는 목록, 업로드·새 폴더·가져오기 버튼이 보이게 */}
+<Frame>
+  <img src="/images/console/en/volume-files-tab.webp" alt="Files tab of a volume with folders, files and the Upload and New folder buttons" />
+</Frame>
+
+## Download files in the console
+
+- To download one file, click **Download** on its row.
+- To download several files, select them and click **Download selected**. They download one at a time.
+- Folders can't be downloaded. To download a whole folder, use [S3 tools](#move-files-with-s3-tools).
+
+To delete a file or folder, click **Delete**. Deleting a folder deletes every file and subfolder inside it. Deleted files can't be recovered.
+
+## Import from an address
+
+You can pull a web address or a Hugging Face repository straight into a volume. It doesn't go through your computer, which helps with large model files.
+
+<Steps>
+  <Step title="Open the import dialog">
+    On the **Files** tab, go to the target folder and click **Import**.
+  </Step>
+  <Step title="Enter the address">
+    In **Address**, paste a file address (`https://…`) or a Hugging Face repository (`org/name`). For a Hugging Face repository, choose **Model** or **Dataset** under **Repository type**.
+
+    For a private or gated repository, enter your token in **Hugging Face token (optional)**. It is stored encrypted and never shown again.
+  </Step>
+  <Step title="Start the import">
+    Check the machine and hourly price shown in the dialog, then click **Import**.
+  </Step>
+</Steps>
+
+The import runs as a job. It continues after you close the dialog, and you can follow it on the job page from **View job**.
+
+- You pay for the machine while it downloads. It runs on a CPU machine if one is available, otherwise on a GPU machine.
+- If no machine is available, nothing can be imported.
+- Because it creates a job, you also need **Read & edit** on **Job**.
+
+## Move files with S3 tools
+
+Volumes are also available as S3-compatible storage. You can use a volume as a bucket in S3 tools such as aws-cli, rclone and boto3.
+
+| Item | Value |
+|---|---|
+| Endpoint | `https://s3-ap3.aieevcloud.com` |
+| Bucket | The volume ID (`volume_id`) |
+| Addressing | Path-style |
+| Region | `us-east-1` |
+
+<Steps>
+  <Step title="Create an S3 key">
+    On the volume's **S3 access** tab, click **Create S3 key for this volume**. The dialog opens with this volume already selected. You can also click **Create S3 key** in **Keys** › **S3 Keys**.
+
+    For **Permission**, choose **Read and write** or **Read only**. The **Secret access key** is shown only once, so store it somewhere safe. For details, see [Manage keys](/docs/project/keys#s3-keys).
+  </Step>
+  <Step title="Copy the connection details">
+    Under **S3 connection details** on the **S3 access** tab, copy the **Endpoint** and the **Bucket ID**. The **Bucket ID** is the volume ID.
+  </Step>
+  <Step title="Move files with your tool">
+    Replace `<ACCESS_KEY_ID>`, `<SECRET_ACCESS_KEY>` and `<VOLUME_ID>` in the examples below and run them.
+
+    <CodeGroup>
+    ```bash aws-cli
+    export AWS_ACCESS_KEY_ID=<ACCESS_KEY_ID>
+    export AWS_SECRET_ACCESS_KEY=<SECRET_ACCESS_KEY>
+    export AWS_DEFAULT_REGION=us-east-1
+
+    # List files in the volume
+    aws --endpoint-url https://s3-ap3.aieevcloud.com s3 ls s3://<VOLUME_ID>/
+
+    # Upload a local folder to the volume's data folder
+    aws --endpoint-url https://s3-ap3.aieevcloud.com s3 cp ./data s3://<VOLUME_ID>/data --recursive
+
+    # Download the volume's results folder
+    aws --endpoint-url https://s3-ap3.aieevcloud.com s3 cp s3://<VOLUME_ID>/results ./results --recursive
+    ```
+
+    ```ini rclone
+    # ~/.config/rclone/rclone.conf
+    [aircloud]
+    type = s3
+    provider = Other
+    endpoint = https://s3-ap3.aieevcloud.com
+    access_key_id = <ACCESS_KEY_ID>
+    secret_access_key = <SECRET_ACCESS_KEY>
+    force_path_style = true
+
+    # Run: rclone copy ./data aircloud:<VOLUME_ID>/data
+    ```
+
+    ```python boto3
+    import boto3
+
+    s3 = boto3.client(
+        "s3",
+        endpoint_url="https://s3-ap3.aieevcloud.com",
+        region_name="us-east-1",
+        aws_access_key_id="<ACCESS_KEY_ID>",
+        aws_secret_access_key="<SECRET_ACCESS_KEY>",
+    )
+
+    s3.upload_file("model.bin", "<VOLUME_ID>", "models/model.bin")
+    s3.download_file("<VOLUME_ID>", "models/model.bin", "model.bin")
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: volume-s3-tab | /console/projects/:id/volumes/:volumeId/s3 | S3 접속 정보(엔드포인트·버킷 ID)와 이 볼륨의 S3 접근 키 목록이 보이게 */}
+<Frame>
+  <img src="/images/console/en/volume-s3-tab.webp" alt="S3 access tab of a volume with the endpoint, bucket ID and S3 keys for the volume" />
+</Frame>
+
+The first request to a volume that isn't ready yet can return 503 for a few seconds. Try again shortly.
+
+### Create a share link
+
+To share one file without a key, create a share link (presigned URL). Anyone with the link can download or upload that one file until it expires, and it opens in a browser too. A link lasts up to 7 days.
+
+```bash
+aws --endpoint-url https://s3-ap3.aieevcloud.com s3 presign s3://<VOLUME_ID>/models/model.bin --expires-in 3600
+```
+
+If you turn off or delete the key that signed the link, the link stops working within a minute. With aws-cli v1, run `aws configure set default.s3.signature_version s3v4` first.
+
+## Move files with the CLI
+
+With the [AirCloud CLI](/docs/cli/index), you can browse a volume and move files one at a time. For `volumes cp`, use the volume ID (starts with `vol-`), not the volume name.
+
+```bash
+# List files and folders under /data in the volume
+aircloud volumes ls <VOLUME_ID>:/data
+
+# Upload a file
+aircloud volumes cp ./data.tar <VOLUME_ID>:/data/data.tar
+
+# Download a file
+aircloud volumes cp <VOLUME_ID>:/data/data.tar ./
+```
+
+`volumes cp` moves one file at a time. To move a whole folder, use S3 tools. Files over 64 MiB are uploaded in 16 MiB parts.
+
+To move files with the management API, use the signed URLs from `POST /volumes/{volume_id}/files/presign`. For details, see the [API reference](/api-reference/introduction).

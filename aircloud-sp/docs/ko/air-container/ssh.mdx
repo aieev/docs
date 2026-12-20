@@ -1,0 +1,143 @@
+---
+title: "SSH로 접속하기"
+description: "SSH 키를 등록하고 내 컴퓨터의 터미널, VS Code, Cursor에서 워크스페이스와 서브에 접속해요."
+---
+
+SSH를 쓰면 내 컴퓨터의 터미널, VS Code, Cursor, 코딩 에이전트에서 워크스페이스나 서브 컨테이너에 바로 들어갈 수 있어요. 이 페이지를 따라 하면 SSH 키를 등록하고, `aircloud` CLI로 접속하고, 편집기에 연결할 수 있어요.
+
+AirCloud의 SSH는 따로 열린 호스트와 포트 없이 `aircloud` CLI가 여는 터널로 들어가요. 그래서 `ssh`만으로는 접속할 수 없고, CLI가 꼭 필요해요.
+
+## 준비하기
+
+- 템플릿 카드에 **SSH 접속 지원**이 붙은 템플릿으로 만든 워크스페이스나 서브
+- 그 프로젝트에서 서브 변경 권한
+- macOS나 Linux 컴퓨터
+
+## SSH로 처음 접속하기
+
+<Steps>
+  <Step title="SSH 키 만들기">
+    내 컴퓨터에 SSH 키가 없다면 하나 만들어 주세요. 이미 있다면 다음 단계로 넘어가도 돼요.
+
+    ```bash
+    ssh-keygen -t ed25519 -C "my-laptop"
+    ```
+
+    공개 키는 `~/.ssh/id_ed25519.pub`에 생겨요. `.pub`이 붙지 않은 파일은 개인 키라 어디에도 올리면 안 돼요.
+  </Step>
+  <Step title="공개 키 등록하고 대상에 연결하기">
+    프로젝트 메뉴의 **키**에서 **SSH 키** 탭을 열고 **SSH 키 추가**를 눌러 주세요.
+
+    1. **이름**에 키를 알아볼 이름을 넣어 주세요(예: `macbook-pro`).
+    2. **공개 키**에 `~/.ssh/id_ed25519.pub` 파일 내용 한 줄을 그대로 붙여 넣어 주세요. `ssh-ed25519`, `ecdsa-sha2-*`, `ssh-rsa` 키를 쓸 수 있어요.
+    3. **키를 넣을 대상**에서 접속할 워크스페이스나 서브를 골라 주세요.
+
+    {/* SCREENSHOT: ssh-add-key-dialog | /console/projects/<project_id>/keys/ssh | 「SSH 공개 키 추가」 창. 이름, 공개 키, 키를 넣을 대상에 워크스페이스 하나가 골라진 상태 */}
+    <Frame>
+      <img src="/images/console/ko/ssh-add-key-dialog.webp" alt="SSH 공개 키 추가 창. 이름, 공개 키, 키를 넣을 워크스페이스" />
+    </Frame>
+
+    워크스페이스나 서브를 만들 때 **연결**(서브는 고급 설정)에서 SSH 키를 골라도 돼요. 그러면 처음 시작할 때부터 키가 들어가요.
+  </Step>
+  <Step title="다시 시작해 키 적용하기">
+    키는 컨테이너가 시작할 때 들어가요. 이미 실행 중인 대상에 키를 연결했다면 다시 시작해야 적용돼요.
+
+    워크스페이스 개요의 **연결** 카드에서 **처음 연결한다면 설정 방법 보기**를 펼치면 연결된 키 수를 확인할 수 있어요.
+  </Step>
+  <Step title="CLI 설치하고 로그인하기">
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    aircloud login
+    aircloud projects use <project_id>
+    ```
+
+    `aircloud login`을 실행하면 브라우저가 열리고, 콘솔 계정으로 로그인하면 돼요. 자세한 설치 방법은 [CLI](/docs/ko/cli/index)에 있어요.
+  </Step>
+  <Step title="접속하기">
+    ```bash
+    aircloud ssh <endpoint_id>
+    ```
+
+    `<endpoint_id>` 자리에는 워크스페이스나 서브의 ID 또는 이름을 넣어 주세요. 워크스페이스 개요의 **연결** 카드에서 이 명령을 그대로 복사할 수 있어요. 접속하면 `root` 사용자로 들어가요.
+  </Step>
+</Steps>
+
+### 자주 쓰는 옵션
+
+| 명령 | 하는 일 |
+|---|---|
+| `aircloud ssh <endpoint_id> -i ~/.ssh/<키 파일>` | 기본 경로가 아닌 개인 키로 접속해요. |
+| `aircloud ssh <endpoint_id> --replica <레플리카>` | 레플리카가 여러 개인 서브에서 들어갈 레플리카를 골라요. |
+| `aircloud ssh <endpoint_id> -- nvidia-smi` | 셸을 열지 않고 명령 하나만 실행해요. |
+
+파일을 주고받는 `aircloud cp`와 그 밖의 명령은 [CLI 명령](/docs/ko/cli/commands)에서 볼 수 있어요.
+
+## VS Code, Cursor, ssh로 연결하기
+
+`ssh` 명령, `scp`, VS Code Remote-SSH처럼 일반 SSH 도구로 접속하려면 `~/.ssh/config`에 설정을 한 번 넣어 주세요. CLI가 대신 넣어 줘요.
+
+```bash
+aircloud ssh-config <endpoint_id> --install --alias <별칭>
+```
+
+`--alias`를 빼면 별칭은 `aircloud-<이름>`이 돼요. 워크스페이스 개요의 **처음 한 번, 내 컴퓨터의 터미널에서**에 별칭까지 채운 명령이 있으니 그대로 복사해 쓰면 편해요.
+
+{/* SCREENSHOT: ssh-connect-setup | /console/projects/<project_id>/workspaces/<endpoint_id> | 연결 카드에서 「처음 연결한다면 설정 방법 보기」를 펼친 상태. 연결된 SSH 키 수, 처음 한 번 실행할 명령, VS Code 데스크톱·Cursor 버튼이 보이게 */}
+<Frame>
+  <img src="/images/console/ko/ssh-connect-setup.webp" alt="연결 카드에서 펼친 SSH 설정 방법. 처음 한 번 실행할 명령과 VS Code·Cursor 버튼" />
+</Frame>
+
+설정을 넣은 뒤에는 별칭으로 접속해요.
+
+```bash
+ssh <별칭>
+scp ./data.csv <별칭>:/workspace/
+```
+
+- **VS Code**: Remote-SSH 확장을 설치하고 **Connect to Host**에서 별칭을 골라 주세요. 워크스페이스 개요의 **VS Code 데스크톱** 버튼을 눌러도 바로 열려요.
+- **Cursor**: 워크스페이스 개요의 **Cursor** 버튼을 누르거나, Remote-SSH로 같은 별칭에 연결해 주세요.
+
+설정을 지우려면 `aircloud ssh-config <endpoint_id> --uninstall`을 실행해 주세요.
+
+<Tip>
+개요의 **SSH 설정 복사**로 설정 블록을 `~/.ssh/config`에 직접 붙여 넣을 수도 있어요. 다만 이 블록은 호스트 키를 확인하지 않으니, 되도록 `aircloud ssh-config --install`을 써 주세요.
+</Tip>
+
+## 호스트 키 고정과 재발급
+
+AirCloud는 워크스페이스와 서브마다 SSH 호스트 키를 따로 만들어 고정해요. `aircloud ssh`는 접속할 때마다 이 키를 확인하고, `aircloud ssh-config --install`은 고정 키를 `~/.ssh/aircloud_known_hosts`에 적어 일반 `ssh`도 확인하게 해요.
+
+호스트 키가 새어 나갔다고 의심되면 관리 API로 다시 발급할 수 있어요. 콘솔과 CLI에는 재발급 버튼과 명령이 없어요.
+
+<Steps>
+  <Step title="대상 중지하기">
+    재발급은 꺼져 있는 워크스페이스나 서브에만 할 수 있어요. 켜져 있으면 `400`(Stop the endpoint before reissuing its SSH host key)이 돌아와요.
+  </Step>
+  <Step title="재발급 요청 보내기">
+    사용자 토큰으로 요청을 보내 주세요. 서브 변경 권한이 필요해요.
+
+    ```bash
+    curl -X POST https://api.ap3.aieev.cloud/external/api/v1/endpoints/<endpoint_id>/ssh-host-key/reissue \
+      -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+    ```
+
+    응답에 새 공개 키(`ssh_host_public_key`)와 지문(`ssh_host_key_fingerprint`)이 와요.
+  </Step>
+  <Step title="시작하고 설정 다시 넣기">
+    대상을 다시 시작하면 새 키가 들어가요. 그다음 `aircloud ssh-config <endpoint_id> --install`을 다시 실행해 `~/.ssh/aircloud_known_hosts`를 새 키로 바꿔 주세요.
+  </Step>
+</Steps>
+
+## 자주 막히는 점
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| `Permission denied (publickey)` | 키를 이 대상에 연결하지 않았거나, 실행 중에 연결해 아직 적용되지 않았어요. | **키를 넣을 대상**에 대상이 있는지 확인하고 다시 시작해 주세요. 그동안은 `aircloud exec <endpoint_id>`로 키 없이 셸을 열 수 있어요. |
+| 「개인 키예요. 개인 키는 올리지 말고…」 | 공개 키 대신 개인 키를 붙여 넣었어요. | `.pub`으로 끝나는 파일의 내용을 붙여 넣어 주세요. |
+| 「이 프로젝트에 이미 등록된 키예요.」 | 같은 공개 키가 이미 등록돼 있어요. | 등록된 키의 **키 수정**에서 **키를 넣을 대상**에 대상을 추가해 주세요. |
+| 「이 템플릿은 SSH 접속을 지원하지 않아요.」 | 고른 템플릿에 SSH가 없어요. | **SSH 접속 지원**이 붙은 템플릿으로 새로 만들어 주세요. |
+| `403 USER_TOKEN_REQUIRED` | API 키로 접속하려 했어요. SSH 터널은 API 키를 받지 않아요. | `aircloud login`으로 로그인하거나 개인 토큰을 써 주세요. |
+| `Host key verification failed.` | 호스트 키를 재발급한 뒤 내 컴퓨터에 옛 키가 남아 있어요. | `aircloud ssh-config <endpoint_id> --install`을 다시 실행해 주세요. |
+| **VS Code 데스크톱** 버튼을 눌러도 연결되지 않아요 | `~/.ssh/config`에 설정이 없거나 별칭이 달라요. | 개요에 있는 `aircloud ssh-config … --install --alias …` 명령을 그대로 실행해 주세요. |
+
+그 밖의 문제는 [문제 해결](/docs/ko/air-container/troubleshooting)을 봐 주세요.

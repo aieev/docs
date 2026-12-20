@@ -1,99 +1,93 @@
 ---
-title: "Desktop Notifications"
-description: "Receive Air Cloud alerts on your operating system"
-icon: "monitor-dot"
+title: "Desktop notifications"
+description: "Set up the browser, your operating system, and the console to receive AirCloud notifications as OS notifications."
 ---
 
-Air Cloud can deliver critical alerts as native OS notifications, so you don't have to keep the console tab open to catch them. This guide walks you through enabling desktop notifications in your browser, your operating system, and the Air Cloud console.
+With desktop notifications on, you get alerts such as failed deployments as OS notifications, even while the console sits behind other tabs. Follow this page to finish the setup in three places: the console, your browser, and your operating system.
 
-<Info>
-  Only a limited set of high-priority events trigger OS notifications today — for example, **endpoint deployment failures** and **service announcements**. Other in-app notifications (balance updates, member events, etc.) appear in the notification popover but do not pop up on your desktop.
-</Info>
+## How it works
 
-## How It Works
+Desktop notifications use your browser's notification feature. For a notification to show, all of these must be true.
 
-Desktop notifications use the browser's native [Web Notifications API](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API). For an alert to reach you, three independent permissions must all be granted:
+| Condition | Where to set it |
+|---|---|
+| **Receive desktop notifications** is on in the console | Console **Notifications** › **Settings** |
+| Your browser allows notifications from the AirCloud console | Browser site settings |
+| Your operating system allows notifications from the browser | macOS System Settings, Windows Settings |
+| A browser tab with the console is open | It can be behind other tabs |
 
-1. **Browser permission** — granted per browser, per device.
-2. **Operating system permission** — granted to the browser at the OS level.
-3. **Air Cloud preference** — a toggle on the console's **Notifications → Settings** tab.
+<Note>
+If you quit the browser completely or have no console tab open, desktop notifications don't arrive. Notifications sent in the meantime are in the notification bell and history when you open the console again.
+</Note>
 
-If any one of the three is off, no desktop popup will appear. Note that notifications are delivered while the browser is running; if you fully quit the browser, you will not receive new desktop alerts until you return to the console.
+While you're looking at the console tab, a card appears at the top right of the screen instead of an OS notification, so the same news doesn't ring twice.
 
-## Enabling Notifications in the Console
+## Turn them on in the console
 
-Open **Notifications → Settings** in the console and turn on the **Desktop** channel for the events you want. The first time you enable it, your browser will prompt you to allow notifications from Air Cloud.
-
-The settings tab is a matrix of events by channel, so you can pick exactly which events reach your desktop. See [Notifications](/docs/console/notifications) for the full list.
-
+{/* SCREENSHOT: desktop-notifications-toggle | /console/notifications?tab=settings | 알림 설정 탭 위쪽의 「데스크톱 알림 받기」 스위치와 항목별 데스크톱 열이 보이게 */}
 <Frame>
-  <img
-    src="/docs/images/console-webnoti-settings.png"
-    style={{ borderRadius: "0.5rem" }}
-  />
+  <img src="/images/console/en/desktop-notifications-toggle.webp" alt="Get desktop notifications switch and the per-item desktop column on the notification settings tab" />
 </Frame>
 
-Click **Allow** in the prompt. If you accidentally clicked **Block**, the browser will not ask again — see [Re-enabling a Blocked Permission](#re-enabling-a-blocked-permission) below.
+<Steps>
+  <Step title="Open notification settings">
+    In the organization area, open **Notifications** and go to the **Settings** tab. You can also select the **Turn on desktop notifications** banner at the top of the History tab.
+  </Step>
+  <Step title="Turn on Receive desktop notifications">
+    Turn on **Receive desktop notifications**. The first time, your browser asks for notification permission. Select **Allow**.
+  </Step>
+  <Step title="Choose notifications">
+    In the **Desktop** column of the table, choose which notifications to get on your desktop. The notification types table in [Notifications](/docs/console/notifications#notification-types) shows which ones support desktop.
+  </Step>
+</Steps>
 
-The toggle state is stored per browser, per device. If you switch laptops or browsers, you'll need to enable it again.
+**Receive desktop notifications** is saved separately for each device and browser. Turn it on again on another computer or browser. Notifications with console turned off don't arrive on the desktop either.
 
-## Allowing Notifications at the OS Level
+## Allow them in your operating system
 
-Even with the browser permission granted, your operating system can silently suppress notifications. Make sure your browser is allowed to deliver them.
+Even if the browser allows notifications, they won't show if your operating system blocks them.
 
-### macOS
+<Tabs>
+  <Tab title="macOS">
+    1. Open **System Settings** › **Notifications**.
+    2. Select the browser you use (Chrome, Safari, Edge, and so on).
+    3. Turn on **Allow notifications**.
+    4. Make sure Focus or Do Not Disturb is off.
 
-1. Open **System Settings → Notifications**.
-2. Find your browser (Chrome, Safari, Edge, etc.) in the list.
-3. Turn **Allow notifications** on.
-4. Confirm that **Focus** or **Do Not Disturb** is not active.
+    <Frame>
+      <img src="/docs/images/macos-webnoti-settings.png" alt="Allowing browser notifications in macOS System Settings" style={{ borderRadius: "0.5rem" }} />
+    </Frame>
+  </Tab>
+  <Tab title="Windows">
+    1. Open **Settings** › **System** › **Notifications**.
+    2. Under **Notifications from apps and other senders**, find your browser.
+    3. Turn its notifications on.
+    4. Make sure Focus assist or Do Not Disturb is off.
+  </Tab>
+</Tabs>
+
+## Re-allow a blocked permission
+
+If you selected **Block** when the browser asked, the console can't ask again. Change it yourself in the browser's site settings.
+
+| Browser | Where to change it |
+|---|---|
+| Chrome, Edge | Icon at the left of the address bar › **Site settings** › set **Notifications** to **Allow** |
+| Firefox | Lock at the left of the address bar › connection info › Permissions, then unblock notifications |
+| Safari | **Safari** › **Settings** › **Websites** › **Notifications**, then set the console address to **Allow** |
 
 <Frame>
-  <img
-    src="/docs/images/macos-webnoti-settings.png"
-    style={{ borderRadius: "0.5rem" }}
-  />
+  <img src="/docs/images/chrome-webnoti-settings.png" alt="Notification permission in Chrome site settings" style={{ borderRadius: "0.5rem" }} />
 </Frame>
 
-### Windows
+After changing the permission, refresh the console and turn **Receive desktop notifications** off and on again.
 
-1. Open **Settings → System → Notifications**.
-2. Locate your browser under **Notifications from apps and other senders**.
-3. Toggle it **On**.
-4. Make sure **Focus assist** / **Do not disturb** is off.
+## When notifications don't arrive
 
-## Re-enabling a Blocked Permission
-
-If you previously chose **Block** in the browser prompt, the Air Cloud console cannot ask again. Re-enable the permission in the browser's site settings.
-
-- **Chrome / Edge**: Click the lock icon in the address bar → **Site settings** → set **Notifications** to **Allow**.
-- **Firefox**: Click the lock icon → **Connection secure** → **More information** → **Permissions** → uncheck **Block** for Notifications.
-- **Safari**: **Safari → Settings → Websites → Notifications** → set the Air Cloud entry to **Allow**.
-
-<Frame>
-  <img
-    src="/docs/images/chrome-webnoti-settings.png"
-    style={{ borderRadius: "0.5rem" }}
-  />
-</Frame>
-
-After updating the permission, reload the Air Cloud console and toggle **Desktop notifications** off and on once to re-bind the permission.
-
-## Troubleshooting
-
-- **The toggle keeps reverting to off.** The browser permission is most likely set to **denied**. Reset it from site settings as described above.
-- **Toggle is on, but no popups appear.** Check the OS-level setting and any Focus / Do Not Disturb mode. On macOS, Screen Sharing and presentation modes also suppress notifications.
-- **I get in-app notifications but no desktop popups.** This is expected for events that are not high-priority. See the note at the top of this page.
-- **Safari shows nothing.** Older Safari versions only deliver web notifications to installed PWAs. Use Chrome, Edge, or Firefox if you need desktop alerts on macOS.
-
-## Supported Events
-
-| Event | Type | Desktop notification |
-| --- | --- | --- |
-| Endpoint deployment failed | `ENDPOINT` | Yes |
-| Service announcement | `ANNOUNCEMENT` | Yes |
-| Balance credited / consumed | `BALANCE` | In-app only |
-| Member invited / joined | `MEMBER` | In-app only |
-| Other endpoint events | `ENDPOINT` | In-app only |
-
-We expand the list of desktop-eligible events over time. All events remain visible in the in-app notification popover regardless of OS delivery.
+| Symptom | Cause | Fix |
+|---|---|---|
+| The switch turns itself back off | Notifications are blocked in the browser | Follow [Re-allow a blocked permission](#re-allow-a-blocked-permission) |
+| The switch is on but nothing arrives | OS settings or Focus mode are blocking it | Check [Allow them in your operating system](#allow-them-in-your-operating-system). Screen sharing and presenting can also block notifications |
+| Console notifications arrive but desktop ones don't | That notification's desktop cell is off, or it doesn't support desktop | Check the Desktop column under **Settings** |
+| No OS notification while looking at the console | The tab you're viewing shows a card at the top right instead | This is expected |
+| "Notifications are turned off for this organization" appears | Notifications are off for the whole organization | Ask someone with the organization settings permission to turn on **Receive notifications for this organization** |

@@ -1,44 +1,95 @@
 ---
-title: "Air Container"
-description: "Deploy and manage containerized applications"
+title: "Air Container overview"
+description: "Choose between a workspace, a job, and a serve, and learn how to use them together."
 icon: "box"
 ---
 
-Air Container is a workload that allows you to deploy and manage your own container images on AirCloud. It is ideal when you need full control over your runtime environment, dependencies, ports, environment variables, compute resources, and autoscaling behavior.
+Air Container runs containers on GPUs so you can develop, run training, and deploy models. This page helps you choose between a workspace, a job, and a serve.
 
-## When to Use Air Container
+## Three ways to run
 
-Air Container is recommended when you need to:
-
-- Deploy your own model server or application container.
-- Configure GPU specifications and the number of Replicas.
-- Use Autoscaling together with Scheduled Scaling.
-- Have greater operational control than Air API provides.
-
-## What You Can Do with Air Container
-
-<CardGroup cols={3}>
-  <Card title="Deploy Containers" icon="container" href="/docs/air-container/deploy-a-container">
-    Deploy container images from Docker Hub, Amazon ECR, Google Artifact Registry, GitHub Container Registry, and other registries.
+<Columns cols={3}>
+  <Card title="Workspace" icon="code" href="/docs/air-container/workspaces/create">
+    A GPU development environment such as JupyterLab or VS Code. It stays on until you stop it.
   </Card>
-
-  <Card title="Start, Stop, and Restart" icon="hand-helping" href="/docs/air-container/container-management">
-    Start, stop, and restart containers to efficiently manage operational costs.
+  <Card title="Job" icon="list-check" href="/docs/air-container/jobs/create">
+    A run that finishes, such as training or evaluation. It stops when the command ends.
   </Card>
-
-  <Card title="Autoscaling and Scheduled Scaling" icon="activity" href="/docs/air-container/autoscaling-and-scheduling">
-    Automatically scale containers based on traffic and configure time-based scaling schedules.
+  <Card title="Serve" icon="server" href="/docs/air-container/serve/create">
+    Keeps a model or app running so you can call it at its endpoint.
   </Card>
+</Columns>
 
-  <Card title="Monitoring" icon="radar" href="/docs/air-container/monitoring">
-    Monitor GPU utilization, logs, and deployment settings to quickly diagnose issues.
-  </Card>
+## Choose what to use
 
-  <Card title="Access and Connect" icon="terminal" href="/docs/air-container/access-and-connect">
-    Connect to running containers using the Web Terminal, AirCloud CLI, or SSH.
-  </Card>
+| If you want to | Use |
+|---|---|
+| Open a notebook and experiment while changing code | Workspace |
+| Start training and just get the result when it's done | Job |
+| Run the same processing at a set time every day | Job (scheduled runs) |
+| Let other services call your model as an API | Serve |
+| Run a public container image or a Hugging Face model right away | Serve |
 
-  <Card title="Persistent Storage" icon="database" href="/docs/air-container/shared-storage">
-    Keep your data intact even when containers are stopped or restarted.
+## Use them together
+
+You can use each one on its own, or start in a workspace and carry your work forward.
+
+```text
+Workspace ──(create release)──▶ Release ──┬──▶ Run a job
+  write code, install packages   frozen copy  └──▶ Deploy a serve
+```
+
+1. Write code and install the packages you need in a workspace.
+2. When it works, create a **release** to freeze `/workspace` as it is.
+3. Run a job or deploy a serve from the release. It runs with the same code and packages you developed with.
+
+The release doesn't change as you keep editing in the workspace. To use your changes, [create a new release](/docs/air-container/workspaces/releases) and run or deploy again.
+
+## What applies to all three
+
+### Choose a GPU
+
+GPU cards on the create page show memory (VRAM), hourly price, and availability. Availability shows as **Plenty**, **A few left**, **Limited availability**, or **Currently unavailable**.
+
+You can choose a GPU that has no free machine. Workspaces and serves start as soon as one frees up, and GPU charges don't apply before they start. Jobs fail if no machine frees up within 15 minutes. To get notified when one frees up, select **Notify me when free**.
+
+### Volumes
+
+Files written to the container disk are lost when it stops. Keep code, data, and results you need on a [volume](/docs/storage/volumes). Workspaces get a `/workspace` volume by default, and you can attach volumes to jobs and serves.
+
+### Billing
+
+| Resource | Price |
+|---|---|
+| Workspaces, serves | The GPU's hourly price while running |
+| Jobs | 10-minute units (10 minutes minimum), stops when the job ends |
+| Volumes | By created size, even while off |
+
+Hourly rates for each GPU are in [GPUs and pricing](/docs/reference/gpu-and-pricing). You need at least 100 C in your organization to start a workspace or serve.
+
+### Status
+
+| Status | Meaning |
+|---|---|
+| Stopped | It's off. No GPU charges. |
+| Starting | Getting a machine and bringing up the container. |
+| Running | It's on and being billed. |
+| Stopping | It's shutting down. |
+| Updating | Applying changed settings. |
+| Deployment failed | It couldn't start. Check the error card on the overview. |
+| Unhealthy | It's on but not responding. |
+
+See [Status](/docs/reference/status) for each status in detail. If you're stuck, see [Troubleshooting](/docs/air-container/troubleshooting).
+
+## Connect
+
+You can open a workspace right away in the browser with the web IDE and web terminal. To get in from your terminal, VS Code, or Cursor, use SSH.
+
+<Columns cols={2}>
+  <Card title="Connect to a workspace" icon="plug" href="/docs/air-container/workspaces/connect">
+    Use the web IDE, web terminal, or extra ports.
   </Card>
-</CardGroup>
+  <Card title="Connect with SSH" icon="terminal" href="/docs/air-container/ssh">
+    Register an SSH key and connect from your computer.
+  </Card>
+</Columns>

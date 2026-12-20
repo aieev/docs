@@ -1,115 +1,78 @@
 ---
 title: "Air Assistant"
-icon: "bot-message-square"
-description: "Ask questions in the console and get answers from the docs and your own account"
+description: "Ask how to use AirCloud and about your resources right in the console, and contact our support team when you need to."
 ---
 
-Air Assistant is an AI assistant built into the AirCloud console. Ask how a feature works or what a concept means, or check your own account in plain language: which GPUs are available right now, which endpoints are running, how much you have used this month.
-
-Answers are grounded in the official AirCloud documentation and in the account and organization data the signed-in user is allowed to access.
+Air Assistant is a chat helper inside the console. Ask how to do something, or check details about your account, such as which serves are running or which GPUs are available. If it doesn't solve your problem, you can send the conversation to our support team.
 
 <Note>
-  Air Assistant is a **beta** feature. It is currently **read-only**: it does not change resources, such as deploying, stopping, or deleting a container.
+Air Assistant is in beta. It answers using the docs and the account data you can access, and for now it only reads. It doesn't create, change, or delete resources.
 </Note>
 
-## Getting Started
+## Open it for the first time
 
+1. Select **Air Assistant** at the top right of the header. You can also type a question in search (⌘K) and select "Ask".
+2. The first time, a data handling notice appears. Read it, check the consent box, and select **Accept and continue**.
+
+The notice covers the following:
+
+- To answer questions, it may read account and organization data you can access.
+- Prompts and answers are kept for 30 days by default to provide and improve the service.
+- What you type is processed by Air API models served on AirCloud.
+- What you type may be used to train and improve models and the service.
+- Answers may be inaccurate or factually incorrect.
+- You can decline or withdraw consent for use and optional data use.
+
+Your consent is saved in the browser. On another device or browser, you'll be asked again.
+
+## Ask a question
+
+{/* SCREENSHOT: air-assistant-panel | /console/overview | 오른쪽에 열린 Air Assistant 패널. 「무엇을 확인할까요?」와 추천 질문, 입력칸이 보이게 */}
 <Frame>
-  <img src="/docs/images/air-assistant/header-button.png" style={{ borderRadius: "0.5rem" }} />
+  <img src="/images/console/en/air-assistant-panel.webp" alt="Air Assistant panel open on the right with suggested questions and the input box" />
 </Frame>
 
-1. Click the **Air Assistant** button in the console header.
-2. The first time, a data handling notice appears. Read it, tick **I have read the above and agree to use the Air Assistant beta**, and click **Agree and continue**.
-3. The Air Assistant panel opens on the right. Pick a suggested question or type your own.
+Select a suggested question on the first screen, or type your own. Press Enter to send and Shift+Enter for a new line.
 
-<Frame>
-  <img src="/docs/images/air-assistant/suggested-questions.png" style={{ borderRadius: "0.5rem" }} />
-</Frame>
+You can ask things like:
 
-When you open the panel for the first time, you see suggested questions such as:
+- Show my currently running serves
+- Which GPUs are available now and what do they cost?
+- Summarize my usage and credits this month
+- How does autoscaling work?
 
-- Show me the endpoints that are currently running
-- Which GPUs are available right now, and at what price?
-- Summarize this month's usage and credits
-- Explain how Autoscaling works
+It answers only about resources you can see. Projects you don't have access to aren't included. Answers may be inaccurate, so double-check important details on the console screen or in the docs.
 
-## What It Can Do
+If you see "The response timed out", narrow the question and try again.
 
-| Area | Example questions | Answered from |
-| :-- | :-- | :-- |
-| **Docs and how-tos** | "How does Autoscaling work?"<br />"Where do I create an Air API key?" | The official AirCloud docs. Links to the pages used in the answer are shown with it. |
-| **GPU lookups** | "Which GPUs are available right now, and at what price?"<br />"Is an RTX 5090 available now?" | GPU catalog, prices, and real-time availability |
-| **Endpoint and container lookups** | "Show me the endpoints that are currently running"<br />"How many replicas does my-api have?" | Endpoint lists, details, and replica status for projects you can access |
-| **Usage and credit lookups** | "Summarize this month's usage and credits"<br />"Show me the latest invoice" | Credit balance, usage summary, and invoice list |
-
-Below each answer, related follow-up questions appear as buttons. Clicking one sends that question right away.
-
-<Info>
-  List results show 10 items by default and up to 20.
-</Info>
-
-## Not Supported Yet
-
-During the beta, the following are not supported:
-
-- Creating, editing, stopping, or deleting resources (deploy, restart, change replicas, and so on). The assistant can explain how to do them, but you run them in the console yourself.
-- Monitoring metrics, log analysis, and root-cause diagnosis
-- Storage and template lookups
-- Detailed cost breakdowns by period or resource, and configuration change history
-- Connecting from external agents (Claude, Cursor, and others) over MCP
-
-## Using the Panel
+### Panel buttons
 
 | Button | What it does |
-| :-- | :-- |
-| **New conversation** (+) | Clears the current conversation and starts a new one. |
-| **Export** (↓) | Downloads the current conversation as a file. |
-| **Expand / Collapse** | Widens the panel or returns it to the default size. |
-| **Close** (×) | Closes the panel. |
+|---|---|
+| **Chat history** | Reopen or delete conversations saved in this browser |
+| **New chat** | Start a new conversation |
+| **Export chat** | Download the current conversation as a file |
+| **Expand panel** | Expand the chat to the full screen width |
+| **Close** | Close the chat panel |
 
-<Info>
-  The beta does not yet reopen past conversations. If you want to keep a conversation, save it with **Export** (↓).
-</Info>
+## Save chat history
 
-## Data Handling and Permissions
+Conversations aren't saved by default. To save them, turn on **Save chats in this browser** in **Chat history**.
 
-Review the following before using Air Assistant. It is the same information shown on the first-use consent screen.
+- Chats are stored only in this device's browser and don't sync to other devices.
+- Anyone using the same device can see chats saved in the browser. Don't turn this on on a shared computer.
+- Up to 20 conversations are saved, with the latest 50 messages in each.
+- Turning saving off keeps the history already saved. To remove it, select **Delete conversation**.
 
-| Item | Details |
-| :-- | :-- |
-| **Access scope** | To answer your questions, it reads account and organization data you have permission to see. It does not access other organizations or projects you cannot see in the console, and it does not read secrets such as API keys. |
-| **Retention** | Prompts and answers are kept for **30 days** by default, to provide and improve the service. |
-| **Processing model** | Your input is sent to and processed by Air API models served by AirCloud. |
-| **Training use** | Your input may be used to train and improve the models and the service. |
-| **Opt-out and withdrawal** | You can decline or withdraw your consent to use the assistant and to optional data use. To withdraw, [contact us](/docs/support/contact-and-feedback). |
+## Contact our support team
 
-<Warning>
-  AI answers can be inaccurate or wrong. Double-check anything important, such as costs, payments, and resource status, on the corresponding console screen.
-</Warning>
+If Air Assistant can't solve it, contact the AirCloud support team directly.
 
-<Tip>
-  Do not enter sensitive information such as passwords, API keys, or personal data.
-</Tip>
+1. During a chat, select **Send issue to the AirCloud support team** or **Contact support directly**.
+2. Under **Your request**, describe the issue and what you've checked.
+3. To include the conversation so far, turn on **Include recent conversation**. Up to 30 recent messages are included.
+4. Select **Send request**.
 
-## Getting Better Answers
+Your account email is sent along with the request. Don't include passwords or API keys.
 
-- **Be specific about the target.** "The endpoints in project bs-proj" works better than "my endpoints". Include the project or endpoint name.
-- **Ask one thing at a time.** Split several questions into separate messages rather than combining them in one sentence.
-- **Start a new conversation when the topic changes.** Earlier context can affect the answer to a new question.
-- **If no answer arrives,** resend after a moment or ask again in a new conversation.
-
-## Related
-
-<Columns cols={3}>
-  <Card title="Autoscaling and Scheduling" icon="chart-line" href="/docs/air-container/autoscaling-and-scheduling" cta="Read the guide" arrow="true">
-    Learn what drives replicas up and down.
-  </Card>
-
-  <Card title="GPU Availability and Limits" icon="gauge" href="/docs/reference/gpu-availability-and-limits" cta="Read the reference" arrow="true">
-    Understand availability indicators, sold-out GPUs, and replica limits.
-  </Card>
-
-  <Card title="Billing and Credits" icon="credit-card" href="/docs/console/billing" cta="Read the guide" arrow="true">
-    Check credits, payments, and invoices in the console.
-  </Card>
-</Columns>
+After sending, you see whether it was received. If you see that it couldn't be confirmed, try again or [contact us](/docs/support/contact-and-feedback).

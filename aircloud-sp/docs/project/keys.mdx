@@ -1,0 +1,144 @@
+---
+title: "Manage keys"
+sidebarTitle: "Keys"
+description: "Create and manage API keys for calling serves, SSH keys for connecting to containers, and S3 keys for volume access."
+---
+
+The project's **Keys** screen holds the credentials this project uses to call serves (API), connect to containers (SSH) and access storage (S3). Keys belong to the project, and members of the project share them.
+
+| Key | Use | Tab |
+|---|---|---|
+| API key | Call your deployed serves and open workspace web addresses. | **API Keys** |
+| SSH key | Connect from your computer to a workspace or serve container over SSH. | **SSH Keys** |
+| S3 key | Upload and download volume files with S3 tools such as aws-cli, rclone and boto3. | **S3 Keys** |
+
+To create and manage serves, jobs and volumes from scripts or the CLI, use a personal token instead of a key. See [How keys differ from personal tokens](#how-keys-differ-from-personal-tokens).
+
+## Before you begin
+
+- To open the **Keys** screen, you need **Manage keys** in the project.
+- To create an API key or add access to it, you also need **Read & edit** on **Serve** and **Job**, and at least **Read** on **Storage**.
+- See [Members and permissions](/docs/console/members) for how permissions work.
+
+In the project sidebar, open **Management** › **Keys**.
+
+## API keys
+
+An API key is a secret key that starts with `sk-`. Use it to call the serves you choose and to open the web addresses of the workspaces you choose.
+
+### Create an API key
+
+<Steps>
+  <Step title="Open the create dialog">
+    On the **API Keys** tab, click **Create secret key**.
+  </Step>
+  <Step title="Enter a name">
+    In **Name**, enter a name of up to 128 characters that tells you what the key is for. If you leave it empty, it is filled in from the targets you pick or as `key-YYYY-MM-DD`.
+  </Step>
+  <Step title="Choose access">
+    Under **Access**, select the serves this key can call and the workspaces it can open. The key works only for what you select. If you select nothing, the key can't be used anywhere. You can add targets later by editing the key.
+  </Step>
+  <Step title="Save the key">
+    When you finish, the **Save your secret key** dialog shows the full key. You can't see it again after you close the dialog, so copy it now and store it somewhere safe. If you lose it, create a new key.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: keys-api-create | /console/projects/:id/keys/api | 「새 시크릿 키 생성」 창에서 이름과 접근 대상(서브·워크스페이스)이 보이게 */}
+<Frame>
+  <img src="/images/console/en/keys-api-create.webp" alt="Create secret key dialog with name and access scope" />
+</Frame>
+
+<Warning>
+  Don't share an API key or put it in client code such as a browser app. If a key leaks, disable or delete it right away.
+</Warning>
+
+### Call a serve with an API key
+
+Send the key in the `Authorization: Bearer` header when you call a serve. The `x-api-key` header works too.
+
+```bash
+curl https://api.ap3.aieev.cloud/endpoints/<ALIAS>/<PATH> \
+  -H "Authorization: Bearer <YOUR_API_KEY>"
+```
+
+Copy the endpoint from the serve's screen, and put the path your serve handles in `<PATH>`. For details, see [Call a serve](/docs/air-container/serve/call). Test calls in the console use a temporary key, so you don't need to create one for them.
+
+You can't call the management API (`/external/api/v1`) with an API key. It returns 403 `USER_TOKEN_REQUIRED`.
+
+### Change or delete an API key
+
+Edit a key from its row menu to change its name, **Key enabled** and access. Changes take effect the moment you save.
+
+- Turn off **Key enabled** and click **Disable and save** to block every call made with this key. You can turn it back on anytime.
+- If you remove a target, calls to it fail as soon as you save.
+- Click **Delete key** and type `DELETE` in the dialog to delete the key permanently. This can't be undone.
+
+## SSH keys
+
+An SSH key registers your computer's public key so you can connect to a workspace or serve container over SSH. The key is added to the container when the target starts. For how to connect, see [Connect with SSH](/docs/air-container/ssh).
+
+### Add an SSH key
+
+<Steps>
+  <Step title="Open the add dialog">
+    On the **SSH Keys** tab, click **Add SSH key**.
+  </Step>
+  <Step title="Paste your public key">
+    In **Public key**, paste the entire single-line OpenSSH public key, such as the contents of `~/.ssh/id_ed25519.pub`. Supported types are `ssh-ed25519`, `ecdsa-sha2-*` and `ssh-rsa`.
+
+    Never upload a private key. Paste only the contents of the public key file ending in `.pub`.
+  </Step>
+  <Step title="Name it and choose targets">
+    If you leave **Name** empty, it is filled in from the comment at the end of the key (`user@host`) or as `ssh-key-YYYY-MM-DD`. Under **Inject into**, select the serves and workspaces that should get this key.
+  </Step>
+</Steps>
+
+The key is added when a target starts. For a target that is already running, it applies from the next start or redeploy.
+
+If you don't have a public key yet, create one in a terminal with `ssh-keygen -t ed25519`.
+
+### Change or delete an SSH key
+
+- When you edit a key, you can change only its name and **Inject into**. To replace the public key, register a new one.
+- After you **Delete key**, targets that start later don't get the key. Containers that are already running keep it until they restart.
+
+## S3 keys
+
+An S3 key is a pair of an access key ID and a secret access key for uploading and downloading volume files with S3 tools. You can use it without any serve. For S3 tool setup, see [Upload and download files](/docs/storage/files#move-files-with-s3-tools).
+
+### Create an S3 key
+
+<Steps>
+  <Step title="Open the create dialog">
+    On the **S3 Keys** tab, click **Create S3 key**. If you click **Create S3 key for this volume** on a volume's **S3 access** tab, the dialog opens with that volume already selected.
+  </Step>
+  <Step title="Choose permission and volumes">
+    Under **Permission**, choose **Read and write** or **Read only**. Under **Volumes**, choose **All volumes in the project** to include volumes created later. To limit the key to certain volumes, choose **Selected volumes only** and select at least one.
+  </Step>
+  <Step title="Save the secret">
+    The **Secret access key** is shown only once. Copy it now and store it somewhere safe. If you lose it, create a new key.
+  </Step>
+</Steps>
+
+To create a read-and-write key, you need **Read & edit** on **Storage**.
+
+### Turn off or delete an S3 key
+
+- Turn off **Key active** to block the key's requests for a while. Turn it back on to use it again.
+- After you **Delete key**, S3 requests using it are rejected within a minute. This can't be undone.
+- When you turn off or delete a key, share links created with it stop working within a minute.
+
+## How keys differ from personal tokens
+
+API keys and personal tokens are used in different places. Use an API key in applications that call your serves. Use a personal token in scripts and the CLI that create and manage serves and jobs.
+
+| | API key | Personal token |
+|---|---|---|
+| Format | `sk-…` | `acpat_…` |
+| Where you create it | Project › **Keys** › **API Keys** | Account › **CLI & tokens** |
+| Owner | The project | The person who created it (tied to one project) |
+| Used for | Calling selected serves, opening selected workspace web addresses | The management API, the `aircloud` CLI |
+| Permissions | Only the selected access | The creator's permissions in the project |
+| Lifetime | Until you disable or delete it | 30 days after creation |
+
+Create personal tokens in [CLI and tokens](/docs/console/cli-and-tokens). For all authentication methods, see [Authentication](/docs/get-started/authentication).

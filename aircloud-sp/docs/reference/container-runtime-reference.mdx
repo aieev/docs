@@ -1,81 +1,90 @@
 ---
-title: "Container Runtime Reference"
-description: "Registry, ports, env vars, and health checks"
-icon: "settings"
+title: "Container runtime"
+sidebarTitle: "Container runtime"
+description: "How containers run: images, registries, start command, ports, health checks, environment variables, storage paths and logs."
 ---
 
-This page summarizes common runtime settings used when deploying with Air Container.
+Workspaces, jobs and serves all run as containers. Check the details below when you prepare an image or choose settings. For how to fill in each screen, see [Create a serve](/docs/air-container/serve/create), [Create a job](/docs/air-container/jobs/create) and [Create a workspace](/docs/air-container/workspaces/create).
 
-## Supported registries
+## Images and registries
 
-- GCP Artifact Registry
-- AWS ECR
-- GitHub Container Registry
-- Docker Hub
+- AirCloud machines are x86-64. Your image needs a `linux/amd64` platform. If it doesn't have one, the create screen shows a warning.
+- If you leave out the tag, `latest` is pulled.
+- Docker Hub images can be written without a domain, as `account/image:tag`.
 
-<Note>
-  Private registries require authentication.
-</Note>
+| Registry | API value (`registry_type`) | What a private image needs |
+|---|---|---|
+| Docker Hub | `docker_hub` | Username, password (token) |
+| AWS Elastic Container Registry (ECR) | `aws_ecr` | Username, password (token), region |
+| GitHub Container Registry | `github_container_registry` | Username, password (token) |
+| GCP Artifact Registry | `gcp_artifact_registry` | Username, password (token), region |
 
-## Common configuration fields
+For ECR and GCP Artifact Registry, the region is read from the image address. Enter both the username and the password.
 
-### Start command
+## Start command
 
-The command used to start the container process.
+The **Start command** runs instead of the image's default command. If you leave it empty, the container starts with the image's default command.
 
-### Port
+- If the image sets an executable (ENTRYPOINT), write only the arguments that follow it. The card that appears after you enter the image address shows the entrypoint. For example: `--model Qwen/Qwen3-8B --max-num-seqs 32`
+- You can split it over several lines. It is saved as one line.
 
-The port your service listens on for external requests.
+## Ports
 
-### Health check URL
+| Item | Details |
+|---|---|
+| **Port** | Requests to the endpoint are forwarded to this port. The default is 80. If the image exposes a port, that value is filled in. |
+| **Extra ports** | Web app ports to open in addition to the main port, such as Gradio 7860 or TensorBoard 6006. Each port gets its own address, `https://{label}-{port}.port.ap3.aieev.cloud`. |
 
-A path used to verify the container is healthy.
+- Your app must listen on `0.0.0.0`. A port opened only on `127.0.0.1` can't be reached from outside.
+- You can register up to 20 extra ports, from 1 to 65535. Port 22 is reserved for SSH.
+- Changes to extra ports and the **IP allowlist** apply right away without a restart. The IP allowlist takes up to 50 IP ranges.
 
-### Metrics path
+## Health checks
 
-The path your application exposes metrics on, for example `/metrics`.
+Health checks tell whether a serve is ready to take requests and whether it keeps responding.
 
-### Health check timeout
+| Item | Default | Details |
+|---|---|---|
+| **Health check path** | None | When this path returns 200, the serve is treated as ready. If it stops responding, the serve is marked unhealthy. |
+| **Readiness timeout** | 600 seconds | If the health check doesn't pass within this time, the start fails. |
+| **Response timeout** | 300 seconds | How long to wait for a health check response. Leave it empty to wait as long as the readiness timeout. |
+| **Metrics path** | None | The path where your app exposes metrics, such as `/metrics`. |
 
-How long to wait for a health check response. Default: **300 seconds**.
+Without a health check path, the serve becomes Running as soon as the process starts. If your app takes time to load a model, requests that arrive meanwhile can fail, so set a health check path. Servers such as vLLM usually use `/health`.
 
-### Startup timeout
+## Environment variables
 
-The maximum time allowed for the container to start successfully. Default: **600 seconds**.
+- **Environment variables** are values the container receives when it starts. Use **Paste .env** to add `KEY=VALUE` lines at once.
+- Put secret values such as tokens in environment variables too. There is no separate secret store.
 
-### Environment variables
+AirCloud also adds some environment variables.
 
-Key-value configuration required by your application.
+| Name | Added to | Details |
+|---|---|---|
+| `PYTHONUNBUFFERED` | Serves, workspaces | Set to `1` if you didn't set it. It keeps Python output from getting stuck in a buffer and leaving your logs empty. Your own value wins. |
+| `AIRCLOUD_AUTHORIZED_KEYS` | Serves and workspaces with linked SSH keys | The linked SSH public keys, added when the container starts. See [Connect with SSH](/docs/air-container/ssh). |
 
-AirCloud also injects `AIRCLOUD_AUTHORIZED_KEYS` at deploy time, containing the SSH public keys registered for the container. See [Connect with SSH](/docs/air-container/connect-with-ssh).
+## Shared memory
 
-### Shared memory (`/dev/shm`)
+Change **Shared memory (/dev/shm)** only for workloads that use a lot of shared memory, such as a PyTorch DataLoader. When it is off, half the instance memory is used. When you set it, choose from 1 GB up to the instance's memory size.
 
-The size of `/dev/shm`, for workloads that use shared memory such as a PyTorch DataLoader. Off by default, in which case half the instance memory applies. When set, it can range from 1 GB up to the instance's memory size.
+## Storage paths
 
-### Container ID
+Data saved inside a container survives a restart or stop only when it is on a volume path. Data saved anywhere else is lost.
 
-The container's identifier. Generated automatically, but you can set a fixed slug (lowercase letters, numbers, and hyphens). It becomes part of the container's public URL.
+| Target | Paths that persist |
+|---|---|
+| Workspace | `/workspace` (code, packages, virtual environment `/workspace/.venv`) and any extra volume paths |
+| Serve | The paths you set as the **Volume Mount Path** |
+| Job | The mount path of the attached volume. For jobs run from a Release, the output volume attached at `/data/runs` |
 
-### Public URL
+A workspace's auto-run command writes its log to `/workspace/.aircloud/autorun.log`. To attach volumes, see [Create and attach volumes](/docs/storage/volumes).
 
-Deployed containers are served at `https://ap-1.aieev.cloud/endpoints/<container-id>`. The create form previews the URL as you edit the container ID.
+## Logs
 
-## Operational recommendations
+- The container's standard output (stdout) and standard error (stderr) are collected as logs. Logs written only to files don't appear on the log screen.
+- The console log screen shows the last 7 days of logs, up to 50,000 lines.
+- If your logs are empty, check whether your app buffers its output. For Python, `PYTHONUNBUFFERED=1` is set by default.
+- In the CLI, use `aircloud serve logs` and `aircloud jobs logs`. See [CLI commands](/docs/cli/commands).
 
-- Manage public vs. private registry settings explicitly
-- Validate ports and health check paths before deployment
-- Re-check production environment variables before deploying
-- After changes, review logs and usage together
-
-## Related docs
-
-<Columns cols={2}>
-  <Card title="Deploy a Container" icon="container" href="/docs/air-container/deploy-a-container" cta="Deploy" arrow="true">
-    Deployment flow and configuration steps.
-  </Card>
-
-  <Card title="Monitoring" icon="chart-line" href="/docs/air-container/monitoring" cta="Monitor" arrow="true">
-    What to check in Usage, Logs, and Settings.
-  </Card>
-</Columns>
+For serve logs, see [Status and logs](/docs/air-container/serve/monitor).

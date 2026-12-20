@@ -1,0 +1,162 @@
+---
+title: "Members and permissions"
+description: "Invite members and use roles and per-member permissions to decide who can do what."
+---
+
+Invite members and give them roles to control what each person can do and which projects they can see. Manage members from **Members & roles** in the organization area.
+
+## Permissions come in two layers
+
+| Layer | Applies to | Controls |
+|---|---|---|
+| Organization permissions | The whole organization | Whether someone can manage members, roles, project creation, credits, and organization settings |
+| Project permissions | Each project the person can access | Whether someone can work with serves, jobs, storage, keys, costs, and settings in that project |
+
+Members see only the projects they have access to. Other projects don't even appear in their list.
+
+## Roles
+
+A role bundles organization permissions and default project permissions. Each member has one role.
+
+| Role | What it allows |
+|---|---|
+| **Owner** | All permissions in every project, plus managing members, roles, credits, and organization settings. This role can't be changed |
+| **Member** | Works within their role in allowed projects. By default it has no organization permissions and all project permissions |
+| Custom roles | Pick only the permissions you need, for example a "Viewer" role |
+
+Owner and Member are built-in roles and can't be deleted. When you edit a role, the change applies right away to everyone with that role.
+
+### Organization permissions
+
+| Permission | ko | What it allows |
+|---|---|---|
+| Manage members | 구성원 관리 | Invite, deactivate, or remove members, and change their roles and permissions |
+| Manage roles | 역할 관리 | Create, edit, and delete roles |
+| Create projects | 프로젝트 생성 | Create new projects. You start with every permission in projects you create |
+| Credit management | 크레딧 관리 | Credits and payment methods, invoices and grants, long-term rentals, and organization-wide usage |
+| Organization settings | 조직 설정 | Change organization settings such as the name and notification policies |
+
+Without the credit management permission, **Usage Management** and **Credits & Billing** don't appear in the sidebar.
+
+### Project permissions
+
+For serves, jobs, and storage, you choose a level.
+
+| Permission | ko | Covers | Levels |
+|---|---|---|---|
+| Serve | 서브 | Serves with their logs and settings | None, Read, Read & edit |
+| Job | 작업 | Submitting and cancelling jobs, and run history | None, Read, Read & edit |
+| Storage | 스토리지 | Volumes and the files in them | None, Read, Read & edit |
+
+The rest are on or off.
+
+| Permission | ko | What it allows |
+|---|---|---|
+| Manage keys | 키 관리 | View, create, and delete API keys, SSH keys, and S3 keys |
+| View costs | 비용 조회 | View this project's usage and costs |
+| Project settings | 프로젝트 설정 | Rename the project, edit its description, and delete it |
+
+Workspaces follow the Serve permission. **Workspaces** and **Serve** appear in the sidebar only if you can read serves.
+
+## Invite members
+
+You need the Manage members permission to invite people.
+
+{/* SCREENSHOT: members-invite | /console/members | 「구성원 초대」 창. 이메일, 역할, 허용할 프로젝트 칸이 보이게 */}
+<Frame>
+  <img src="/images/console/en/members-invite.webp" alt="Invite members dialog with email, role and allowed projects" />
+</Frame>
+
+<Steps>
+  <Step title="Open the invite dialog">
+    On **Members & roles**, select **Invite members**. You can also use **Invite members** in search (⌘K).
+  </Step>
+  <Step title="Enter emails and a role">
+    Enter addresses under **Emails**. Separate several addresses with commas. Choose a **Role**.
+  </Step>
+  <Step title="Choose allowed projects">
+    Choose the projects the invitee can join. They start with the role's default permissions in the projects you pick, and can't see the others. If you choose Owner, this field disappears, because owners have every permission in every project.
+  </Step>
+  <Step title="Send">
+    Select **Invite members**. "Invitation Result" shows whether each address succeeded, and the reason if it failed.
+  </Step>
+</Steps>
+
+Invitees receive an invitation email. The link works for 7 days. For how invitees join, see [Organizations and projects](/docs/console/organization#join-by-invitation).
+
+An account can belong to only one organization, so people who already belong to another organization can't accept.
+
+### Manage sent invitations
+
+Invitations not yet accepted appear in the **Pending invitations** card, with the date, who invited them, and the days left.
+
+- **Resend**: Send the invitation email again.
+- **Cancel Invitation**: Cancel an invitation that hasn't been accepted.
+- **Delete record**: Remove a declined invitation from the list. You can invite the same address again.
+
+## Change roles and permissions
+
+Select **View permissions** in a member's row menu to see their role, organization permissions, and project access in one place.
+
+- Change the **Role** to have their organization permissions and project defaults follow the new role.
+- You can also change a single cell away from the role default. These cells are called adjustments and are shown in gray. Select **Revert** to go back to the role default.
+- Select **Add projects** to grant access to several projects at once. Choose **Role defaults**, **Read only**, or **Read & edit** as the permissions when added.
+- Select **Remove from this project** in a project's menu to remove access to just that project.
+
+### Change several members at once
+
+Select **Bulk edit** and choose members to do two things at once.
+
+| Action | Description |
+|---|---|
+| **Change role** | Change the role for everyone selected. If some have adjustments, choose **Keep adjustments** or **Reset to new role** |
+| **Add projects** | Grant project access to everyone selected. Choose **Each role's defaults**, **Read only**, or **Read & edit** |
+
+### Rules for changing permissions
+
+- You need the Manage members permission to change someone else's permissions.
+- You can't grant a permission you don't have.
+- You can't change your own permissions.
+- Only owners can make someone an owner or change an owner's role. A new owner can also change other owners' roles or remove them.
+- If an owner lowers their own role, they lose owner access right away. Another owner has to make them an owner again.
+- An organization needs at least one owner. The last owner can't change their role.
+
+## Create a role
+
+You need the Manage roles permission to create and edit roles.
+
+1. Open the **Roles** tab on **Members & roles**. Each role's organization permissions and project defaults are shown side by side.
+2. Select **Create role** and enter a **Role name** (for example, Viewer).
+3. Choose organization and project permissions, then save.
+
+To make a similar role, **Duplicate** an existing one. If two or more roles have exactly the same permissions, use **Merge roles** to combine them.
+
+When you delete a role that members still have, choose a role to move them to under **Move them to**.
+
+## Deactivate or remove a member
+
+Choose these from a member's row menu.
+
+| Menu | Result | Undo |
+|---|---|---|
+| **Deactivate** | They can no longer access the organization's resources and data. Their membership and permissions are kept | Select **Reactivate** |
+| **Remove from organization** | Their membership and all access are permanently deleted | Can't be undone. Invite them again to bring them back |
+
+Removed people see "Removed from Organization" when they open the console, and can create a new organization or wait for an invitation from another one.
+
+## Choose members per project
+
+You can also manage access from the project side. Open **Project Settings** in the project area and go to the **Members** tab.
+
+- **Add members**: Add organization members who can't access this project yet. Select **Add all** to add everyone.
+- Permissions start from each person's role defaults, and changes here apply only to this project.
+- **Reset to role defaults**: Undo every change made for that person in this project.
+- **Remove access**: Remove their access to this project. Their per-member changes in this project are deleted too, and if you allow them again they start from the role defaults.
+
+You need the Manage members permission to edit this tab. Invite people who aren't in the organization from **Members & roles** first.
+
+## Find and export members
+
+Under **Filters**, search by name or email and narrow by role, permission, status (active, deactivated), and whether a member has adjustments. Sort by name, role, or join date.
+
+Select **Export** to download the member list as CSV, JSON, or TXT.

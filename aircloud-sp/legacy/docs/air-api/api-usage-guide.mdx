@@ -1,0 +1,141 @@
+---
+title: "API Usage Guide"
+description: "Authenticate with a secret key and integrate Air API"
+icon: "astroid"
+---
+
+<Warning>
+  This page is for the **current AirCloud (ap-1)** at `ap-1.aieev.cloud:3000`. For the new AirCloud, switch the version at the bottom of the sidebar.
+</Warning>
+
+This guide explains how to call Air API from your application after generating a secret key. Air API provides an OpenAI-compatible interface, allowing you to integrate with minimal code changes. If you are already using the OpenAI SDK, simply replace the `base_url` and API key.
+
+## Migrate from OpenAI to AirCloud
+
+If your application already uses the OpenAI SDK, you only need to replace two settings. See the [OpenAI Compatible API](/legacy/docs/air-api/openai-compatible-api) page for the full quick start and code samples.
+
+### Migration Checklist
+
+- Replace `base_url` / `baseURL` with your AirCloud endpoint from the Console.
+- Replace your OpenAI API key with an AirCloud secret key.
+- Update the `model` parameter to an AirCloud model ID.
+
+## Find Your Endpoint and Secret Key
+
+Select your API workload in the Console, then click <Icon icon="code" /> **View Code** to view the endpoint URL and code samples for the selected model.
+
+![Code Sample Eng](/images/code-sample-eng.png)
+
+Replace `YOUR_ENDPOINT` and `YOUR_API_KEY` in the sample code with the values from your Console.
+
+## Authentication
+
+Include your secret key in the `Authorization` header for every API request.
+
+```text
+Authorization: Bearer YOUR_API_KEY
+```
+
+<Warning>
+  A secret key is displayed only once when it is created. We recommend storing it as an environment variable instead of hardcoding it in your source code. If you lose the key, generate a new one from the Console.
+</Warning>
+
+## Code Examples
+
+For chat completion and embedding examples, see the [OpenAI Compatible API](/legacy/docs/air-api/openai-compatible-api) page. Air API also supports text-to-speech through the OpenAI SDK's audio endpoint, shown below.
+
+### TTS Models
+
+<CodeGroup>
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    api_key="YOUR_API_KEY",
+    base_url="YOUR_ENDPOINT"
+)
+
+response = client.audio.speech.create(
+    model="YOUR_MODEL_ID",
+    input="Hello. It's a beautiful day today.",
+    voice="aiden"
+)
+
+response.stream_to_file("output.mp3")
+```
+
+```javascript Node.js
+import OpenAI from "openai";
+import fs from "fs";
+
+const client = new OpenAI({
+  apiKey: "YOUR_API_KEY",
+  baseURL: "YOUR_ENDPOINT",
+});
+
+const response = await client.audio.speech.create({
+  model: "YOUR_MODEL_ID",
+  input: "Hello. It's a beautiful day today.",
+  voice: "aiden",
+});
+
+const buffer = Buffer.from(await response.arrayBuffer());
+fs.writeFileSync("output.mp3", buffer);
+```
+
+```bash cURL
+curl YOUR_ENDPOINT/audio/speech \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "YOUR_MODEL_ID",
+    "input": "Hello. It'\''s a beautiful day today.",
+    "voice": "aiden"
+  }' \
+  --output output.mp3
+```
+
+```bash Shell
+#!/bin/bash
+
+API_KEY="YOUR_API_KEY"
+
+curl -s -X POST YOUR_ENDPOINT/audio/speech \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "YOUR_MODEL_ID",
+  "input": "Hello. It'\''s a beautiful day today.",
+  "voice": "aiden"
+}' \
+  --output output.mp3
+```
+
+</CodeGroup>
+
+## Best Practices
+
+- **Protect your API key** — Store your secret key as an environment variable and never commit it to a source repository.
+- **Monitor usage** — Regularly review API usage and costs in the **Usage** tab of the Console.
+- **Maintain available credits** — API requests stop when your credits are exhausted. We recommend enabling automatic top-up to avoid service interruptions.
+
+## Related Documentation
+
+<Columns cols={2}>
+  <Card title="Models and Playground" icon="play" href="/legacy/docs/air-api/models-and-playground" cta="View Documentation" arrow="true">
+    Learn how to select models and test them using the Playground.
+  </Card>
+
+  <Card title="OpenAI Compatible API" icon="arrow-left-right" href="/legacy/docs/air-api/openai-compatible-api" cta="View Documentation" arrow="true">
+    Connect your existing OpenAI SDK code to Air API in two lines.
+  </Card>
+
+  <Card title="Troubleshooting" icon="wrench" href="/legacy/docs/air-api/troubleshooting" cta="View Troubleshooting" arrow="true">
+    Find solutions to common issues and errors.
+  </Card>
+
+  <Card title="API Reference" icon="book" href="/legacy/api-reference/introduction" cta="View API Reference" arrow="true">
+    Explore detailed API specifications, including endpoints and parameters.
+  </Card>
+</Columns>

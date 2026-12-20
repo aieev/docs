@@ -1,0 +1,133 @@
+---
+title: "Release Notes"
+description: "AirCloud documentation update history"
+icon: "newspaper"
+---
+
+<Warning>
+  This page is for the **current AirCloud (ap-1)** at `ap-1.aieev.cloud:3000`. For the new AirCloud, switch the version at the bottom of the sidebar.
+</Warning>
+
+## 2026-11
+
+### New pages
+
+- **Log Alerts**: New Air Container page on alerting on text and regex conditions in container logs: creating rules, the three conditions and how "It stops appearing" is evaluated, notification frequency, common patterns, recipients, and limits.
+- **External Channels**: New Console page on sending notifications to Slack, Discord, and webhooks: connecting a channel, choosing what to send, message options, the webhook request and body format with a signature verification example, retries and automatic turn-off, and permissions.
+
+### Improvements
+
+- **Monitoring**: Rewrote the runtime logs section for the live log view: follow latest logs, pausing live updates, history up to 50,000 lines, hiding health checks and metrics, and what a download includes.
+- **Notifications**: Email recipients now match actual behavior (service status emails go to every member, payment emails to the owner), and added the Log alert rules, Credits expiring soon, and External channel turned off events and the External channels tab.
+
+## 2026-10
+
+### New pages
+
+- **Air Assistant**: New Console page for the beta in-console assistant that answers questions from the docs and your own account: getting started, what it can look up, what is not supported yet, panel controls, and data handling and permissions.
+
+## 2026-09
+
+### Corrections
+
+- **Cancelling a Payment and Refunds**: The refund policy on the Billing page now matches how the console behaves. There is no 7-day limit, the full amount including VAT is refunded, and the page explains how the payer cancels a card or PayPal payment (auto top-up included) whose credits have not been used at all.
+- **Deleting an Organization**: Added the "cancellable card payments" notice to the confirmation list, and made explicit that they must be cancelled from Payment History before deleting.
+
+## 2026-08
+
+### New pages
+
+- **Long-term Rentals**: New Console page covering terms, discounts, payment, status, cancellation and refunds, and how a rental applies to your containers. Replaces the outdated "Reserved Instances" section in Organization Management.
+- **Requests and Waitlist**: New Console page for the waitlist, replica limit increases, and GPU/template/model requests, and how they are tracked in My requests.
+- **Account Settings**: New Console page for profile name, password change, email preferences, and account withdrawal.
+- **Deleting an Organization**: New Console page listing what must be settled before deletion and what is irrecoverably removed.
+- **GPU Availability and Limits**: New Reference page on availability badges, the separate persistent-volume node pool, and replica limits.
+- **Deployment Error Codes**: New Reference page documenting every code shown in the Error Details dialog, with what to do about each.
+
+### API Reference
+
+- **Spec synced with the running API**: Verified the External API spec against the schema the production service publishes, and added the fields that were missing — `tags` on the endpoint list and status responses, the RFC 9457 `error` object on the status response, `auth_mode` on the PATCH request and response, and the `project_id` query parameter on the endpoint list.
+- **Endpoint URL examples**: `serving_endpoint_url` examples now use the unified `https://ap-1.aieev.cloud/endpoints/<container-id>` form instead of the retired cluster-numbered path.
+
+### Corrections
+
+- **Credit unit**: Replaced "AU" with the credit unit **C** used across the console. Documented the purchase range (10,000 C – 10,000,000 C).
+- **Model catalog**: Removed a model that is not offered, added **DeepSeek V4 Flash** and the new **Qwen3.8-27B** to the supported model list, and corrected all KRW prices to the live catalog. TTS is now correctly priced per 1,000 characters rather than per million tokens.
+- **Container status**: Aligned the state names with the console — READY, RUNNING, UPDATING, DEPLOY FAILED, UNHEALTHY.
+- **Persistent volume**: Corrected the size range to 1–1,000 GB (default 30 GB). Documented resizing while running and mounting one volume at several paths.
+- **Runtime logs**: Rewrote the logs section for the current replica-based viewer — log level and source filters, a 7-day default window, and per-replica or bulk download.
+- **Templates**: Replaced the old category table with the current workload / interface / variant grouping, and corrected the save-as-template fields.
+- **Desktop notifications**: The toggle moved from profile settings to the Notifications settings tab.
+- **Monitoring**: Removed the Task Errors metric, which no longer exists.
+- **Air API troubleshooting**: Replaced unresolved placeholders with the actual behavior for rate limits, model access, and status announcements.
+
+### Improvements
+
+- **Notifications**: Rewrote the page as a full event-by-channel reference covering every notification, its recipients, and the 30-day console retention.
+- **Deploy a Container**: Documented shared memory (`/dev/shm`), the editable container ID and its public URL, and how GPU availability affects selection.
+- **Container Runtime Reference**: Corrected field names to match the console and added shared memory, the public URL format, and the injected `AIRCLOUD_AUTHORIZED_KEYS` variable.
+- **Contact and Feedback**: Added the in-console request routes as the primary channel for product requests.
+- **Fixes**: Repaired duplicated sentences and table headers on the Concepts and Billing pages, and corrected broken internal links across the FAQ, API Reference introduction, and release notes.
+
+---
+
+## 2026-07
+
+### API Reference
+
+- **API Base URL Update**: The External API base URL changed from `https://external.aieev.cloud:5007` to `https://external.aieev.cloud:5000`. Updated the OpenAPI spec, API examples, and the AirCloud CLI setup guides accordingly.
+
+---
+
+## 2026-06
+
+### Air Container
+
+- **Container Management**: The "Start/Stop/Restart" page has been reorganized as **Container Management**, consolidating lifecycle controls under a single section.
+- **Container Tags**: You can now group containers with user-defined tags and filter the list by tag.
+- **Deploy a Container — Replica Quota**: Added guidance on quota limits and how to request an increase. Added Waitlist instructions for high-demand GPU models.
+- **Persistent Volume — Change while stopped**: Documented how to activate, deactivate, or swap volumes while a container is in Pending state.
+- **SSH Key Per-Container Application**: Added instructions for applying SSH keys to specific containers and enabling/disabling keys without deletion.
+- **Web Terminal — Replica selection**: Documented replica selection in the web terminal and auto-reconnect behavior.
+
+### Air API
+
+- **Monitoring**: Added a new Monitoring page for Air API, covering project-level metrics (request count, latency, token usage, error rate) and organization-level usage aggregation.
+- **API Usage Guide**: Added Shell (bash/curl) code examples alongside Python, Node.js, and cURL for Chat, TTS, and Embedding models.
+- **Models and Playground**: Updated model display names shown in usage charts and request logs.
+
+### Reference
+
+- **Infrastructure and Resource Types**: Added a new reference page documenting AirCloud Plus and AirCloud Zero infrastructure options, available GPU instance specs, and VRAM guidance by model size.
+
+### Console
+
+- **Billing**: Added Refund Policy section documenting AU refund eligibility and the refund request process.
+
+### Support
+
+- **FAQ**: Converted FAQ to accordion format for easier navigation.
+
+### Get Started
+
+- **What is AirCloud?**: Restructured the index page to separate deployment method selection (Air API / Air Container) from infrastructure option selection (AirCloud Zero / AirCloud Plus). Updated Next Steps to include an Authentication card.
+
+---
+
+## 2026-04
+
+### Air Container
+
+- **Autoscaling**: Added documentation for replica-based autoscaling configuration.
+- **Scheduled Scaling**: Added documentation for time-based scheduled scaling.
+- **Monitoring and Troubleshooting**: Added container metrics reference and common error resolution guide.
+
+### Air API
+
+- **Models and Playground**: Added Playground usage guide and model selection documentation.
+- **API Usage Guide**: Added OpenAI SDK migration guide and full code examples for Chat, TTS, and Embedding.
+
+### Get Started
+
+- **Authentication**: Added secret key generation and management guide.
+- **Concepts**: Added infrastructure concepts page covering AirCloud Plus and AirCloud Zero.

@@ -1,0 +1,128 @@
+---
+title: Create a serve
+description: Create a serve from a template or your own image and bring up an endpoint that takes requests.
+---
+
+A serve is a server you keep on to take requests, like a model API, an agent, or an MCP server. It keeps running until you stop it, and you're billed for the replicas that are running. Follow this page to create and deploy a serve and get an endpoint you can call.
+
+## Before you begin
+
+- **Decide what to run.** You can use a ready-made template or your own container image. The image must be built for linux/amd64.
+- **If you have an API key**, you can link it while creating the serve. You can create the serve without one and allow it in a key later. To create a key, see [Manage keys](/docs/project/keys).
+- Prepaid organizations need **a balance of at least 100 C** to start a serve. Add credits in [Credits and billing](/docs/console/billing).
+
+## Create and deploy a serve
+
+<Steps>
+  <Step title="Open the serve form">
+    In your project, open **Serve**, click **Create**, and select **New**. The form has three sections: **Image**, **GPU**, and **Review settings**.
+  </Step>
+  <Step title="Choose how to start">
+    In the **Image** section, choose one option under **How to start**.
+
+    - **Template**: serving environments such as vLLM and ComfyUI are ready to use. Click **Choose a template** and pick one from **Built-in** or **My templates**. The template fills in settings such as the port and health check.
+    - **My image**: enter your image in **Container image**. Docker Hub images work without a domain. For a private image, click **Private image? Add credentials** and enter the registry credentials.
+    - **Workspace release**: runs a release made in a workspace as a serve. See [Create from a workspace release](#create-from-a-workspace-release) below.
+
+    With your own image, you can also enter a **Start command**. Leave it empty to run the image's default command. If the image has an ENTRYPOINT, write only the arguments that follow it.
+
+    ```text
+    Qwen/Qwen3.5-9B --max-model-len 16384
+    ```
+  </Step>
+  <Step title="Pick a GPU">
+    In the **GPU** section, pick the GPU for the serve. Each GPU shows its hourly price and how many are free. Tell it the model size, and it recommends a GPU with enough memory. GPUs without enough memory can't be selected.
+
+    You can pick a GPU that has nothing free right now. Create the serve and it starts as soon as one frees up. Nothing is charged before it starts.
+  </Step>
+  <Step title="Review settings">
+    **Review settings** is filled with defaults. Click **Change** only on the items you want to change. Defaults for each item are listed in [Settings](#settings) below.
+
+    To call the serve as soon as it's created, pick **API keys** under **Access**. The keys you pick can call this serve right after it's created.
+  </Step>
+  <Step title="Check the cost and create">
+    In the **Summary** panel on the right, check your settings and the **Estimated cost**. With autoscaling on, the cost is based on the maximum replicas.
+
+    Click **Create and deploy now** to create the serve and start it right away. If nothing is free on the GPU you picked, the button changes to **Create and start when available**. To keep it off for now, click **Create without deploying**. The serve stays **Stopped**.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: serve-create-form | /console/projects/:id/services/create | 내 이미지로 이미지 주소를 적고 GPU를 고른 뒤 설정 확인 칸과 오른쪽 요약까지 보이게 */}
+<Frame>
+  <img src="/images/console/en/serve-create-form.webp" alt="Create serve screen with image address, GPU and summary" />
+</Frame>
+
+## Check the result
+
+After you deploy, the status moves through **Starting** to **Running**. On the **Overview** tab of the serve detail page, you can see the endpoint address and an example request.
+
+- To send requests to the endpoint, see [Call a serve](/docs/air-container/serve/call).
+- If it's slow to start or shows **Deployment failed**, find the cause in [Status and logs](/docs/air-container/serve/monitor).
+
+## Settings
+
+| Item | Default | Description |
+|---|---|---|
+| Replicas | 1, fixed | How many containers run at once. Turn on **Autoscaling** to add and remove replicas within a min–max range as requests come in. If your organization's GPU limit is 1, autoscaling isn't available. See [Replicas and scaling](/docs/air-container/serve/scaling). |
+| Access › Port | 80 | The container port that takes requests. If the image exposes a port or you pick a template, that value is filled in. |
+| Access › Health check path | None | A 200 response from this path means the replica is ready. For example: `/health` |
+| Access › API keys | None | The keys you pick can call this serve right after it's created. You need key management permission in the project to pick keys. |
+| Access › Extra ports | None | Extra web app ports such as Gradio or TensorBoard. Each port gets its own address, and the app must listen on `0.0.0.0`. |
+| Access › IP allowlist | All IPs allowed | Accepts requests only from the listed IP ranges. |
+| Environment variables | None | Values the container gets when it starts. Put secrets such as tokens here too. |
+| Storage › Persistent volume | None | Attaches storage whose data survives stops and restarts. See [Attach a persistent volume](#attach-a-persistent-volume) below. |
+| Name | Generated | Shown in lists and notifications. Up to 100 characters, and you can change it later. |
+| Tags | None | Used to organize and filter serves. |
+| Serve ID | Generated | The ID in the endpoint address. See [Set the serve ID](#set-the-serve-id) below. |
+| Advanced › Health check › Readiness timeout (s) | 600 | If the health check doesn't pass within this time, the start fails. Raise it for serves that download large models. |
+| Advanced › Health check › Response timeout (s) | 300 | How long to wait for a single health check response. |
+| Advanced › Health check › Metrics path | None | Where the container exposes metrics. For example: `/metrics` |
+| Advanced › Access › SSH keys | None | Selected keys are added to the container from its first start. Keys linked later apply only after a restart. |
+| Advanced › Placement › Auto-upgrade to an equal-or-better GPU | On | If the selected GPU is busy, it starts on an equal-or-better GPU in the same family. The price stays the same. Not available with a persistent volume. |
+| Advanced › Placement › Shared memory (/dev/shm) | Half of the machine's memory | Change it only for workloads that use a lot of shared memory, like PyTorch DataLoader. |
+
+<Note>
+Serves have no separate secret store. Put tokens and passwords in environment variables.
+</Note>
+
+## Set the serve ID
+
+The serve ID is part of the endpoint address. **Public URL (Example)** shows how the address will look.
+
+```text
+https://api.ap3.aieev.cloud/endpoints/<serve ID>/
+```
+
+- It's 3 to 63 characters long and uses lowercase letters, numbers, and hyphens only.
+- Click **Generate random ID** for a new ID, or type your own and click **Check Availability**.
+- You can't change it after the serve is created. Because the address doesn't change, you can wire it into your app before you start the serve.
+
+## Attach a persistent volume
+
+Data saved inside the container may be lost when the serve restarts or is recreated. If you have data to keep, such as model files or installed packages, turn on **Persistent volume** under **Storage**.
+
+- **Create new volume**: creates a volume just for this serve. Size is 1 to 1000 GB, and the default is 30 GB.
+- **Attach existing volume**: choose this to share data with other serves. Workloads that write to the same file at once (file-based DBs such as SQLite) may corrupt data.
+- **Volume mount path**: the path inside the container where the volume is mounted. Only data under it is kept. Separate several paths with commas, and each path is stored in its own folder in the volume.
+
+A serve with a persistent volume runs only on machines that can use volumes. You can manage volumes separately in [Create and attach volumes](/docs/storage/volumes).
+
+## Create from a workspace release
+
+You can run a release made in a workspace as a serve. Use it to deploy a web app or API you built in a workspace as is. To make a release, see [Create a release](/docs/air-container/workspaces/releases).
+
+A serve made from a release differs in these ways:
+
+- **Start command** is required.
+- **Replicas** is fixed at 1 to 16. Autoscaling isn't available.
+- **HTTP port** defaults to 8000. The app must listen on this port.
+- Set **Access** to **Private** (API key required) or **Public** (anyone with the address can call it).
+- If the app has its own browser screen, enter its port in **Web screen port**. That screen opens only for the owner's login, and API keys can't open it.
+- `/workspace` is this serve's own copy of the release and is deleted with the serve.
+- If you leave the name empty, it's named `<release name>-service`.
+
+## Start from somewhere else
+
+- **New from existing**: in the serve list, click **Create** and select **New from existing**. It creates a new serve from the source serve's settings. See [Change serve settings](/docs/air-container/serve/settings#duplicate-a-serve).
+- **From a job's results**: click **Deploy as serve** on a job detail page. The serve form opens with the GPU and volume from that run filled in. You only need to choose the image and start command to serve with.
+- **Get a recommendation for a model**: paste the model or image you want to run on the project overview, and the serve form opens with a fitting GPU and settings filled in. Hugging Face models get the vLLM port (8000) and health check path (`/health`). If the model needs access approval, you see a note to add your token as the `HF_TOKEN` environment variable.

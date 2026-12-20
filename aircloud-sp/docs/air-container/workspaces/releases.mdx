@@ -1,0 +1,99 @@
+---
+title: "Create a release"
+description: "Freeze a workspace's code and packages, then run a job or deploy a serve from exactly that state."
+---
+
+A release is a copy of the code and installed packages in a workspace's `/workspace`, frozen at that moment. Follow this page to create a release and run a job or deploy a serve with the same environment you developed in.
+
+## Why use releases
+
+Code that runs fine in a workspace often breaks in another environment because package versions differ. When you run from a release, it uses the same code and packages as the workspace.
+
+The release doesn't change as you keep editing in the workspace. To use your changes, create a new release.
+
+## Before you create one
+
+- The workspace must have started at least once.
+- The workspace can be on or off.
+- Each workspace creates one release at a time.
+- Anything not saved in Jupyter is left out. A package being installed in a terminal can end up half-installed, so create the release after installs finish.
+
+## Create a release
+
+<Steps>
+  <Step title="Open the Releases tab">
+    On the workspace page, open the **Releases** tab and select **Create release**. You can also create one from the **Release** card on the overview.
+  </Step>
+  <Step title="Enter a name and note">
+    If you leave **Name** empty, it's named `<workspace name>-<date>`. Write what changed in **Note** so it's easy to pick later.
+  </Step>
+  <Step title="Create">
+    Select **Create** to start creating the release. The status changes from **Creating** to **Ready**. While it's being created, you see the steps **Preparing → Freezing files → Making the copy → Finalizing the copy → Cleaning up**.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: workspace-releases-tab | /console/projects/<project_id>/workspaces/<endpoint_id>/releases | 준비됨 릴리즈가 한 줄 이상 있는 릴리즈 탭. 고정 기준, 환경 검사 배지, 줄 끝의 작업 실행·서브 배포 버튼이 보이게 */}
+<Frame>
+  <img src="/images/console/en/workspace-releases-tab.webp" alt="Releases tab of a workspace with a ready Release and the Run job and Deploy serve buttons" />
+</Frame>
+
+## Read the release list
+
+| Item | Meaning |
+|---|---|
+| Status | **Creating**, **Ready**, **Failed**, or **Deleting**. Only **Ready** releases can run. |
+| Captured as | **Saved state** was taken with the filesystem briefly frozen, so it holds everything apps had saved to disk. **Power-loss state** was taken without freezing, so files being written may be incomplete. |
+| Environment check | **Environment verified** means `/workspace/.venv` matched the running image. **Environment not checked** means it may run with packages that differ from the workspace. |
+| Used by | How many serves were deployed from this release and how many jobs are running from it. |
+
+## Run a job from a release
+
+Select **Run job** on a release row to open the job create page with that release chosen.
+
+1. Under **Run**, choose **Command** (for example, `python train.py`) or **Notebook**. Commands run in a shell in `/workspace`.
+2. To keep results, turn on **Attach an output volume** and choose a volume. It's mounted at `/data/runs`.
+3. Choose a GPU and select **Create and run**.
+
+The job's `/workspace` is a copy of the release, so changed files are gone when the job ends. Always save results to `/data/runs`. When you run a notebook, the executed notebook is kept at `/data/runs/<job ID>/`. See [Create a job](/docs/air-container/jobs/create) for job settings.
+
+## Deploy a serve from a release
+
+Select **Deploy serve** on a release row to open the serve create page with that release chosen.
+
+| Option | Description |
+|---|---|
+| **Start command** | Required. Runs in `/workspace` with the workspace's packages. The app must listen on the HTTP port below. |
+| **HTTP port** | The port the app takes requests on. The default is 8000. |
+| Health check path | The serve counts as ready once this path returns 200. If you leave it empty, requests made while the model loads may get 500s. |
+| **Access** | **Private** needs an API key of this project to call. **Public** can be called by anyone with the URL. |
+| **Replicas** | This many replicas keep running. Serves made from a release can't use autoscaling. |
+
+The serve's `/workspace` is its own copy of the release and is deleted with the serve. See [Create a serve](/docs/air-container/serve/create) for serve settings.
+
+<Tip>
+You can also start from the job or serve create page. Choose **Workspace release** in the switch at the top, then pick one with **Choose a release**.
+</Tip>
+
+### Switch to another release
+
+For a serve deployed from a release, choose **Redeploy from another release** in the more menu on the serve's page to switch to a new release. If something goes wrong, pick the previous release in the same dialog to roll back. Once you delete a release, you can't roll back to it.
+
+## When starting takes longer
+
+If the workspace the release came from is on and holds the GPU on the same machine, the copy moves to a free machine first, so starting takes longer. The serve shows **Preparing a volume copy** and starts by itself when the move finishes.
+
+Once the release is ready, stop the workspace to free its GPU so a job or serve can start right away.
+
+## Releases that can't run
+
+| What you see | What to do |
+|---|---|
+| This release isn't ready yet. | Wait until the status is **Ready**. |
+| Holds a Jupyter AI key, so it can't run. | Replace the key in the workspace and create the release again. |
+| Start the workspace once before creating a release. | Start the workspace once, then create the release again. |
+
+## Delete a release
+
+Select **Delete** in the more menu on a release row. A deleted release can't be restored, and the workspace isn't affected.
+
+You can't delete a release while a job is running from it or a serve deployed from it still exists. Delete it after the jobs end and the serves are deleted. Deleting the workspace keeps its releases.

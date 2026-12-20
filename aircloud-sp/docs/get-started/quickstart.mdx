@@ -1,62 +1,103 @@
 ---
 title: "Quickstart"
+description: "Sign up, open your first workspace, and check the GPU."
 icon: "rocket"
 ---
 
-A quickstart guide for new AirCloud users. In AirCloud, you first create an Organization and Project, then start your AI workload using either Air API or Air Container.
+Follow this page to sign up for the new AirCloud, create an organization and a project, and run code in a GPU workspace. It takes about 10 minutes. The first start can take a few more minutes while the image downloads.
 
 ## Before you start
 
-Before using AirCloud, complete sign-up and onboarding.
+- An email address, or a GitHub or Google account
+- A payment method to add credits, or a promo code
 
-### 1. Select Get Started and choose a service
+<Note>
+The new AirCloud has separate accounts and credits from the current AirCloud (ap-1). Even if you have a current AirCloud account, sign up again in the new console.
+</Note>
 
-On the AirCloud homepage, click **Get Started**. In the service selection step, you can choose either **Run AI workloads** or **Provide resources**.
+## Open your first workspace
 
-![Get Started and service selection](/docs/images/quickstart/quickstart-03.png)
+<Steps>
+  <Step title="Sign up and sign in">
+    Open the [new console](https://console.ap3.aieev.cloud/console) and sign up with your email, or sign in with GitHub or Google.
+  </Step>
+  <Step title="Create an organization">
+    On **How would you like to start?**, choose **Create workspace** to create your own organization. If your team already has an organization, choose **Wait for an invitation** and wait for an admin to invite you.
 
-- If you want to use the cloud, select **Go to User Dashboard** to move to the cloud console.
-- If you want to register resources as an AirCloud provider, **Join the Waitlist** and we will contact you in order.
-- If you want to try Air API, you can browse available models in the **AI Model** tab.
+    Enter an **Organization Name**, choose the **Organization Currency** (KRW or USD), and select **Create**.
 
-<Info>
-  Models available via Air API will be continuously updated. See [Supported Models](https://docs.aieev.com/models/) for the latest information.
-</Info>
+    <Warning>
+    An account can belong to only one organization. Once you create one, you can no longer accept invitations from other organizations.
+    </Warning>
+  </Step>
+  <Step title="Create your first project">
+    Enter a **Project Name** and select **Create**. A project groups your workspaces, jobs, serves, and keys.
 
-### 2. Sign up and sign in
+    On the welcome screen that follows, choose your affiliation and select **Start Air Cloud** to open the project overview. If you have a promo code, apply it under **Have a promo code?** on this screen.
+  </Step>
+  <Step title="Add credits">
+    Select **Add credits** in the credits menu at the top, or go to **Credits & Billing** › **Add credits** in the organization menu. 1 C equals 1 KRW.
 
-You can sign up using email or social login.
+    You need at least 100 C to start a workspace or serve. If you can't add credits yourself, ask an organization owner. See [Credits and billing](/docs/console/billing) for payment methods and receipts.
+  </Step>
+  <Step title="Create a workspace">
+    On **Shall we get started?** in the project overview, select **Open workspace** in the workspace row.
 
-![Login Kor](/images/login-kor.png)
+    {/* SCREENSHOT: quickstart-project-start | /console/projects/<project_id> | 프로젝트 개요의 「시작해 볼까요?」 화면. 추천받기 입력칸과 워크스페이스·서브·작업 줄이 보이게 */}
+    <Frame>
+      <img src="/images/console/en/quickstart-project-start.webp" alt="Project start screen with the recommendation box and the Workspace, Serve and Job rows" />
+    </Frame>
 
-The currently supported sign-up methods are:
+    1. Under **Environment**, choose a template. If this is your first time, a familiar framework template such as PyTorch is a good start.
+    2. Under **GPU**, compare hourly prices and availability, then choose a GPU.
+    3. **Review settings** is already filled in by the template, so you can leave it as is. The name is generated for you.
+    4. Check the estimated cost on the right and select **Create and start**.
 
-- Email
-- GitHub
+    See [Create a workspace](/docs/air-container/workspaces/create) for each option.
+  </Step>
+  <Step title="Open it and check the GPU">
+    The workspace overview shows the steps **Allocating → Starting container → Preparing**. Starting continues even if you leave the page.
 
-If you have issues signing up or logging in, request help via [**Contact Support**.](https://www.aieev.com/contact)
+    When the status changes to **Running**, select **Open** on the **Connect** card. JupyterLab or VS Code opens in your browser. Open a terminal and run this command to see the GPU.
 
-### 3. Complete onboarding
+    ```bash
+    nvidia-smi
+    ```
 
-AirCloud onboarding consists of the following three steps:
+    {/* SCREENSHOT: quickstart-workspace-running | /console/projects/<project_id>/workspaces/<endpoint_id> | 실행중 워크스페이스 개요. 상태 배지, 이번 실행 비용, 연결 카드의 열기 버튼이 보이게 */}
+    <Frame>
+      <img src="/images/console/en/quickstart-workspace-running.webp" alt="Overview of a running workspace with status, cost of this run and the connect card" />
+    </Frame>
+  </Step>
+  <Step title="Stop it when you're done">
+    Select **Stop workspace** at the top of the workspace page. GPU charges stop, and the code and data you saved in `/workspace` stay. Start it again to pick up where you left off.
 
-1. **Create an Organization** An Organization name can represent a company, lab, or project. You can also add collaborators to an Organization. <img src="/docs/images/quickstart/quickstart-05.png" alt="Onboarding - Create organization" />
-   <Note>
-     **Once you create or join an organization, you cannot be invited to another organization.** If you need to change your organization, please [contact us](https://www.aieev.com/contact).
-   </Note>
-2. **Create a Project** A Project can represent a service you are building or a development effort. You can create multiple endpoints within a single Project. <img src="/docs/images/quickstart/quickstart-08.png" alt="Create a project" />
-3. **Add credit** _(optional)_ After completing onboarding, go to the console to follow the first-time guide and start using the service. <img src="/docs/images/quickstart/quickstart-07.png" alt="Add credit" />
+    The `/workspace` volume stays while the workspace is off, so volume charges continue. Delete volumes you no longer need from [Volumes](/docs/storage/volumes).
+  </Step>
+</Steps>
 
-## Choose your starting path
+## If you get stuck
 
-You can start with either of the following options:
+| What you see | What to do |
+|---|---|
+| You need credits to start anything | Add credits or enter a promo code. |
+| You need at least 100 C to start it. | Top up your balance to at least 100 C. |
+| GPU availability shows **Currently unavailable** | Create it with **Create and start when available**. It starts as soon as a GPU frees up, and GPU charges don't apply while it waits. |
+| A start step stays on screen for a long time | The first start takes a few minutes while the image downloads. If it takes longer, see [Troubleshooting](/docs/air-container/troubleshooting). |
+
+## Next steps
 
 <Columns cols={2}>
-  <Card title="Air API" icon="sparkles" href="/docs/air-api/index" cta="Start with APIs" arrow="true">
-    Create an API workload in your Project, select a supported model, issue an API key, and test immediately. You can also test directly in the Playground.
+  <Card title="Create a release" icon="tag" href="/docs/air-container/workspaces/releases">
+    Freeze your workspace code and use it in a job or serve.
   </Card>
-
-  <Card title="Air Container" icon="box" href="/docs/air-container/deploy-a-container" cta="Deploy a container" arrow="true">
-    Deploy your own container image and configure resources and autoscaling to build a production-ready environment.
+  <Card title="Create a serve" icon="server" href="/docs/air-container/serve/create">
+    Run a model or your own container as an API.
+  </Card>
+  <Card title="Connect with SSH" icon="terminal" href="/docs/air-container/ssh">
+    Get into a workspace from your terminal or VS Code.
+  </Card>
+  <Card title="Core concepts" icon="lightbulb" href="/docs/get-started/concepts">
+    See how organizations, projects, and credits fit together.
   </Card>
 </Columns>

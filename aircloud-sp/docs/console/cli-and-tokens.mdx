@@ -1,0 +1,104 @@
+---
+title: "CLI and tokens"
+description: "Manage devices signed in with the CLI, and create personal tokens for scripts and CI."
+---
+
+The **CLI & tokens** screen manages what you need to use AirCloud from a terminal. On your own computer, sign in with the CLI. In scripts and CI, use a personal token.
+
+Open **Account Settings** from the account menu, then select **CLI & tokens** in the sidebar.
+
+## Which credential to use
+
+| Credential | Use it when | Tied to |
+|---|---|---|
+| CLI sign-in | You work directly in a terminal on your computer | Your account. You pick a project when you sign in |
+| Personal token | A script or CI calls the management API on your behalf | Your account and the one project you chose when creating it |
+| API key | You call a serve's endpoint | The project |
+
+Personal tokens and CLI sign-in are for the management API, which creates, starts, and stops serves, jobs, and workspaces. API keys for calling serves are created in the project's **Keys** menu. See [API keys](/docs/project/keys). API keys can't call the management API.
+
+## Sign in with the CLI
+
+**Get started** shows the install, sign-in, and check commands in order.
+
+```bash
+curl -fsSL https://cli.aieev.cloud/install.sh | sh
+aircloud login
+aircloud whoami
+```
+
+Running `aircloud login` opens your browser. After you sign in, that terminal appears in the **Signed-in devices** list on this screen. See [CLI](/docs/cli) for installation and commands in detail.
+
+<Note>
+If you see an `aircloud config set api-base-url https://api.ap3.aieev.cloud` line above the sign-in command, it's fine to run it. CLI 0.3 and later use this address by default, so you don't need it.
+</Note>
+
+### Manage signed-in devices
+
+**Signed-in devices** lists the devices signed in from a terminal, when they signed in, and when they were last used.
+
+For a device you no longer use, such as a lost laptop, select **Disconnect**. That terminal has to sign in again. It may keep working for a few minutes, until its current token expires.
+
+## Create a personal token
+
+{/* SCREENSHOT: personal-token-issued | /console/account/cli | 개인 토큰을 만든 직후 창. 토큰 복사 칸과 「이 토큰으로 무엇을 할 수 있나요?」(프로젝트, 권한, 만료, API 주소, CLI·cURL·CI 탭)가 보이게. 토큰 원문은 가려서 찍기 */}
+<Frame>
+  <img src="/images/console/en/personal-token-issued.webp" alt="Dialog right after creating a personal token, with the token field (hidden) and what the token can do" />
+</Frame>
+
+<Steps>
+  <Step title="Open the create dialog">
+    Under **Personal tokens**, select **Create token**.
+  </Step>
+  <Step title="Name it and choose a project">
+    Enter a **Name** (for example, Deploy script) and choose the **Project** the token works in. The token works only in that project, with the same permissions as your account. If there's no project you can use, you can't create a token.
+  </Step>
+  <Step title="Create and copy">
+    Select **Create token** to see the token. It expires 30 days after you create it.
+  </Step>
+</Steps>
+
+<Warning>
+The token is shown only now and can't be viewed again. Copy it into a secret store right away. If you try to close without copying, "Did you copy the token?" asks once more. If you lose it, delete the token and create a new one.
+</Warning>
+
+You can have up to 20 active tokens. If you hit the limit, delete one you no longer use and try again.
+
+## Use a personal token
+
+"What can this token do?" in the create dialog has ready-to-use examples. Pass the token in the `AIRCLOUD_TOKEN` environment variable instead of typing it into commands, which can leave it in your shell history.
+
+<CodeGroup>
+```bash CLI
+export AIRCLOUD_TOKEN=<YOUR_PERSONAL_TOKEN>
+aircloud whoami
+aircloud serve list
+```
+
+```bash cURL
+curl https://api.ap3.aieev.cloud/external/api/v1/endpoints \
+  -H "Authorization: Bearer $AIRCLOUD_TOKEN"
+```
+
+```yaml GitHub Actions
+# Add the token as AIRCLOUD_TOKEN under repository Settings → Secrets
+- name: AirCloud
+  run: |
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+    aircloud whoami
+  env:
+    AIRCLOUD_TOKEN: ${{ secrets.AIRCLOUD_TOKEN }}
+```
+</CodeGroup>
+
+See the [API reference](/api-reference/introduction) for the full management API.
+
+## Manage personal tokens
+
+The **Personal tokens** list shows each token's name, the start of the token, project, days until it expires, and when it was last used.
+
+- **Recreate with the same name and project**: Create a new token with the same settings for one that expired or is about to. Put the new token into your scripts or CI.
+- **Delete token**: Requests using that token fail right away. Jobs and serves already running keep running, but you can no longer view, stop, or restart them with that token. This can't be undone, so if something still needs a token, create a new one first.
+
+You can create and delete tokens only while signed in to the console.

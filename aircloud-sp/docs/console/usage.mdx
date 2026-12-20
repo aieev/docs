@@ -1,0 +1,88 @@
+---
+title: "View usage"
+description: "Check usage, costs, and the credits actually deducted across your organization, and download them as files."
+---
+
+**Usage Management** shows when, where, and how much your organization used. You can break it down by project, serve, or GPU type, and download it as a file.
+
+## Before you start
+
+- You need the credit management permission. Without it, **Usage Management** doesn't appear in the sidebar. See [Members and permissions](/docs/console/members).
+- Usage and costs are aggregated every 10 minutes, so recent usage shows up a little later.
+
+## How the two tabs differ
+
+| Tab | Shows | Use it to |
+|---|---|---|
+| **Usage** | Usage measured every 10 minutes, multiplied by unit prices | Follow where and how much you're spending |
+| **Credit activity** | Records of credits actually added and deducted | Find out why your balance dropped or what was added |
+
+The amounts on the two tabs can differ slightly. Long-term rentals are deducted when the rental starts, so they aren't part of the Usage tab's estimated cost. Usage that was measured but not billed, and rounding, also cause small differences. The Credit activity tab is the source of truth for what was actually deducted.
+
+## View usage
+
+{/* SCREENSHOT: usage-trend | /console/dashboard | 사용량 탭. 조회 옵션, 지표 카드, 프로젝트별로 묶은 사용량 트렌드 차트가 함께 보이게 */}
+<Frame>
+  <img src="/images/console/en/usage-trend.webp" alt="Usage tab with filters, metric cards and the usage trend chart" />
+</Frame>
+
+<Steps>
+  <Step title="Open Usage Management">
+    Select **Usage Management** in the organization sidebar. The **Usage** tab opens first.
+  </Step>
+  <Step title="Choose options">
+    | Option | Values |
+    |---|---|
+    | **Date Range** | Today, 7D, 1M, 3M, 6M, 1Y, All time, or a custom range |
+    | **Granularity** | Daily, Monthly |
+    | **Product** | All, Air Container, Air API |
+    | **Group by** | Project, Serve, GPU Type, Model, Model Type |
+    | **Unused Items** | Include shows projects and serves with zero usage in the table |
+    | **Rented bar** | Show or hide long-term rentals as gray bars |
+  </Step>
+  <Step title="Read the cards and chart">
+    The cards at the top show **Estimated cost**, **ON DEMAND**, **API CALL**, **STORAGE**, and **RESERVED**. Change the **Metric** above the chart to see **Instances**, **Requests**, or **Tokens** instead of cost.
+  </Step>
+</Steps>
+
+A few things to know when reading the chart:
+
+- Colored bars are usage multiplied by unit prices. All colored bars add up to **Estimated cost**.
+- Gray bars are long-term rentals. The rental amount is spread across the rental period by day and shows for the whole period whether or not you used it. It isn't included in estimated cost.
+- Storage is the persistent volume capacity charge, settled once a day.
+- Daily and monthly buckets cut at midnight Korea time (KST).
+
+## View credit activity
+
+Open the **Credit activity** tab to see the credits actually deducted or added.
+
+| Option | Values |
+|---|---|
+| **Scope** | Organization, Project, Serve |
+| **Usage Type** | Rented, On Demand, API Call, Adjustment, Storage |
+| **Transaction Type** | Deposit, Withdrawal, Expiration |
+| View | **Aggregate** shows tables by type, **Itemized** shows one transaction per row |
+
+- Long-term rentals and storage are totaled only at the organization level. They don't appear when you scope to a project or serve.
+- Usage that can't be broken down by project or serve is totaled at the organization level.
+- Credits that AirCloud added or removed appear as "Credit from AirCloud" or "Adjustment by AirCloud".
+- Expired credits appear with the transaction type "Expiration".
+
+## Download as a file
+
+On either tab, select **Export** at the top right to open the export dialog. Choose the **Date range**, **Columns**, **Granularity**, and **Format** (CSV, JSON, TXT), then select **Export** to download or **Copy** to put it on the clipboard.
+
+| Granularity | Usage tab | Credit activity tab |
+|---|---|---|
+| **Per record** | Each 10-minute measurement | Each charge or credit |
+| **Hourly**, **Daily**, **Monthly** | Sums of the measurements | Sums by transaction time |
+
+On the Usage tab, if **Product** is set to "All", only the columns shared by Air Container and Air API (period, project, endpoint, total cost) are exported. To get product-specific columns, choose one product.
+
+## Check the results
+
+If an amount looks off, try these:
+
+- To see why credits dropped, check each transaction in **Itemized** on the Credit activity tab.
+- If your organization uses long-term rentals, turn on **Rented bar** to see the gray bars. Usage within your rented quantity isn't billed. See [Long-term rentals](/docs/console/long-term-rentals).
+- Unit prices are listed in [GPUs and pricing](/docs/reference/gpu-and-pricing).

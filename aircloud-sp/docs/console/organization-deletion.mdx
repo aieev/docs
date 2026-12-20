@@ -1,59 +1,73 @@
 ---
-title: "Deleting an Organization"
-icon: "triangle-alert"
-description: "What must be settled first, and what is removed"
+title: "Delete or leave an organization"
+description: "Learn how to permanently delete an organization or leave it by deleting your account, and what to check first."
 ---
 
-An Organization Owner can permanently delete the Organization from **Organization → Settings**. Deleting terminates every container, cleans up the Organization's resources, and removes all members' access.
+If you no longer need an organization, you can delete it. To leave an organization, delete your account. Neither can be undone, so review what to check on this page first.
+
+| You want to | How | Who can |
+|---|---|---|
+| Delete the organization and everything in it | [Delete an organization](#delete-an-organization) | Owners |
+| Leave the organization yourself | [Leave by deleting your account](#leave-by-deleting-your-account) | Anyone |
+| Take another member out of the organization | **Remove from organization** in [Members and permissions](/docs/console/members#deactivate-or-remove-a-member) | Manage members permission |
+
+## Delete an organization
 
 <Warning>
-  Deletion cannot be undone.
+Deleting an organization stops every serve, workspace, and job, deletes the data on persistent volumes, and removes every member's access right away. It can't be undone.
 </Warning>
 
-## Before You Can Delete
+<Steps>
+  <Step title="Open the deletion screen">
+    On the **Delete Organization** card at the bottom of **Organization Settings**, select **Delete Organization**. Only owners see it.
+  </Step>
+  <Step title="Check what to resolve first">
+    If something prevents deletion right now, it appears under "Resolve these first". Use the table below to resolve it, then open the screen again.
+  </Step>
+  <Step title="Read what to check">
+    Under "Before you continue", review your remaining credits, pending invitations, running serves, and payment status.
+  </Step>
+  <Step title="Confirm and delete">
+    Check the items under "Please confirm" (members lose access immediately, and data on persistent volumes is deleted), then select **Delete Organization**. Confirm once more in "Are you sure?" to start the deletion.
+  </Step>
+</Steps>
 
-The console checks a set of conditions first. While any of these apply, deletion is blocked and the screen tells you what to do.
+### What to resolve first
 
-| Blocker | How to clear it |
-| :-- | :-- |
-| **Outstanding balance** | Settle the negative balance from the Billing page. |
-| **Unpaid invoices** | Pay the outstanding invoices. |
-| **Active or scheduled long-term rentals** | Wait for them to end, or cancel the ones that can still be cancelled. |
-| **Postpaid billing** | Postpaid organizations are deleted after settlement — send an inquiry. |
-| **Suspended organization** | A suspended organization can be deleted once the suspension is lifted — send an inquiry. |
-| **Dedicated cluster** | Deleted after the cluster is reclaimed — send an inquiry. |
-| **Deletion already in progress** | A previous deletion was interrupted. Resume it from the same screen. |
+| Message | How to resolve it |
+|---|---|
+| Settle the outstanding amount first | Add credits to bring the balance back to 0 or above |
+| Pay the outstanding invoices first | Pay the [invoices](/docs/console/billing#invoices) |
+| There are active long-term rentals | Wait for them to end or cancel them. You can cancel prepaid rentals that haven't started yourself. See [Long-term rentals](/docs/console/long-term-rentals) |
+| This is a postpaid organization | It's deleted after settlement. Send an inquiry |
+| This organization is suspended | You can delete it once the suspension is lifted. Send an inquiry |
+| This organization has a dedicated cluster | It's deleted after the cluster is reclaimed. Send an inquiry |
+| A previous deletion was interrupted | Select **Resume deletion** |
+| Could not reach the billing system | Try again in a moment |
 
-If you cannot clear these yourself, or you need a refund or settlement, send an inquiry from the same dialog. It is recorded on the [Requests](/docs/console/requests) page, where you can track the reply.
+If you can't resolve these yourself, or need a refund or settlement, select **Send an inquiry**. An "Organization deletion inquiry" is filed, and you can follow it in [Requests and feedback](/docs/console/requests).
 
-## What You Are Asked to Confirm
+### What to check
 
-Before deleting, you confirm each of the following that applies to your Organization:
+- Remaining credits aren't refunded automatically. If you need a refund, contact us before deleting.
+- Pending invitations become invalid.
+- Running serves are stopped automatically.
+- Payments that haven't completed won't grant credits even if they complete after deletion.
+- If you have card payments that can still be cancelled, cancel them in [Payment History](/docs/console/billing#cancel-a-payment) before deleting. Nothing can be cancelled from the console afterwards. Payments made by other members must be cancelled by those members.
 
-- Your **remaining credit balance is not refunded automatically**.
-- If any card payments **you made** can still be cancelled, the dialog tells you how many. Cancel them from [Payment History](/docs/console/billing#cancelling-a-payment-and-refunds) **before** deleting. Payments made by other members are not counted and must be cancelled by those members before deletion — nothing can be cancelled from the console afterwards.
-- The members in the Organization **immediately lose access**.
-- Data on the Organization's **persistent volumes is irrecoverably deleted**.
-- Pending invitations are invalidated.
-- Running containers are terminated automatically.
-- Payments that have not settled yet will not grant credits if they complete after deletion.
+### While deletion is in progress
 
-<Note>
-  Leftover credits are not refunded as part of deletion. Card payments whose credits are unused can be cancelled yourself from Payment History **before** you delete; for anything else, send an inquiry **before** you delete.
-</Note>
+The console is unavailable until deletion finishes. Members see "Organization deletion in progress". If a previous attempt stopped partway, an owner can select **Resume deletion** to continue.
 
-## Account Withdrawal
+## Leave by deleting your account
 
-Withdrawing your account is a separate action, available in [Account Settings](/docs/console/account). If you are the **last Owner** of the Organization, withdrawing also deletes the Organization and goes through the same checks and confirmations. To keep the Organization, transfer ownership to another member first.
+There's no separate menu for leaving an organization. To leave, delete your account. You do this in [Account settings](/docs/console/account#delete-your-account).
 
-## Related Documentation
+| Your role | When you delete your account |
+|---|---|
+| Member, or an owner with other owners | You leave the organization and your account is deleted. The organization stays |
+| The last owner of the organization | The organization is deleted too, after the same checks as deleting an organization |
 
-<Columns cols={2}>
-  <Card title="Account Settings" icon="user-cog" href="/docs/console/account" cta="View Settings" arrow="true">
-    Profile, password, email preferences, and account withdrawal.
-  </Card>
+If you're the last owner and want to keep the organization, make another member an owner first. The last owner can't change their own role. For how to make someone an owner, see [Members and permissions](/docs/console/members#change-roles-and-permissions).
 
-  <Card title="Long-term Rentals" icon="calendar-clock" href="/docs/console/long-term-rentals" cta="View Rentals" arrow="true">
-    Check and cancel rentals before deleting.
-  </Card>
-</Columns>
+An account can belong to only one organization. To move to another organization without deleting your account, ask your current organization's admin to remove you. Once removed, you can accept another organization's invitation with the same account.

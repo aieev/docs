@@ -83,10 +83,6 @@ In the AirCloud Console:
 3. Click **Add SSH Key**.
 4. Select the endpoint where the key should be injected.
 
-<Note>
-You can also register keys from the CLI. Run `aircloud keys ssh add` to register a public key and `aircloud keys ssh attach <KEY_ID> <service>` to link it to a service.
-</Note>
-
 ### 4. Restart the Endpoint (If Required)
 
 If the endpoint was already running when the key was added or updated, stop and restart the endpoint to apply the new SSH key.
@@ -108,7 +104,7 @@ aircloud ssh <endpoint_id> -i ~/.ssh/aircloud_key
 ### Connect to a Specific Replica
 
 ```bash
-aircloud ssh <endpoint_id> --replica <replica_id>
+aircloud ssh <endpoint_id> -r <replica_id>
 ```
 
 ### Connect as a Different User
@@ -134,9 +130,9 @@ aircloud ssh-config <endpoint_id> --install -i ~/.ssh/id_ed25519
 Then connect by host alias:
 
 ```bash
-ssh aircloud-<service-name>
-scp ./file aircloud-<service-name>:/workspace/
-# VS Code: Remote-SSH → Connect to Host → aircloud-<service-name>
+ssh aircloud-<endpoint_id>
+scp ./file aircloud-<endpoint_id>:/workspace/
+# VS Code: Remote-SSH → Connect to Host → aircloud-<endpoint_id>
 ```
 
 To remove the entry later:

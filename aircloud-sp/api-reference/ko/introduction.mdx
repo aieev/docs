@@ -1,30 +1,228 @@
 ---
-title: "개요"
-description: "AirCloud External API를 사용하여 엔드포인트를 프로그래밍 방식으로 관리하세요."
+title: "AirCloud API 개요"
+sidebarTitle: "개요"
+description: "사용자 토큰으로 서브, 워크스페이스, 작업, 볼륨을 코드에서 관리하는 방법을 알려 드려요."
 ---
 
-AirCloud External API는 웹 콘솔을 통하지 않고도 컨테이너 엔드포인트를 프로그래밍 방식으로 관리할 수 있는 API입니다.
+AirCloud API로 콘솔에서 하던 일을 스크립트나 CI에서 할 수 있어요. `aircloud` CLI도 이 API를 불러요.
 
-## 사용 가능한 리소스
+## 할 수 있는 일
 
-- **엔드포인트**: 컨테이너 엔드포인트의 시작, 중지, 스케일링, 모니터링
-- **레플리카**: 활성 엔드포인트의 실행 중인 레플리카 상태 조회
-- **로그**: 엔드포인트 로그 파일 및 내용 조회
+| 묶음 | 하는 일 |
+|---|---|
+| 인증 | 토큰을 확인하고, 쓸 수 있는 프로젝트를 찾아요. |
+| 엔드포인트 | 서브와 워크스페이스를 만들고, 시작하고, 정지하고, 설정을 바꿔요. |
+| 레플리카와 로그 | 실행 중인 레플리카를 보고 로그를 읽어요. |
+| 작업 | 작업을 만들고, 취소하고, 실행 기록과 로그, 비용을 확인해요. |
+| 사용량 | 프로젝트의 작업 비용을 기간별로 확인해요. |
+| 볼륨 | 볼륨을 만들고 늘리고, 파일을 올리고 내려받아요. |
+| SSH 키 | SSH 공개 키를 등록하고 엔드포인트에 연결해요. |
+| 카탈로그 | 인스턴스 타입과 템플릿을 찾아요. |
+
+API에서는 서브와 워크스페이스를 모두 **엔드포인트**(endpoint)라고 불러요. 그래서 경로와 응답 필드에 `endpoint`가 들어가요. 둘은 `is_managed`로 구분해요. 워크스페이스면 `true`, 서브면 `false`예요.
+
+## 기본 주소
+
+모든 경로는 아래 주소 뒤에 붙여요.
+
+```text
+https://api.ap3.aieev.cloud/external/api/v1
+```
 
 ## 인증
 
-모든 요청에 API Key를 `Authorization` 헤더에 Bearer 토큰으로 전달해야 합니다.
+모든 요청의 `Authorization` 헤더에 **사용자 토큰**을 넣어 주세요. 단, `GET /auth/config`는 토큰 없이 부를 수 있어요.
 
-```bash
-Authorization: Bearer YOUR_API_KEY
+```http
+Authorization: Bearer <YOUR_PERSONAL_TOKEN>
 ```
 
-<Note>
-  API Key는 생성 시 지정한 프로젝트와 엔드포인트에만 접근 가능합니다.
-</Note>
+사용자 토큰은 두 가지예요.
 
-## 참고 사항
+| 토큰 | 받는 곳 | 쓰는 범위 | 유효 기간 |
+|---|---|---|---|
+| 개인 토큰(`acpat_…`) | 콘솔 **계정** › **CLI와 토큰**에서 **토큰 만들기** | 만들 때 고른 프로젝트 하나. 그 안에서 내 계정과 같은 권한을 가져요. | 30일 |
+| 로그인 토큰 | `aircloud login` | 내가 속한 모든 프로젝트. 요청마다 프로젝트를 골라요. | CLI가 알아서 갱신해요. |
 
-- 레플리카 스케일링은 엔드포인트가 **활성 상태**일 때만 가능합니다.
-- 오토스케일링이 활성화된 엔드포인트는 수동 스케일링이 불가능합니다.
-- 엔드포인트 설정 수정(PATCH)은 **비활성 상태**에서만 가능합니다.
+curl이나 스크립트, CI에서는 개인 토큰을 쓰는 게 편해요. 개인 토큰은 만든 직후에만 원문이 보이니 바로 안전한 곳에 저장해 주세요.
+
+<Warning>
+프로젝트 API 키(`sk-…`)로는 이 API를 부를 수 없어요(403 `USER_TOKEN_REQUIRED`). API 키는 배포한 서브와 워크스페이스를 호출할 때만 써요. 자세한 내용은 [서브 호출하기](/docs/ko/air-container/serve/call)를 확인해 주세요.
+</Warning>
+
+자격 증명을 고르는 법은 [인증](/docs/ko/get-started/authentication), 토큰을 만들고 지우는 법은 [CLI와 토큰](/docs/ko/console/cli-and-tokens)에서 확인할 수 있어요.
+
+## 프로젝트 고르기
+
+엔드포인트, 작업, 볼륨 같은 리소스는 프로젝트 안에 있어요. 어느 프로젝트에서 일할지는 토큰에 따라 다르게 정해요.
+
+- **개인 토큰**: 토큰의 프로젝트를 써요. 헤더는 보내지 않아도 돼요.
+- **로그인 토큰**: `X-Aircloud-Project` 헤더에 프로젝트 ID를 넣어 주세요. 헤더가 없으면 400 `BAD_REQUEST`가 와요.
+
+```http
+X-Aircloud-Project: <PROJECT_ID>
+```
+
+프로젝트 ID는 `GET /projects`로 확인할 수 있어요. 개인 토큰에 다른 프로젝트 ID를 보내면 403 `PERMISSION_DENIED`가 와요.
+
+## 첫 호출하기
+
+먼저 `GET /me`로 토큰이 동작하는지 확인해 보세요.
+
+```bash
+curl https://api.ap3.aieev.cloud/external/api/v1/me \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+```
+
+```json
+{
+  "organization_id": "org-Q7mN2pXa9KcD",
+  "project_id": "proj-a1B2c3D4e5F6",
+  "user_id": "2a4c6e8f-1b3d-4f5a-9c7e-0d2f4a6c8e1b",
+  "api_key_id": null,
+  "authenticated_via": "personal_token",
+  "email": "you@example.com"
+}
+```
+
+이어서 프로젝트의 서브와 워크스페이스를 불러와 보세요.
+
+```bash
+curl "https://api.ap3.aieev.cloud/external/api/v1/endpoints?size=20" \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
+```
+
+```json
+{
+  "items": [
+    {
+      "id": "3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
+      "name": "my-api",
+      "endpoint_type": "container",
+      "is_active": true,
+      "status": "RUNNING",
+      "num_replicas": 1,
+      "enable_autoscaling": false,
+      "is_managed": false,
+      "serving_endpoint_url": "https://api.ap3.aieev.cloud/endpoints/my-api",
+      "tags": [],
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-20T09:05:00Z"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "size": 20,
+  "pages": 1
+}
+```
+
+로그인 토큰을 쓴다면 프로젝트 헤더를 함께 보내 주세요.
+
+```bash
+curl "https://api.ap3.aieev.cloud/external/api/v1/endpoints?size=20" \
+  -H "Authorization: Bearer <YOUR_LOGIN_TOKEN>" \
+  -H "X-Aircloud-Project: <PROJECT_ID>"
+```
+
+## 오류 응답
+
+요청이 실패하면 `application/problem+json` 형식(RFC 9457)으로 오류가 와요. 오류를 구분할 때는 `code`를 보세요. `detail`은 사람이 읽는 설명이라 문구가 바뀔 수 있어요.
+
+| 필드 | 설명 |
+|---|---|
+| `type` | 오류 종류를 나타내는 경로예요. 예: `/errors/not-found` |
+| `title` | 오류 종류의 짧은 이름이에요. |
+| `status` | HTTP 상태 코드예요. |
+| `detail` | 이번 오류에 대한 설명이에요. 대부분 영어로 와요. |
+| `code` | 오류 코드예요. 프로그램에서는 이 값으로 구분해 주세요. |
+| `instance` | 오류가 난 요청 경로예요. |
+| `trace_id` | 요청 추적 ID예요. 응답 헤더 `x-request-id`와 같아요. |
+| `context` | 오류에 따라 더 붙는 정보예요. 없을 수도 있어요. |
+| `errors` | 요청 값 검사(422)에서 걸린 항목 목록이에요. 항목마다 `field`, `code`, `message`가 있어요. |
+
+요청 값이 검사를 통과하지 못하면 422 `VALIDATION_FAILED`가 와요.
+
+```json
+{
+  "type": "/errors/validation-failed",
+  "title": "Validation Failed",
+  "status": 422,
+  "detail": "name: Field required",
+  "code": "VALIDATION_FAILED",
+  "instance": "/external/api/v1/endpoints",
+  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+  "errors": [
+    { "field": "name", "code": "missing", "message": "Field required" }
+  ]
+}
+```
+
+자주 만나는 오류는 이래요.
+
+| 상태 | `code` | 뜻 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 프로젝트를 고르지 않았거나, 지금 상태에서 할 수 없는 요청이에요. |
+| 401 | `UNAUTHENTICATED` | 토큰이 없거나, 잘못됐거나, 만료됐어요. |
+| 402 | `INSUFFICIENT_BALANCE` | 조직의 크레딧 잔액이 부족해요. |
+| 403 | `USER_TOKEN_REQUIRED` | 사용자 토큰 대신 API 키를 보냈어요. |
+| 403 | `PERMISSION_DENIED` | 이 프로젝트나 리소스에 접근할 권한이 없어요. |
+| 404 | `NOT_FOUND` | 이 프로젝트에 해당 리소스가 없어요. |
+| 409 | `QUOTA_EXCEEDED` | 레플리카 수가 한도를 넘어요. |
+| 422 | `VALIDATION_FAILED` | 요청 값이 형식에 맞지 않아요. |
+| 429 | `RATE_LIMITED` | 요청이 너무 많아요. |
+
+operation마다 올 수 있는 오류는 각 페이지의 응답 항목에 있어요. 오류 코드 전체는 [오류 코드](/docs/ko/reference/error-codes)에서 확인할 수 있어요. 원인을 모르겠다면 `trace_id`를 [문의와 피드백](/docs/ko/support/contact-and-feedback)으로 보내 주세요. 빠르게 찾아볼 수 있어요.
+
+## 요청 한도
+
+사용자 한 명이 보내는 요청은 1초에 10개, 1분에 600개까지 받아요. 내 토큰을 모두 합친 수예요.
+
+한도를 넘으면 429 `RATE_LIMITED`와 함께 `Retry-After` 헤더가 와요. 적힌 시간(초)만큼 기다린 뒤 다시 보내 주세요.
+
+## 작업을 안전하게 다시 보내기
+
+`POST /jobs`에 `Idempotency-Key` 헤더를 붙이면, 네트워크 오류로 같은 요청을 다시 보내도 작업이 하나만 만들어져요.
+
+```bash
+curl https://api.ap3.aieev.cloud/external/api/v1/jobs \
+  -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: train-2026-12-20-001" \
+  -d '{"name": "train", "instance_type_id": "<INSTANCE_TYPE_ID>", "registry_url": "myorg/train:1.0", "registry_type": "docker_hub", "image_is_public": true, "command": ["python", "train.py"]}'
+```
+
+- 키는 출력 가능한 ASCII 문자 1–255자로 정해 주세요.
+- 24시간 안에 같은 키와 같은 본문으로 다시 보내면, 처음 만든 작업이 `Idempotent-Replayed: true` 헤더와 함께 와요.
+- 같은 키에 다른 본문을 보내면 422가 와요.
+
+## 목록 나눠 받기
+
+목록 API는 나누는 방식이 두 가지예요.
+
+**`page`와 `size`**: `GET /endpoints`, `GET /instance-types`, `GET /ssh-keys`
+
+- `page`는 1부터 시작해요.
+- `GET /endpoints`와 `GET /instance-types`는 `size`가 기본 50, 최대 2000이에요. 응답은 `items`, `total`, `page`, `size`, `pages`를 담은 객체예요.
+- `GET /ssh-keys`는 `size`가 기본 100, 최대 500이에요. 응답은 객체가 아니라 목록이에요.
+
+**`limit`과 `offset`**: 작업 API
+
+| API | `limit` | 전체 개수 |
+|---|---|---|
+| `GET /jobs` | 1–200. 보내지 않으면 모두 와요. | `limit`을 보내면 `X-Total-Count` 헤더에 담겨요. |
+| `GET /jobs/{job_id}/runs` | 기본 50, 최대 200 | `X-Total-Count` 헤더에 담겨요. |
+| `GET /jobs/{job_id}/logs` | 기본 1000, 최대 5000 | 응답의 `has_more`가 `true`면 `next_offset`을 `offset`으로 보내 다음 줄을 받아요. |
+
+볼륨, 프로젝트, 템플릿 목록은 나누지 않고 한 번에 와요.
+
+## 다음 단계
+
+<CardGroup cols={2}>
+  <Card title="CLI 시작하기" icon="terminal" href="/docs/ko/cli">
+    같은 일을 `aircloud` 명령으로 해요.
+  </Card>
+  <Card title="CLI와 토큰" icon="key-round" href="/docs/ko/console/cli-and-tokens">
+    개인 토큰을 만들고 관리해요.
+  </Card>
+</CardGroup>

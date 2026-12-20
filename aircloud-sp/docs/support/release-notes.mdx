@@ -6,14 +6,18 @@ icon: "newspaper"
 
 ## 2026-12
 
+### Full rewrite
+
+- **Rewritten for the new AirCloud**: We rewrote the whole site from scratch for the new AirCloud (beta). To read the previous docs as they were, choose "Current AirCloud (ap-1)" from the version menu at the bottom of the sidebar.
+- **New sections**: Air Container is now split into workspaces, jobs, and serves, with new Storage, Project, and CLI sections.
+- **Authentication**: The docs now separate user tokens (sign-in tokens and personal tokens) for the management API and CLI from API keys for calling serves.
+- **API reference**: Added the new management API base URL (`api.ap3.aieev.cloud`) and APIs for creating and deleting serves and workspaces, jobs, volumes, SSH keys, templates, and instance types.
+- **Voice**: Pages now use the same names and tone as the console.
+- **Moved pages**: Old URLs redirect to the new pages. For example, `air-container/use-aircloud-cli` now goes to the CLI tab's "AirCloud CLI" page and `air-container/deploy-a-container` to "Create a serve".
+
 ### New pages
 
-- **CLI tab**: New top-level tab documenting the `aircloud` CLI 0.3: installation, authentication, and every command for services, workspaces, jobs, volumes, SSH access, and utilities, with options and examples.
-
-### Improvements
-
-- **Use aircloud CLI**: Shortened to the install, sign-in, and common commands, and linked to the CLI tab. The old `pip install` and `endpoints` instructions are gone.
-- **Connect with SSH and Web Terminal**: Corrected the `--replica` option and the SSH host alias, and added how to register keys with `aircloud keys ssh`.
+- **CLI tab**: Added a top-level tab for the `aircloud` CLI. It covers installation, sign-in, and the commands for serves, workspaces, jobs, volumes, container access, and settings, with options and examples.
 
 ## 2026-11
 
