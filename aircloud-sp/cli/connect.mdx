@@ -1,23 +1,28 @@
 ---
-title: "Connect"
-description: "SSH into containers, copy files, and manage SSH keys"
+title: "Connect to containers"
+sidebarTitle: "Connect"
+description: "Open a shell in a serve or workspace container, copy files, and manage SSH keys from your terminal."
 icon: "plug"
 ---
 
-These commands open shells in running containers, copy files, and manage the SSH keys used to log in. `SERVICE` is an id or a name. All commands also accept `--base-url TEXT` to override the API address.
+These commands open a shell in a running serve or workspace container, copy files, and manage the SSH keys used to log in. `SERVICE` is an ID or a name. All commands also accept `--base-url TEXT` to override the API address. For registering a key in the console and using VS Code or Cursor, see [Connect with SSH](/docs/air-container/ssh).
 
-| Command | Use it to |
-| --- | --- |
-| `aircloud ssh` | Open a shell or run one command. The main way in. |
-| `aircloud cp` | Copy files over SFTP. |
-| `aircloud ssh-config` | Register a host alias for `ssh`, `scp`, `git`, and VS Code Remote-SSH. |
-| `aircloud ssh-proxy` | Bridge the tunnel as an SSH `ProxyCommand`. |
-| `aircloud exec` | Open a shell without an SSH key. |
-| `aircloud keys ssh` | Register and link SSH public keys. |
+| Command | What it does |
+|---|---|
+| `aircloud ssh SERVICE [COMMAND]` | Open a shell over SSH, or run one command and exit with its exit code. The main way in. |
+| `aircloud cp SRC DST` | Copy files to or from a container. |
+| `aircloud exec SERVICE` | Open a shell without an SSH key. |
+| `aircloud ssh-config SERVICE` | Print or install an `~/.ssh/config` block for `ssh`, `scp`, `git` and VS Code Remote-SSH. |
+| `aircloud ssh-proxy SERVICE` | Tunnel bridge used as an SSH `ProxyCommand`. |
+| `aircloud keys ssh list` | List the project's SSH keys. |
+| `aircloud keys ssh add` | Register a public key and print its ID. |
+| `aircloud keys ssh remove KEY_ID` | Delete a key. |
+| `aircloud keys ssh attach KEY_ID SERVICE` | Link a key to a serve or workspace. |
+| `aircloud keys ssh detach KEY_ID SERVICE` | Unlink a key. |
 
 ## Before you connect
 
-`ssh`, `cp`, and `ssh-config` log in with a public key. The container image must run `sshd` and use the `AIRCLOUD_AUTHORIZED_KEYS` environment variable. AirCloud-provided template images do this by default.
+You need **Read & edit** on **Serve** in the project. `ssh`, `cp` and `ssh-config` log in with a public key. The container image must run `sshd` and use the `AIRCLOUD_AUTHORIZED_KEYS` environment variable. AirCloud-provided template images do this by default.
 
 <Steps>
   <Step title="Register your public key">
@@ -25,20 +30,20 @@ These commands open shells in running containers, copy files, and manage the SSH
     aircloud keys ssh add
     ```
   </Step>
-  <Step title="Link it to the service">
+  <Step title="Link it to the serve">
     ```bash
-    aircloud keys ssh attach <KEY_ID> <service>
+    aircloud keys ssh attach <KEY_ID> <SERVICE>
     ```
   </Step>
-  <Step title="Restart the service so the key is injected">
+  <Step title="Restart the serve so the key is injected">
     ```bash
-    aircloud serve stop <service> && aircloud serve start <service>
+    aircloud serve stop <SERVICE> && aircloud serve start <SERVICE>
     ```
     For a workspace, use `aircloud workspaces stop` and `aircloud workspaces start`.
   </Step>
 </Steps>
 
-Keys are injected only when a service starts. Until then, `aircloud exec` opens a shell without a key.
+Keys are injected only when a serve starts. Until then, `aircloud exec` opens a shell without a key.
 
 ## `ssh`
 
@@ -59,10 +64,10 @@ aircloud ssh [OPTIONS] SERVICE [COMMAND]...
 | `-v, --verbose` | Show connection progress. | Off |
 
 ```bash
-aircloud ssh <service>
-aircloud ssh <service> -i ~/.ssh/aircloud_key
-aircloud ssh <service> hostname
-aircloud ssh <service> -- ls -la /workspace
+aircloud ssh <SERVICE>
+aircloud ssh <SERVICE> -i ~/.ssh/aircloud_key
+aircloud ssh <SERVICE> hostname
+aircloud ssh <SERVICE> -- ls -la /workspace
 ```
 
 A piped stdin is sent to the command and closed at EOF. Inside a `while read` loop, add `-n`.
@@ -71,7 +76,7 @@ A piped stdin is sent to the command and closed at EOF. Inside a `while read` lo
 while read -r id; do aircloud ssh -n "$id" -- hostname; done < ids.txt
 ```
 
-When the service has a pinned SSH host key, the connection is refused if the container presents another key.
+When the serve has a pinned SSH host key, the connection is refused if the container presents another key.
 
 ## `cp`
 
@@ -91,9 +96,9 @@ aircloud cp [OPTIONS] SRC DST
 | `-v, --verbose` | Show connection progress. | Off |
 
 ```bash
-aircloud cp ./data.csv <service>:/workspace/
-aircloud cp <service>:/app/out.log .
-aircloud cp -r ./src <service>:/app/src
+aircloud cp ./data.csv <SERVICE>:/workspace/
+aircloud cp <SERVICE>:/app/out.log .
+aircloud cp -r ./src <SERVICE>:/app/src
 ```
 
 Exit codes: 0 copied, 1 copy error such as a missing file, 255 SSH connection failed. In zsh, write a variable id as `"${ID}:path"`. Prefix a local path that contains `:` with `./`.
@@ -109,20 +114,20 @@ aircloud ssh-config SERVICE [OPTIONS]
 | Option | Description | Default |
 | --- | --- | --- |
 | `--install` | Write the managed block into `~/.ssh/config`. It is idempotent and backs up the file first. | Off |
-| `--uninstall` | Remove the managed block for this service. | Off |
+| `--uninstall` | Remove the managed block for this serve. | Off |
 | `-i, --identity-file TEXT` | Path to the SSH private key to put in the block. | None |
-| `--alias TEXT` | Host alias. Letters, digits, `.`, `_`, and `-`. | `aircloud-<service name>` |
+| `--alias TEXT` | Host alias. Letters, digits, `.`, `_`, and `-`. | `aircloud-<serve name>` |
 | `-u, --user TEXT` | SSH user. | `root` |
 
 ```bash
-aircloud ssh-config <service> -i ~/.ssh/id_ed25519 --install
-ssh aircloud-<service-name>
-scp file.txt aircloud-<service-name>:/workspace/
-# VS Code: Remote-SSH > Connect to Host > aircloud-<service-name>
-aircloud ssh-config <service> --uninstall
+aircloud ssh-config <SERVICE> -i ~/.ssh/id_ed25519 --install
+ssh aircloud-<serve-name>
+scp file.txt aircloud-<serve-name>:/workspace/
+# VS Code: Remote-SSH > Connect to Host > aircloud-<serve-name>
+aircloud ssh-config <SERVICE> --uninstall
 ```
 
-`--install` uses the absolute path of `aircloud`, so VS Code finds it regardless of `PATH`. It also writes the service's pinned host key to `~/.ssh/aircloud_known_hosts` and sets `StrictHostKeyChecking yes`. If the server returns no host key, the key is not verified, and the command prints `Host key not pinned by the server; SSH will not verify it.`
+`--install` uses the absolute path of `aircloud`, so VS Code finds it regardless of `PATH`. It also writes the serve's pinned host key to `~/.ssh/aircloud_known_hosts` and sets `StrictHostKeyChecking yes`. If the server returns no host key, the key is not verified, and the command prints `Host key not pinned by the server; SSH will not verify it.`
 
 ## `ssh-proxy`
 
@@ -136,7 +141,7 @@ aircloud ssh-proxy SERVICE --stdio
 | --- | --- | --- |
 | `--stdio` | Bridge stdin and stdout to the tunnel. | Off |
 | `--replica TEXT` | Pin the tunnel to a specific replica. | Load-balanced |
-| `-v, --verbose` | Say which service the tunnel opens to, on stderr. | Off |
+| `-v, --verbose` | Say which serve the tunnel opens to, on stderr. | Off |
 
 Running it directly in a terminal only prints the server's SSH banner and waits. Drive it through `ssh`.
 
@@ -153,7 +158,7 @@ The proxy retries the connect phase on transient failures. You can tune it with 
 
 ## `exec`
 
-Open a shell with `docker exec` over a WebSocket. It works on any image with no `sshd` or SSH key, but it needs a TTY and does not return the remote exit code. Prefer `aircloud ssh`, and use `aircloud ssh <service> -- CMD` in scripts.
+Open a shell with `docker exec` over a WebSocket. It works on any image with no `sshd` or SSH key, but it needs a TTY and does not return the remote exit code. Prefer `aircloud ssh`, and use `aircloud ssh <SERVICE> -- CMD` in scripts.
 
 ```bash
 aircloud exec [OPTIONS] SERVICE
@@ -165,13 +170,13 @@ aircloud exec [OPTIONS] SERVICE
 | `--replica TEXT` | Pin the session to a specific replica. | Load-balanced |
 
 ```bash
-aircloud exec <service>
-aircloud exec <service> -c "/bin/sh"
+aircloud exec <SERVICE>
+aircloud exec <SERVICE> -c "/bin/sh"
 ```
 
 ## `keys ssh`
 
-Manage the public keys that `aircloud ssh` logs in with. Keys are injected when a service starts. After you add, remove, attach, or detach a key, restart a running linked service to apply the change.
+Manage the public keys that `aircloud ssh` logs in with. Keys are injected when a serve starts. After you add, remove, attach, or detach a key, restart a running linked serve to apply the change.
 
 ```bash
 aircloud keys ssh list [-o table|json]
@@ -185,10 +190,18 @@ aircloud keys ssh detach KEY_ID SERVICE
 | --- | --- | --- | --- |
 | `add` | `--name TEXT` | Display name. | None |
 | `add` | `--file FILE` | Public key file. | `~/.ssh/id_ed25519.pub`, `id_ecdsa.pub`, `id_rsa.pub` |
-| `add` | `--service SERVICE` | Link the key to this service. Repeatable. | None |
+| `add` | `--service SERVICE` | Link the key to this serve. Repeatable. | None |
 | `remove` | `-y, --yes` | Skip confirmation. | Ask |
 
 ```bash
-aircloud keys ssh add --name laptop --service <service>
+aircloud keys ssh add --name laptop --service <SERVICE>
 aircloud keys ssh list
+```
+
+To register a key and open a workspace in one go:
+
+```bash
+aircloud keys ssh add --service dev
+aircloud workspaces stop dev && aircloud workspaces start dev --wait
+aircloud ssh dev
 ```

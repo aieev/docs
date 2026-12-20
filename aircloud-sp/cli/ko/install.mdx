@@ -1,90 +1,111 @@
 ---
-title: "설치"
-description: "aircloud CLI를 설치, 업그레이드, 삭제합니다"
+title: "CLI 설치하기"
+sidebarTitle: "설치"
+description: "macOS와 Linux에서 aircloud CLI를 설치하고, 업그레이드하고, 지워요."
 icon: "download"
 ---
 
-## 설치
+CLI는 macOS와 Linux에서 쓸 수 있어요. 내 컴퓨터에 Python이 없어도 돼요.
 
-```bash
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud --version
-```
+## CLI 설치하기
 
-설치 스크립트는 다음 환경을 지원합니다. Linux는 glibc가 필요합니다.
+<Steps>
+  <Step title="설치하기">
+    터미널에서 아래 명령을 실행해 주세요. 이미 설치했다면 같은 명령으로 최신 버전으로 올라가요.
+
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    ```
+
+    설치하면 `aircloud`가 `~/.local/bin`에 생기고, 이 폴더가 `PATH`에 추가돼요. 명령을 찾지 못하면 터미널을 새로 열어 주세요.
+  </Step>
+  <Step title="버전 확인하기">
+    버전이 0.3 이상인지 확인해 주세요.
+
+    ```bash
+    aircloud --version
+    ```
+  </Step>
+</Steps>
+
+이전 버전을 `pip`로 설치했다면 [pip로 설치한 CLI에서 옮기기](#pip로-설치한-cli에서-옮기기)를 봐 주세요. 0.3부터는 PyPI에 올라가지 않아요.
+
+## 지원 환경
+
+Linux는 glibc가 필요해요.
 
 | OS | 아키텍처 |
-| --- | --- |
-| macOS | arm64 (Apple silicon), x86_64 (Intel) |
+|---|---|
+| macOS | arm64(Apple silicon), x86_64(Intel) |
 | Linux | x86_64, aarch64 |
 
-스크립트는 `sudo`를 사용하지 않습니다. 내려받는 CLI 패키지와 설치 도구(uv)의 sha256을 확인하고, 일치하지 않으면 중단합니다.
+설치 스크립트는 `sudo`를 쓰지 않아요. 내려받은 CLI 패키지와 설치 도구(uv)의 sha256을 확인하고, 맞지 않으면 멈춰요.
 
 | 위치 | 내용 |
-| --- | --- |
-| `~/.local/share/aircloud-cli/` | CLI와 실행 환경 (`$XDG_DATA_HOME`이 설정되어 있으면 `$XDG_DATA_HOME/aircloud-cli/`) |
+|---|---|
+| `~/.local/share/aircloud-cli/` | CLI와 실행 환경(`$XDG_DATA_HOME`이 있으면 `$XDG_DATA_HOME/aircloud-cli/`) |
 | `~/.local/bin/aircloud` | 실행 파일 하나 |
 
-### PATH
+## PATH 설정하기
 
-`~/.local/bin`이 `PATH`에 없으면 설치 스크립트가 셸 프로필에 아래 줄을 한 번 추가합니다. zsh는 `~/.zshrc`, bash는 macOS에서 `~/.bash_profile`, Linux에서 `~/.bashrc`를 사용합니다. 다른 셸은 줄을 출력만 합니다.
+`~/.local/bin`이 `PATH`에 없으면 설치 스크립트가 셸 프로필에 아래 줄을 한 번 추가해요. zsh는 `~/.zshrc`, bash는 macOS에서 `~/.bash_profile`, Linux에서 `~/.bashrc`를 써요. 다른 셸은 줄만 출력해요.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-`AIRCLOUD_NO_MODIFY_PATH=1`을 설정하면 프로필을 수정하지 않고 해당 줄만 출력합니다.
+프로필을 건드리지 않고 줄만 출력하게 하려면 `AIRCLOUD_NO_MODIFY_PATH=1`을 설정해 주세요.
 
 ```bash
 curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
 ```
 
-## 특정 버전 설치
+## 특정 버전 설치하기
 
 ```bash
-curl -fsSL https://cli.aieev.cloud/releases/<version>/install.sh | sh
+curl -fsSL https://cli.aieev.cloud/releases/<VERSION>/install.sh | sh
 ```
 
-## 업그레이드
+## 업그레이드하기
 
-설치 명령을 다시 실행합니다.
+설치 명령을 다시 실행해 주세요.
 
-## 삭제
+## 삭제하기
 
 ```bash
 rm -rf ~/.local/share/aircloud-cli ~/.local/bin/aircloud
 ```
 
-설치 스크립트가 추가한 경우 셸 프로필에서 `# Added by the aircloud-cli installer` 줄을 제거하세요. `~/.aircloud`의 설정과 `~/.ssh/config`의 SSH 블록은 그대로 남습니다.
+설치 스크립트가 셸 프로필에 `# Added by the aircloud-cli installer` 줄을 추가했다면 그 줄도 지워 주세요. `~/.aircloud`의 설정과 `~/.ssh/config`의 SSH 블록은 그대로 남아요.
 
-## `pip install aircloud-cli`로 설치했다면
+## pip로 설치한 CLI에서 옮기기
 
-0.3.0부터는 PyPI에 배포되지 않습니다. 이전 버전을 제거하고 위 방법으로 설치한 뒤, 서비스마다 `aircloud ssh-config <service> --install`을 다시 실행하세요. 설치된 블록에는 `aircloud`의 절대 경로가 들어 있고, 이 경로가 바뀌기 때문입니다.
-
-```bash
-pip uninstall aircloud-cli      # or: pipx uninstall aircloud-cli
-```
-
-이전 `aircloud`가 `PATH`에서 먼저 잡히면 설치 후에도 `aircloud`가 이전 버전으로 실행됩니다. 설치 스크립트는 이전 버전을 제거하지 않고, 해당 경로와 버전, 맞는 제거 명령을 출력합니다.
-
-## 수동 설치 (Windows 및 기타 환경)
-
-Python 3.10 이상이 필요합니다. 원하는 버전의 wheel URL을 사용하세요.
+이전 버전을 지우고 위처럼 설치한 다음, 서브마다 `aircloud ssh-config <SERVICE> --install`을 다시 실행해 주세요. 설치된 블록에는 `aircloud`의 절대 경로가 들어 있는데, 이 경로가 바뀌기 때문이에요.
 
 ```bash
-pip install https://cli.aieev.cloud/releases/<version>/aircloud_cli-<version>-py3-none-any.whl
-# or: pipx install <same URL>    uv tool install <same URL>
+pip uninstall aircloud-cli      # 또는: pipx uninstall aircloud-cli
 ```
 
-## 설정 확인
+예전 `aircloud`가 `PATH`에서 먼저 잡히면 `aircloud`를 실행해도 예전 버전이 실행돼요. 설치 스크립트는 예전 버전을 지우지 않고, 그 경로와 버전, 거기에 맞는 삭제 명령을 알려 줘요.
+
+## 직접 설치하기
+
+Windows처럼 설치 스크립트가 지원하지 않는 환경에서는 wheel을 직접 설치해 주세요. Python 3.10 이상이 필요해요. 원하는 버전의 wheel 주소를 써 주세요.
+
+```bash
+pip install https://cli.aieev.cloud/releases/<VERSION>/aircloud_cli-<VERSION>-py3-none-any.whl
+# 또는: pipx install <같은 주소>    uv tool install <같은 주소>
+```
+
+## 설정 확인하기
 
 ```bash
 aircloud version
 aircloud doctor
 ```
 
-`aircloud version`은 `aircloud --version`과 같은 버전을 출력합니다. `aircloud doctor`는 CLI 설정을 점검하고 문제마다 해결 명령을 알려줍니다. [유틸리티](/cli/ko/utilities)를 참고하세요.
+`aircloud version`은 `aircloud --version`과 같은 버전을 보여 줘요. `aircloud doctor`는 설정을 점검하고 문제마다 고치는 명령을 알려 줘요. [유틸리티](/cli/ko/utilities#doctor)를 봐 주세요.
 
 <Note>
-`This server does not support ... yet`라는 응답이 나오면 서버가 CLI보다 오래된 버전이거나 `api-base-url`이 다른 환경을 가리키고 있는 것입니다. `aircloud doctor`를 실행하세요.
+  명령이 `This server does not support ... yet`이라고 답하면 서버가 CLI보다 오래됐거나 `api-base-url`이 다른 환경을 가리키고 있어요. `aircloud doctor`를 실행해 보세요.
 </Note>

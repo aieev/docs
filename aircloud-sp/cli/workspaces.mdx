@@ -1,10 +1,22 @@
 ---
-title: "Workspaces"
-description: "Create and operate workspaces from a template and a volume"
+title: "Workspace commands"
+sidebarTitle: "Workspaces"
+description: "Create a workspace from a template and a volume, then start, stop and look it up from your terminal."
 icon: "laptop"
 ---
 
-`aircloud workspaces` inspects and controls workspaces, which are managed environments. Every command that takes `WORKSPACE` accepts its id or its name. All commands also accept `--base-url TEXT` to override the API address.
+Use `aircloud workspaces` to create and run workspaces. Every command that takes `WORKSPACE` accepts its ID or its name. All commands also accept `--base-url TEXT` to override the API address.
+
+| Command | What it does |
+|---|---|
+| `aircloud workspaces list` | List workspaces. |
+| `aircloud workspaces get WORKSPACE` | Show workspace details. |
+| `aircloud workspaces create` | Create a workspace from a template and an existing volume. It is created stopped. |
+| `aircloud workspaces start WORKSPACE` | Start a workspace. |
+| `aircloud workspaces stop WORKSPACE` | Stop a workspace. |
+| `aircloud workspaces templates` | List workspace templates. |
+
+To delete a workspace, use [`aircloud serve delete`](/cli/serve#serve-delete).
 
 ## `workspaces list`
 
@@ -80,3 +92,5 @@ aircloud volumes create --name my-data --size 50
 aircloud workspaces templates
 aircloud workspaces create --template <TEMPLATE> --name dev --volume my-data --wait
 ```
+
+Then register an SSH key and connect. See [Connect](/cli/connect#before-you-connect).

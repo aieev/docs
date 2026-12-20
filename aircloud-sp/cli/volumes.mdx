@@ -1,10 +1,23 @@
 ---
-title: "Volumes"
-description: "Create volumes and transfer files"
+title: "Volume commands"
+sidebarTitle: "Volumes"
+description: "Create and resize volumes, and copy files between your computer and a volume."
 icon: "hard-drive"
 ---
 
-`aircloud volumes` manages persistent volumes and copies files to and from them. `VOLUME` is a volume id or a name. A reference that starts with `vol-` is always an id. For a volume whose name starts with `vol-`, take its id from `aircloud volumes list`. All commands also accept `--base-url TEXT` to override the API address.
+Use `aircloud volumes` to manage volumes and copy files to and from them. `VOLUME` is a volume ID or a name. A value that starts with `vol-` is always an ID. For a volume whose name starts with `vol-`, take its ID from `aircloud volumes list`. All commands also accept `--base-url TEXT` to override the API address.
+
+| Command | What it does |
+|---|---|
+| `aircloud volumes list` | List volumes, with the serves and jobs that use each one. |
+| `aircloud volumes get VOLUME` | Show volume details. |
+| `aircloud volumes create` | Create an empty volume and print its ID. |
+| `aircloud volumes resize VOLUME` | Grow a volume. It can't shrink. |
+| `aircloud volumes delete VOLUME` | Delete a volume that no serve or job uses. |
+| `aircloud volumes detach VOLUME SERVICE` | Detach a volume from a stopped serve. |
+| `aircloud volumes snapshots VOLUME` | List a volume's snapshots, newest first. |
+| `aircloud volumes ls VOLUME[:/path]` | List files and folders in a volume. |
+| `aircloud volumes cp SRC DST` | Copy one file to or from a volume. |
 
 ## `volumes list` and `volumes get`
 
@@ -13,7 +26,7 @@ aircloud volumes list [-o table|json]
 aircloud volumes get VOLUME [-o table|json]
 ```
 
-`volumes list` shows the services and jobs using each volume in the `ATTACHED` column. `volumes get` defaults to `table` on a terminal and `json` otherwise.
+`volumes list` shows the serves and jobs using each volume in the `ATTACHED` column. `volumes get` defaults to `table` on a terminal and `json` otherwise.
 
 ## `volumes ls`
 
@@ -73,7 +86,7 @@ The command exits 1 if the volume ends up another size, for example when an earl
 
 ## `volumes delete`
 
-Delete a volume that no service or job uses.
+Delete a volume that no serve or job uses.
 
 ```bash
 aircloud volumes delete VOLUME [-y]
@@ -85,7 +98,7 @@ aircloud volumes delete VOLUME [-y]
 
 ## `volumes detach`
 
-Detach a volume from a stopped service. The volume and its files are kept. `SERVICE` is an id or a name.
+Detach a volume from a stopped serve. The volume and its files are kept. `SERVICE` is an ID or a name.
 
 ```bash
 aircloud volumes detach VOLUME SERVICE
@@ -104,7 +117,7 @@ aircloud volumes cp ./data.tar <VOL_ID>:/data/data.tar    # upload
 aircloud volumes cp <VOL_ID>:/data/data.tar ./            # download
 ```
 
-Files over 64 MiB are uploaded in 16 MiB parts. Download works for single files only, and a folder is refused with a suggestion to use `volumes ls`.
+Files over 64 MiB are uploaded in 16 MiB parts. Download works for single files only, and a folder is refused with a suggestion to use `volumes ls`. To move folders, use S3 tools. See [Upload and download files](/docs/storage/files).
 
 <Note>
 The first file transfer prepares the volume. It usually takes seconds and can take up to about 2 minutes, and the CLI waits up to 120 seconds.

@@ -1,74 +1,99 @@
 ---
-title: "CLI Overview"
+title: "AirCloud CLI"
 sidebarTitle: "Overview"
-description: "Manage AirCloud services, workspaces, jobs, and volumes from your terminal"
+description: "Create and manage serves, workspaces, jobs and volumes from your terminal with the aircloud CLI."
 icon: "terminal"
 ---
 
-The `aircloud` CLI manages Air Container services, workspaces, jobs, and volumes from your terminal, and opens SSH sessions into running containers.
+With the AirCloud CLI (`aircloud`), you can create and manage serves, workspaces, jobs and volumes from your terminal. You also use it to connect to containers over SSH and to move files. This page shows the shortest way to start and the rules that apply to every command.
 
-## Install
-
-```bash
-curl -fsSL https://cli.aieev.cloud/install.sh | sh
-aircloud --version
-```
-
-See [Install](/cli/install) for supported platforms, upgrades, and removal.
-
-<Note>
-The CLI talks to `https://api.ap3.aieev.cloud` by default. You do not need to configure an address unless you use another environment.
-</Note>
-
-## Quick start
+## Get started
 
 <Steps>
+  <Step title="Install the CLI">
+    ```bash
+    curl -fsSL https://cli.aieev.cloud/install.sh | sh
+    ```
+
+    For platforms, upgrades and removal, see [Install](/cli/install).
+  </Step>
   <Step title="Sign in">
     ```bash
     aircloud login
     ```
-    A browser opens to confirm the sign-in. On a machine without a display, the CLI prints a link and a code to confirm on another device.
+
+    When the browser opens, sign in with your AirCloud account, then choose a project. For personal tokens and CI, see [Authentication](/cli/authentication).
   </Step>
-  <Step title="Choose a project">
+  <Step title="Run your first commands">
     ```bash
-    aircloud projects use <project_id>
-    ```
-    A login session works across your projects, so choose the one commands run in. Personal tokens already belong to one project.
-  </Step>
-  <Step title="List your services">
-    ```bash
+    # See who you are acting as, and in which project
+    aircloud whoami
+
+    # List serves, workspaces, jobs and volumes
     aircloud serve list
-    aircloud serve get <service>
+    aircloud workspaces list
+    aircloud jobs list
+    aircloud volumes list
+
+    # List available GPUs and their hourly prices
+    aircloud instance-types list
     ```
   </Step>
   <Step title="Open a shell">
     ```bash
-    aircloud ssh <service>
+    aircloud ssh <SERVICE>
     ```
-    If login is refused, register your public key first. See [Connect](/cli/connect).
+
+    If the login is refused, register your public key first. See [Connect](/cli/connect).
   </Step>
 </Steps>
 
-If something does not work, run `aircloud doctor`. It checks your setup without changing anything and prints the command that fixes each problem.
+Unless you set another address, the CLI connects to the new AirCloud API (`https://api.ap3.aieev.cloud`). If a command doesn't work, run `aircloud doctor`. It checks your setup without changing anything and shows a command to fix each problem.
 
-## Command groups
+## Commands by area
 
-| Group | Purpose | Page |
-| --- | --- | --- |
-| `login`, `logout`, `whoami`, `projects` | Sign in and choose a project | [Authentication](/cli/authentication) |
-| `serve` | Create and operate services | [Serve](/cli/serve) |
-| `workspaces` | Create and operate workspaces | [Workspaces](/cli/workspaces) |
-| `jobs` | Run one-off container jobs | [Jobs](/cli/jobs) |
-| `volumes` | Manage volumes and transfer files | [Volumes](/cli/volumes) |
-| `ssh`, `ssh-config`, `ssh-proxy`, `exec`, `cp`, `keys ssh` | Connect to containers and copy files | [Connect](/cli/connect) |
-| `config`, `instance-types`, `doctor`, `completion`, `version` | Settings, diagnostics, and reference data | [Utilities](/cli/utilities) |
+| Area | Commands | Page |
+|---|---|---|
+| Sign in and projects | `login`, `logout`, `whoami`, `projects` | [Authentication](/cli/authentication) |
+| Serves | `serve` | [Serve](/cli/serve) |
+| Workspaces | `workspaces` | [Workspaces](/cli/workspaces) |
+| Jobs | `jobs` | [Jobs](/cli/jobs) |
+| Volumes and files | `volumes` | [Volumes](/cli/volumes) |
+| Container access | `ssh`, `cp`, `exec`, `ssh-config`, `ssh-proxy`, `keys ssh` | [Connect](/cli/connect) |
+| Settings and diagnostics | `config`, `instance-types`, `doctor`, `completion`, `version` | [Utilities](/cli/utilities) |
 
-## Get help
-
-Every command prints its options with `--help`.
+Add `--help` to any command to see all of its options.
 
 ```bash
 aircloud --help
-aircloud serve --help
 aircloud serve create --help
 ```
+
+## Common rules
+
+- Commands that take a serve, workspace, volume or SSH key accept both its ID and its name. If a name matches more than one, the command shows their IDs and stops.
+- A value that starts with `vol-` is always treated as a volume ID. For a volume whose name starts with `vol-`, take its ID from `aircloud volumes list`.
+- Most commands accept these options.
+
+| Option | Details |
+|---|---|
+| `-o`, `--output` | Output format, `table` or `json`. Lists default to a table. Commands that show one item print a table on a terminal and JSON when piped. |
+| `--base-url` | API address for this command only |
+| `-y`, `--yes` | Skip the confirmation on commands such as delete. |
+
+Read requests are retried up to 3 times (1 and 2 seconds apart) on network errors and 429, 502, 503 and 504 responses, and a `Warning: ...; retrying` line is printed. Create, change and delete requests are never retried.
+
+Instance type names differ by environment. In examples, replace `<INSTANCE_TYPE>` with a value from `aircloud instance-types list`.
+
+## Exit codes
+
+Use exit codes to branch on results in scripts.
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General error. Also returned when a serve or workspace you waited on with `--wait` fails to deploy, and when `aircloud doctor` has a failed check. |
+| 2 | The command or an option was used incorrectly. |
+| 124 | `--wait` didn't finish before `--timeout`. |
+
+`aircloud jobs submit --wait` and `aircloud jobs wait` return the job's result. See [Exit codes with `--wait`](/cli/jobs#exit-codes-with---wait). `aircloud cp` has its own codes, listed in [Connect](/cli/connect#cp).

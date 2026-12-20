@@ -1,10 +1,33 @@
 ---
-title: "Jobs"
-description: "Submit and manage one-off container jobs"
+title: "Job commands"
+sidebarTitle: "Jobs"
+description: "Submit one-off container jobs, wait for the result, and read their logs."
 icon: "cpu"
 ---
 
-`aircloud jobs` runs one-off container jobs on a GPU, NPU, or CPU instance. All commands also accept `--base-url TEXT` to override the API address.
+Use `aircloud jobs` to run one-off container jobs on a GPU, NPU or CPU instance. All commands also accept `--base-url TEXT` to override the API address.
+
+| Command | What it does |
+|---|---|
+| `aircloud jobs submit [-- COMMAND]` | Submit a job and print its ID. |
+| `aircloud jobs list` | List jobs. |
+| `aircloud jobs get JOB_ID` | Show job details and the failure reason. |
+| `aircloud jobs history JOB_ID` | Show the job's runs, newest first. |
+| `aircloud jobs wait JOB_ID` | Wait for a job to finish and return the result as the exit code. |
+| `aircloud jobs logs JOB_ID` | Show job logs, oldest to newest. |
+| `aircloud jobs cancel JOB_ID` | Stop a job. |
+| `aircloud jobs delete JOB_ID` | Delete a job that has finished or hasn't started. |
+
+## Run a job and wait for the result
+
+```bash
+aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> \
+  --image <IMAGE> --volume <VOLUME>:/data --timeout 2h \
+  --wait --follow -- python train.py
+echo "exit code: $?"
+```
+
+The exit code is the job's result. See [Exit codes with `--wait`](#exit-codes-with---wait).
 
 ## `jobs submit`
 
@@ -39,7 +62,7 @@ aircloud jobs submit [OPTIONS] [-- COMMAND...]
 | `-o, --output` | `table` or `json`. | `table` |
 
 ```bash
-aircloud jobs submit --name train --instance-type ray.worker.4090 --image myorg/train:1 \
+aircloud jobs submit --name train --instance-type <INSTANCE_TYPE> --image <IMAGE> \
   --volume <VOLUME>:/data --timeout 2h --retries 2 --wait --follow -- python train.py
 aircloud jobs submit -f job.yaml --wait
 ```
@@ -57,7 +80,7 @@ aircloud jobs submit -f job.yaml --wait
 | Stopped by user | 143 |
 | Ctrl-C while waiting | 130. This only stops waiting and does not cancel the job. |
 | `READY`: created in the console but not started | 75 |
-| Any other failure, such as the job could not start, a platform error, job not found, or an API or connection error | 2 |
+| Any other failure, such as the job could not start (image pull failed, no resources available, balance exhausted), a platform error, job not found, submit rejected, or an API or connection error | 2 |
 
 Code 2 can overlap with a container that exits 2. The exact reason is in `aircloud jobs get <id>`.
 

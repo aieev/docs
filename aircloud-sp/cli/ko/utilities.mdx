@@ -1,12 +1,23 @@
 ---
-title: "유틸리티"
-description: "설정, 인스턴스 타입, 진단, 자동 완성, 환경 변수"
+title: "설정, 인스턴스 타입, 진단"
+sidebarTitle: "유틸리티"
+description: "API 주소를 바꾸고, 인스턴스 타입을 보고, 탭 자동 완성을 켜고, 설정을 점검하고, 환경 변수를 찾아봐요."
 icon: "wrench"
 ---
 
+| 명령 | 하는 일 |
+|---|---|
+| `aircloud config set KEY VALUE` | 설정 값을 저장해요. 바꿀 수 있는 키는 `api-base-url`뿐이에요. |
+| `aircloud config get KEY` | 설정 값과 그 값이 어디서 왔는지 보여 줘요. |
+| `aircloud config list` | 모든 설정 값과 출처를 보여 줘요. |
+| `aircloud instance-types list` | 쓸 수 있는 인스턴스 타입과 시간당 요금을 보여 줘요. |
+| `aircloud doctor` | 설정을 바꾸지 않고 점검해요. |
+| `aircloud completion SHELL` | `bash`, `zsh`, `fish`용 탭 자동 완성 스크립트를 출력해요. |
+| `aircloud version` | CLI 버전을 보여 줘요. |
+
 ## `config`
 
-`~/.aircloud/config.json`에 저장되는 CLI 설정을 관리합니다.
+CLI 설정을 다뤄요. 설정은 `~/.aircloud/config.json`에 저장돼요.
 
 ```bash
 aircloud config set KEY VALUE
@@ -14,25 +25,26 @@ aircloud config get KEY
 aircloud config list
 ```
 
-`config get`과 `config list`는 각 값의 출처(`env`, `file`, `default`)를 함께 보여줍니다.
+`config get`과 `config list`는 값마다 출처(`env`, `file`, `default`)를 함께 보여 줘요.
 
-| 키 | 설명 | 설정 가능 |
+| 키 | 설명 | 바꿀 수 있는지 |
 | --- | --- | --- |
-| `api-base-url` | API 주소입니다. `https://host[:port]`처럼 호스트만 씁니다. 기본값은 `https://api.ap3.aieev.cloud`입니다. | 예 |
-| `project` | 명령을 실행할 프로젝트입니다. | 아니요. `aircloud projects use`를 사용하세요. |
+| `api-base-url` | API 주소예요. `https://host[:port]`처럼 호스트만 써요. 기본값은 `https://api.ap3.aieev.cloud`예요. | 예 |
+| `project` | 명령을 실행할 프로젝트예요. | 아니요. `aircloud projects use`를 써 주세요. |
 
-`AIRCLOUD_API_BASE_URL`이 파일보다 우선하며, `get`과 `list`에도 그렇게 표시됩니다. `/external/api/v1` 같은 경로가 포함된 주소는 종료 코드 2로 거부되고 아무것도 저장되지 않으며, `http://` 주소도 마찬가지입니다.
+API 주소는 보통 바꿀 필요가 없어요. 바꿔야 한다면 CLI는 `--base-url` 옵션, `AIRCLOUD_API_BASE_URL` 환경 변수, 설정 파일, 기본값 순서로 먼저 찾은 값을 써요. `/external/api/v1`처럼 경로가 붙은 주소와 `http://` 주소는 종료 코드 2로 거절하고 저장하지 않아요.
 
 ```bash
-aircloud config set api-base-url https://<api-host>
+# 설정 값과 그 값이 어디서 왔는지 보기
 aircloud config list
-```
 
-셸 하나나 명령 하나에만 적용하려면 환경 변수나 `--base-url`을 사용하세요. 우선순위는 플래그, 환경 변수, 설정 파일 순입니다.
+# API 주소 바꾸기
+aircloud config set api-base-url https://api.ap3.aieev.cloud
+```
 
 ## `instance-types list`
 
-사용할 수 있는 인스턴스 타입(GPU, NPU, CPU)을 조회합니다. 가격은 시간당 크레딧이며 `980 C/hr`처럼 표시됩니다. 1 크레딧은 1 KRW입니다.
+쓸 수 있는 인스턴스 타입(GPU, NPU, CPU)을 보여 줘요. 요금은 시간당 크레딧으로, `980 C/hr`처럼 나와요. 1 크레딧은 1원이에요.
 
 ```bash
 aircloud instance-types list [--all] [-o table|json]
@@ -40,15 +52,15 @@ aircloud instance-types list [--all] [-o table|json]
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `--all` | 제공하지 않는 타입도 함께 표시합니다. | 꺼짐 |
+| `--all` | 지금 제공하지 않는 타입도 보여 줘요. | 꺼짐 |
 | `-o, --output` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | API 주소입니다. | `https://api.ap3.aieev.cloud` |
+| `--base-url TEXT` | API 주소예요. | `https://api.ap3.aieev.cloud` |
 
-다른 명령의 `--instance-type` 옵션에는 이 목록의 id, 이름(예: `ray.worker.4090`), 표시 이름을 사용할 수 있습니다.
+다른 명령의 `--instance-type` 옵션에는 여기 나온 ID, 이름(예: `ray.worker.4090`), 표시 이름을 쓸 수 있어요.
 
 ## `doctor`
 
-CLI 설정을 점검합니다. 읽기 전용이며 버전, API 주소, 서버, 자격 증명, 신원, 프로젝트, SSH 키를 확인합니다. 문제마다 `fix:` 명령이 함께 출력되고, 마지막에 요약과 `Next:` 단계가 나옵니다. 비밀 값은 출력되지 않으며, 점검이 하나라도 실패하면 종료 코드 1로 끝납니다.
+명령이 잘 안 되면 `aircloud doctor`를 실행해 보세요. CLI 버전, API 주소, 서버, 자격 증명, 계정, 프로젝트, SSH 키를 설정을 바꾸지 않고 점검해요. 문제마다 `fix:` 명령이 나오고, 마지막에 요약과 `Next:` 단계가 나와요. 비밀 값은 출력하지 않아요. 실패한 점검이 있으면 1로 끝나요.
 
 ```bash
 aircloud doctor [-o table|json]
@@ -56,27 +68,37 @@ aircloud doctor [-o table|json]
 
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `-o, --output` | `table` 또는 `json`(기계가 읽을 수 있는 출력) | `table`, 파이프로 넘겨도 동일 |
+| `-o, --output` | `table` 또는 `json`. 기계가 읽을 출력이 필요할 때 써요. | `table`. 파이프로 넘겨도 `table`이에요. |
 
-## `completion`
+## 탭 자동 완성
 
-`bash`, `zsh`, `fish`용 탭 자동 완성 스크립트를 출력합니다. 셸 이름을 생략하면 `$SHELL`을 사용합니다.
+셸 설정 파일에 아래 줄을 넣으면 명령, 옵션, 대상의 ID와 이름을 탭으로 자동 완성할 수 있어요. 서브, 워크스페이스, 볼륨, 작업, SSH 키, 프로젝트가 대상이에요.
 
-```bash
-eval "$(aircloud completion zsh)"      # in ~/.zshrc, after compinit
-eval "$(aircloud completion bash)"     # in ~/.bashrc
-aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+<CodeGroup>
+```bash zsh
+# ~/.zshrc, compinit 뒤에
+eval "$(aircloud completion zsh)"
 ```
 
-Tab으로 하위 명령, 옵션, 서비스, 워크스페이스, 볼륨, 잡, SSH 키, 프로젝트의 id와 이름을 완성합니다. 자동 완성은 읽기만 합니다. 설정이나 자격 증명 파일을 쓰지 않고, 최대 2초까지만 기다리며, 실패하면 아무것도 보여주지 않습니다.
+```bash bash
+# ~/.bashrc
+eval "$(aircloud completion bash)"
+```
+
+```bash fish
+aircloud completion fish > ~/.config/fish/completions/aircloud.fish
+```
+</CodeGroup>
+
+셸 이름을 비우면 `aircloud completion`이 `$SHELL`을 써요. 자동 완성은 읽기만 해요. 설정이나 자격 증명을 쓰지 않고, 최대 2초만 기다리고, 문제가 생기면 아무것도 보여 주지 않아요.
 
 <Note>
-`eval` 줄을 쓰면 업그레이드 후 수정 사항이 자동으로 반영됩니다. 스크립트를 파일로 저장했다면 그 복사본은 그대로이므로, 업그레이드 후 명령을 다시 실행하세요.
+  `eval` 줄은 업그레이드할 때마다 수정 사항을 반영해요. 스크립트를 파일로 저장해 뒀다면 그 사본은 그대로라서, 업그레이드한 뒤에 명령을 다시 실행해 주세요.
 </Note>
 
 ## `version`
 
-CLI 버전을 출력합니다. `aircloud --version`과 같습니다.
+CLI 버전을 보여 줘요. `aircloud --version`과 같아요.
 
 ```bash
 aircloud version [-o table|json]
@@ -86,13 +108,10 @@ aircloud version [-o table|json]
 
 | 변수 | 설명 |
 | --- | --- |
-| `AIRCLOUD_TOKEN` | 개인 토큰입니다. 저장된 자격 증명보다 우선합니다. |
-| `AIRCLOUD_PROJECT` | 프로젝트 id입니다. 저장된 프로젝트 선택보다 우선합니다. |
-| `AIRCLOUD_API_BASE_URL` | API 주소입니다. 설정 파일보다 우선합니다. |
-| `AIRCLOUD_NO_MODIFY_PATH` | `1`로 설정하면 설치 스크립트가 셸 프로필을 수정하지 않습니다. |
-| `AIRCLOUD_SSH_OPEN_TIMEOUT` | `ssh-proxy` 핸드셰이크 타임아웃(초)입니다. 기본값 `15` |
-| `AIRCLOUD_SSH_CONNECT_RETRIES` | `ssh-proxy`의 일시적 실패 재시도 횟수입니다. 기본값 `3` |
-
-## 재시도
-
-읽기 전용 요청은 네트워크 오류와 429, 502, 503, 504 응답에서 1초, 2초 간격으로 총 3번까지 재시도하며 `Warning: ...; retrying` 줄을 출력합니다. 쓰기 요청은 재시도하지 않습니다.
+| `AIRCLOUD_TOKEN` | 개인 토큰이에요. 저장된 로그인 세션보다 먼저 쓰여요. |
+| `AIRCLOUD_PROJECT` | 프로젝트 ID예요. `projects use`로 고른 값보다 먼저 쓰여요. |
+| `AIRCLOUD_API_BASE_URL` | API 주소예요. 설정 파일보다 먼저 쓰여요. |
+| `AIRCLOUD_NO_MODIFY_PATH` | `1`로 두면 설치 스크립트가 셸 프로필을 건드리지 않아요. |
+| `AIRCLOUD_SSH_OPEN_TIMEOUT` | SSH 터널 연결을 한 번 기다리는 시간(초, 기본 15) |
+| `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH 터널 연결을 다시 시도하는 횟수(기본 3) |
+| `AIRCLOUD_DEBUG` | `1`로 두면 오류의 자세한 내용을 보여 줘요. |
