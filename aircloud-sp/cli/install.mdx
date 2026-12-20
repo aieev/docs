@@ -1,25 +1,33 @@
 ---
 title: "Install the CLI"
 sidebarTitle: "Install"
-description: "Install, update or uninstall the AirCloud CLI on macOS and Linux."
+description: "Install, update or uninstall the AirCloud CLI on Windows, macOS and Linux."
 icon: "download"
 ---
 
 <span id="install-the-cli" />
 
-On macOS and Linux, you can run the installer without installing Python first.
+The installer sets up Python for you. On Windows x64, open 64-bit Windows PowerShell 5.1 or PowerShell 7.
+
+If you installed an earlier version with `pip`, follow the [migration steps](#move-from-a-pip-installed-cli). CLI releases from 0.3 onward aren’t available on PyPI.
 
 ## Install the latest version
 
 <Steps>
   <Step title="Run the installer">
-    Run this command in a terminal to install the CLI or update an existing installation.
+    Run the command for your platform to install or update the CLI.
 
-    ```bash
+    <CodeGroup>
+    ```bash macOS / Linux
     curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
 
-    The installer saves `aircloud` in `~/.local/bin`. If your shell can’t find `aircloud`, open a new terminal and check your [PATH](#set-up-your-path).
+    ```powershell Windows (PowerShell)
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    ```
+    </CodeGroup>
+
+    If your shell can’t find `aircloud`, open a new terminal and check your [PATH](#set-up-your-path).
   </Step>
   <Step title="Check the version">
     Make sure the version is 0.3 or later.
@@ -30,25 +38,40 @@ On macOS and Linux, you can run the installer without installing Python first.
   </Step>
 </Steps>
 
-If you installed an earlier version with `pip`, follow the [migration steps](#move-from-a-pip-installed-cli). CLI releases from 0.3 onward aren’t available on PyPI.
-
 ## Supported platforms
 
-On Linux, you need glibc. The installer requires `curl`, `tar` and either `sha256sum` or `shasum`.
+On macOS and Linux, the installer requires `curl`, `tar` and either `sha256sum` or `shasum`. Linux also requires glibc.
 
 | OS | Architecture |
 |---|---|
 | macOS | arm64 (Apple silicon), x86_64 (Intel) |
 | Linux | x86_64, aarch64 |
+| Windows | x64 (AMD64) |
 
-The installer runs without `sudo`. It verifies the SHA-256 checksums of the CLI package and the installation tool (`uv`). If either checksum doesn’t match, installation stops.
+On Windows, [`aircloud ssh`](/cli/ssh) can run a remote command such as `aircloud ssh dev hostname`. Interactive SSH sessions and [`aircloud exec`](/cli/exec) require macOS or Linux.
+
+On macOS and Linux, the installer runs without `sudo`. It verifies the SHA-256 checksums of the CLI package and the installation tool (`uv`). If either checksum doesn’t match, installation stops.
 
 | Location | Contents |
 |---|---|
 | `~/.local/share/aircloud-cli/` | The CLI and its runtime (`$XDG_DATA_HOME/aircloud-cli/` when set) |
 | `~/.local/bin/aircloud` | CLI executable |
+| `%LOCALAPPDATA%\aircloud-cli` | Windows installation folder for `uv`, CLI tools and Python |
+| `%LOCALAPPDATA%\aircloud-cli\bin\aircloud.exe` | Windows executable |
 
 ## Set up your PATH
+
+### Windows
+
+The installer adds `%LOCALAPPDATA%\aircloud-cli\bin` to your user `PATH` and the current PowerShell session if it’s missing. To leave both unchanged, run these commands in a new PowerShell window. The last command checks the installed version by its full path.
+
+```powershell
+$env:AIRCLOUD_NO_MODIFY_PATH = '1'
+irm https://cli.aieev.cloud/install.ps1 | iex
+& "$env:LOCALAPPDATA\aircloud-cli\bin\aircloud.exe" --version
+```
+
+### macOS / Linux
 
 If `~/.local/bin` isn’t on your `PATH`, the installer adds the following line once to your shell profile.
 
@@ -68,7 +91,7 @@ curl -fsSL https://cli.aieev.cloud/install.sh | AIRCLOUD_NO_MODIFY_PATH=1 sh
 
 ## Install a specific version
 
-Run the installer for the version you want. This example installs 0.3.1.
+On macOS or Linux, run the installer for the version you want. This example installs 0.3.1.
 
 ```bash
 curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
@@ -78,12 +101,29 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 Run the latest installer again and check the version.
 
-```bash
+<CodeGroup>
+```bash macOS / Linux
 curl -fsSL https://cli.aieev.cloud/install.sh | sh
 aircloud --version
 ```
 
+```powershell Windows (PowerShell)
+irm https://cli.aieev.cloud/install.ps1 | iex
+aircloud --version
+```
+</CodeGroup>
+
 ## Uninstall
+
+### Remove the Windows installation
+
+1. Close any running CLI commands. In File Explorer, open `%LOCALAPPDATA%\aircloud-cli` and check that it contains only the CLI installation. Delete this folder to remove the CLI and its bundled tools and Python.
+2. In **Environment Variables**, edit `Path` under **User variables**. Remove only the entry for `%LOCALAPPDATA%\aircloud-cli\bin` if present. Open a new PowerShell window.
+3. Run `Get-Command aircloud -All -ErrorAction SilentlyContinue`. If it still lists an executable, check whether you installed another copy with `pip` or `pipx`.
+
+Your settings and saved sign-in information in `%USERPROFILE%\.aircloud` remain on disk.
+
+### Remove the macOS or Linux installation
 
 Before uninstalling, make sure `XDG_DATA_HOME` has the same value as when you installed the CLI. This command removes the runtime and executable created by the installer.
 
@@ -103,13 +143,13 @@ pip uninstall aircloud-cli
 
 If you used `pipx`, run `pipx uninstall aircloud-cli` instead.
 
-Next, run the installer at the top of this page. If the path to `aircloud` changes, run [`aircloud ssh-config SERVICE --install`](/cli/ssh-config) again for each Serve or Workspace you configured.
+Next, run the installer at the top of this page. On macOS or Linux, if the path to `aircloud` changes, run [`aircloud ssh-config SERVICE --install`](/cli/ssh-config) again for each Serve or Workspace you configured.
 
-If an older copy appears first on your `PATH`, your shell still runs that version. The installer prints its path, version and uninstall command. It leaves the old copy in place.
+If you still see the old version, check which executable runs first. In PowerShell, run `Get-Command aircloud -All`. On macOS or Linux, run `command -v aircloud`. The macOS and Linux installer also prints the old path, version and uninstall command.
 
 ## Install by hand
 
-On Windows and other platforms the script doesn't support, install the wheel yourself. You need Python 3.10 or later. This example installs 0.3.1. You can also use the same URL with `pipx install` or `uv tool install`.
+To install the wheel directly, use Python 3.10 or later. This example installs 0.3.1. You can also use the same URL with `pipx install` or `uv tool install`.
 
 ```bash
 pip install https://cli.aieev.cloud/releases/0.3.1/aircloud_cli-0.3.1-py3-none-any.whl

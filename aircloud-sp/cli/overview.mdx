@@ -13,13 +13,19 @@ Choose a project in the [new AirCloud console](https://console.ap3.aieev.cloud/c
 
 <Steps>
   <Step title="Install the CLI and check the version">
-    On macOS or Linux, run the installer in your terminal. If you use Windows or are migrating from an older release, see the [installation instructions](/cli/install).
+    Choose your platform. On Windows x64, use 64-bit Windows PowerShell 5.1 or PowerShell 7. If you installed the CLI with `pip`, follow the [migration steps](/cli/install#move-from-a-pip-installed-cli) first.
 
-    ```bash
+    <CodeGroup>
+    ```bash macOS / Linux
     curl -fsSL https://cli.aieev.cloud/install.sh | sh
     ```
 
-    Open a new terminal and check that you have version 0.3 or later.
+    ```powershell Windows (PowerShell)
+    irm https://cli.aieev.cloud/install.ps1 | iex
+    ```
+    </CodeGroup>
+
+    Check that the version is 0.3 or later. If the command isn’t found, open a new terminal and check your [PATH](/cli/install#set-up-your-path).
 
     ```bash
     aircloud version

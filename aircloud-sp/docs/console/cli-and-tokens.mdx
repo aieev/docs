@@ -19,15 +19,23 @@ Personal tokens and CLI sign-in are for the management API, which creates, start
 
 ## Sign in with the CLI
 
-**Get started** shows the install, sign-in, and check commands in order.
+Choose the commands for your operating system to [install the CLI](/cli/install) and sign in. On Windows x64, use 64-bit Windows PowerShell 5.1 or PowerShell 7.
 
-```bash
+<CodeGroup>
+```bash macOS / Linux
 curl -fsSL https://cli.aieev.cloud/install.sh | sh
 aircloud login
 aircloud whoami
 ```
 
-Running `aircloud login` opens your browser. After you sign in, that terminal appears in the **Signed-in devices** list on this screen. See [CLI](/cli/overview) for installation and commands in detail.
+```powershell Windows (PowerShell)
+irm https://cli.aieev.cloud/install.ps1 | iex
+aircloud login
+aircloud whoami
+```
+</CodeGroup>
+
+Run `aircloud login` and sign in through your browser. Your computer appears under **Signed-in devices**. Run `aircloud whoami` to check your account and project. See the [CLI guide](/cli/overview) for more commands.
 
 <Note>
 If you see an `aircloud config set api-base-url https://api.ap3.aieev.cloud` line above the sign-in command, it's fine to run it. CLI 0.3 and later use this address by default, so you don't need it.

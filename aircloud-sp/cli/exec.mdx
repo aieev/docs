@@ -10,7 +10,7 @@ aircloud exec [OPTIONS] SERVICE
 
 Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project.
 
-Run `aircloud exec` in a macOS or Linux terminal (TTY). It doesn’t support file transfers or port forwarding. To copy files, use `aircloud cp`.
+`aircloud exec` requires a macOS or Linux terminal (TTY). On Windows, use [`aircloud ssh`](/cli/ssh) with a remote command such as `aircloud ssh dev hostname`. `aircloud exec` doesn’t support file transfers or port forwarding. To copy files, use `aircloud cp`.
 
 **Flags**
 
@@ -29,7 +29,7 @@ aircloud exec dev
 aircloud exec dev -c "/bin/sh"
 ```
 
-`aircloud exec` doesn’t return the remote command’s exit code. If your script needs that code, [set up SSH](/cli/ssh) and run the command with `aircloud ssh`. Use the same approach on Windows or without a TTY.
+`aircloud exec` doesn’t return the remote command’s exit code. If your script needs that code, [set up SSH](/cli/ssh) and run the command with `aircloud ssh`. Use the same approach in a session without a TTY.
 
 ```bash
 aircloud ssh dev -- hostname
