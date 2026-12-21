@@ -61,7 +61,7 @@ macOS와 Linux에서는 `curl`, `tar`와 함께 `sha256sum` 또는 `shasum`이 �
 | Linux | x86_64, aarch64 |
 | Windows | x64 (AMD64) |
 
-Windows에서는 [`aircloud ssh`](/cli/ko/ssh)로 `aircloud ssh dev hostname`처럼 원격 명령을 실행할 수 있어요. 대화형 SSH 셸과 [`aircloud exec`](/cli/ko/exec)는 macOS와 Linux에서만 지원해요.
+Windows에서 [`aircloud ssh`](/cli/ko/ssh)로 대화형 셸을 열려면 Windows OpenSSH 클라이언트(`ssh.exe`)가 필요해요. [`aircloud exec`](/cli/ko/exec)는 macOS와 Linux에서만 지원해요.
 
 macOS와 Linux에서 설치할 때는 `sudo`가 필요하지 않아요. 설치 스크립트는 다운로드한 CLI 패키지와 설치 도구(`uv`)의 SHA-256 체크섬을 확인해요. 하나라도 일치하지 않으면 설치를 중단해요.
 

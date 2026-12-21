@@ -61,7 +61,7 @@ On macOS and Linux, the installer requires `curl`, `tar` and either `sha256sum` 
 | Linux | x86_64, aarch64 |
 | Windows | x64 (AMD64) |
 
-On Windows, [`aircloud ssh`](/cli/ssh) can run a remote command such as `aircloud ssh dev hostname`. Interactive SSH sessions and [`aircloud exec`](/cli/exec) require macOS or Linux.
+On Windows, interactive [`aircloud ssh`](/cli/ssh) sessions use the Windows OpenSSH Client (`ssh.exe`). [`aircloud exec`](/cli/exec) requires macOS or Linux.
 
 On macOS and Linux, the installer runs without `sudo`. It verifies the SHA-256 checksums of the CLI package and the installation tool (`uv`). If either checksum doesn’t match, installation stops.
 
