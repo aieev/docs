@@ -55,6 +55,7 @@ docs/
 - `docs.json`의 `navigation.languages[].versions[]`에 버전이 두 개 있다. 첫 번째 「New AirCloud / 새 AirCloud」가 기본이고, 두 번째 「Current AirCloud (ap-1) / 기존 AirCloud (ap-1)」는 옛 문서를 얼려 둔 것이다. 버전 메뉴는 사이드바 아래에 있다.
 - 새 문서는 기본 주소(`docs/…`, `docs/ko/…`, `api-reference/…`)를 쓴다. 기준 환경은 console.ap3.aieev.cloud(prod 세트 3)이고, 관리 API 주소는 `https://api.ap3.aieev.cloud/external/api/v1`이다.
 - 옛 문서는 `legacy/` 아래에 통째로 있다(`legacy/docs/…`, `legacy/api-reference/…`). **고치지 않는다.** 마이그레이션이 끝나면 `legacy/`와 두 번째 버전을 지운다.
+- legacy 페이지는 모두 frontmatter에 `noindex: true`가 있다. 검색엔진, 사이트맵, llms.txt에서 빠지고 버전 메뉴로만 보인다. 옛 기능 설명을 AI가 새 문서와 섞어 읽지 않게 하려는 것이니, legacy에 페이지를 더하면 이 줄도 넣는다.
 - 옛 주소는 `docs.json`의 `redirects`가 새 페이지로 보낸다. 페이지를 옮기거나 지우면 리다이렉트도 맞춘다.
 - 위의 「프로젝트 구조」와 아래 모델 페이지의 ap-1 링크 규칙은 옛 구조 기준이다. 새 문서의 그룹은 시작하기, Air Container, Air API, 스토리지, 프로젝트, 조직과 계정, CLI, 레퍼런스, 지원이다.
 
