@@ -34,18 +34,26 @@ Only use `--host` with a trusted server. The CLI sends authentication headers to
 
 ## Interactive shell
 
-Interactive SSH requires a macOS or Linux terminal (TTY). On Windows, specify a remote command such as `aircloud ssh dev hostname`. To select a private key, use `-i` as in the second example.
+Interactive SSH requires a terminal (TTY) on macOS or Linux, or PowerShell on Windows. To select a private key, use `-i` as in the second example.
 
 ```bash
 aircloud ssh dev
 aircloud ssh -i ~/.ssh/aircloud_key dev
 ```
 
+<Note>
+On Windows, the CLI opens the session with the Windows OpenSSH Client (`ssh.exe`). If `ssh.exe` is missing, add **OpenSSH Client** under **Optional features** in Settings, or run this command in PowerShell as an administrator.
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+```
+</Note>
+
 SSH rejects the connection if the server presents a different host key from the one pinned for the Serve or Workspace. Before trying again, verify the Serve or Workspace ID and the host key fingerprint.
 
 ## Single command
 
-On Windows or in a session without a TTY, specify a remote command. If it takes flags, place `--` before the command. The CLI returns the command’s exit code or `255` if the SSH connection fails.
+To run one command, or in a session without a TTY, specify a remote command. If it takes flags, place `--` before the command. The CLI returns the command’s exit code or `255` if the SSH connection fails.
 
 ```bash
 aircloud ssh dev hostname
