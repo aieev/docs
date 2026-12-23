@@ -112,7 +112,14 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 ## 업그레이드하기
 
-최신 버전 설치 명령을 다시 실행하고 버전을 확인해 주세요.
+설치 스크립트로 설치한 CLI는 macOS와 Linux에서 `aircloud update`로 업데이트해요. `--check`를 붙이면 설치하지 않고 설치된 버전과 배포된 버전만 비교해요.
+
+```bash
+aircloud update --check
+aircloud update
+```
+
+Windows에서는 `aircloud update`가 설치 명령을 안내만 해요. 0.3.0처럼 `update` 명령이 없는 버전도 있어요. 두 경우에는 아래에서 설치 명령을 다시 실행하고 버전을 확인해 주세요.
 
 <Tabs>
   <Tab title="macOS">
@@ -140,6 +147,10 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
     ```
   </Tab>
 </Tabs>
+
+### 새 버전 안내
+
+설치 스크립트로 설치한 CLI는 배포된 버전이 설치된 버전과 다르면 명령이 끝난 뒤 하루에 최대 한 번 알려 줘요. 자동으로 설치하지는 않아요. 터미널이 아닌 환경이나 `CI` 환경 변수가 있는 환경에서는 확인하지 않아요. 안내를 끄려면 `AIRCLOUD_NO_UPDATE_CHECK=1`을 설정해 주세요.
 
 ## 삭제하기
 
@@ -197,5 +208,5 @@ aircloud doctor
 `aircloud version`과 `aircloud --version`은 같은 버전을 출력해요. `aircloud doctor`는 설정을 점검하고 문제별로 해결 방법을 안내해요. 처음 설치했다면 [로그인](/cli/ko/authentication) 후 [`doctor`](/cli/ko/doctor)를 다시 실행해 주세요.
 
 <Note>
-  `This server does not support ... yet` 오류가 표시되면 `aircloud doctor`로 API 주소를 확인해 주세요. 서버 버전이 CLI보다 낮거나 `api-base-url`이 다른 환경의 주소일 수 있어요.
+  `This server does not support ... yet` 오류가 표시되면 서버 버전이 CLI보다 낮을 수 있어요. `aircloud doctor`로 API 연결을 점검하고 `aircloud update --check`로 설치된 버전과 배포된 버전을 확인해 주세요.
 </Note>

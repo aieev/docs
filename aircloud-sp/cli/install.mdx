@@ -112,7 +112,14 @@ curl -fsSL https://cli.aieev.cloud/releases/0.3.1/install.sh | sh
 
 ## Upgrade
 
-Run the latest installer again and check the version.
+On macOS or Linux, run `aircloud update` to upgrade a CLI you installed with the install script. Add `--check` to compare the installed and published versions without installing.
+
+```bash
+aircloud update --check
+aircloud update
+```
+
+On Windows, `aircloud update` only shows you the install command. Some versions, such as 0.3.0, don’t have the `update` command. In either case, run the installer again as shown below and check the version.
 
 <Tabs>
   <Tab title="macOS">
@@ -140,6 +147,10 @@ Run the latest installer again and check the version.
     ```
   </Tab>
 </Tabs>
+
+### New-version notice
+
+If you installed the CLI with the install script and the published version differs from yours, the CLI tells you after a command finishes, at most once a day. It doesn’t install anything. It skips the check outside a terminal and when the `CI` environment variable is set. To turn off the notice, set `AIRCLOUD_NO_UPDATE_CHECK=1`.
 
 ## Uninstall
 
@@ -195,5 +206,5 @@ aircloud doctor
 `aircloud version` and `aircloud --version` print the same version. `aircloud doctor` checks your setup and suggests fixes. After a fresh installation, [sign in](/cli/authentication) and run [`doctor`](/cli/doctor) again.
 
 <Note>
-  If you see `This server does not support ... yet`, run `aircloud doctor` to check the API URL. The server may be older than the CLI, or `api-base-url` may point to a different environment.
+  If you see `This server does not support ... yet`, the server may be older than the CLI. Run `aircloud doctor` to check the API connection, and `aircloud update --check` to compare the installed and published versions.
 </Note>

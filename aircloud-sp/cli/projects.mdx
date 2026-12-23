@@ -26,7 +26,6 @@ aircloud projects list -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output FORMAT` | `table` or `json` | `table` |
-| `--base-url URL` | API URL for this command | Configured API URL |
 
 In this example, the CLI has `demo` selected.
 
@@ -59,12 +58,6 @@ Copy the ID from `projects list` or [Project settings](/docs/project/settings). 
 aircloud projects use proj-456
 aircloud whoami
 ```
-
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url URL` | API URL for this command | Configured API URL |
 
 Without an interactive terminal, supply a project ID or name. The CLI looks for an exact ID match first, then compares names case-insensitively. If several projects share a name, use the ID.
 

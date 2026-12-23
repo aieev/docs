@@ -29,7 +29,6 @@ aircloud volumes list
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 ### `volumes get`
 
@@ -48,7 +47,6 @@ aircloud volumes get demo-data -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 ### `volumes create`
 
@@ -71,7 +69,6 @@ aircloud volumes create --name demo-data --size 50
 | `--replicas INTEGER` | Number of replicas in addition to the original, 0–2 | Server default (`1`) |
 | `--sync-replication` | Enable synchronous replication for an additional fee. Requires at least one replica | Off |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 If you combine `--replicas 0` with `--sync-replication`, the CLI exits with code `2`. If the request times out, check `volumes list` to see whether the volume already exists before retrying.
 
@@ -94,7 +91,6 @@ aircloud volumes get demo-data -o json
 | --- | --- | --- |
 | `--size GB` | Required. New total capacity in whole GB. Must exceed the current size and can’t exceed 1,000 GB | None |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 If the response shows a different size from the one you requested, the CLI exits with code `1`. A previous resize may still be in progress.
 
@@ -114,12 +110,6 @@ aircloud volumes detach VOLUME SERVICE [OPTIONS]
 aircloud volumes detach "$VOLUME_ID" "$SERVICE_ID"
 ```
 
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
-
 ### `volumes delete`
 
 **Deleting a volume deletes all its files.** Back up the files to another location. Check the volume ID and which Serves and Jobs use the volume before confirming deletion.
@@ -137,7 +127,6 @@ aircloud volumes delete "$VOLUME_ID"
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-y, --yes` | Skip confirmation. Required in non-interactive mode | Prompt |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 If you see `VOLUME_IN_USE`, run `volumes list` to see which Serves and Jobs use the volume. Wait for those Jobs to finish and [detach the volume](/cli/volumes#volumes-detach) from stopped Serves. Check `ATTACHED` again before retrying.
 
@@ -158,7 +147,6 @@ aircloud volumes snapshots demo-data
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 The `FROZEN` column tells you whether the file system paused writes while taking the snapshot.
 
@@ -183,7 +171,6 @@ aircloud volumes ls demo-data:/data
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 ### `volumes cp`
 
@@ -199,12 +186,6 @@ aircloud volumes cp SRC DST [OPTIONS]
 aircloud volumes cp ./data.tar "${VOLUME_ID}:/data/data.tar"
 aircloud volumes cp "${VOLUME_ID}:/data/data.tar" ./downloaded.tar
 ```
-
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 On first access, the CLI waits up to 120 seconds for the volume to be ready. For uploads larger than 64 MiB, the CLI splits the file into parts of at least 16 MiB each, depending on file size. The last part can be smaller.
 

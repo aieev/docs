@@ -35,7 +35,6 @@ aircloud serve list --search web --include-workspaces --limit 20 --offset 20
 | `--limit INTEGER` | Page size, at least 1. | `50` |
 | `--offset INTEGER` | Number of entries to skip. Use 0 or a positive multiple of `--limit`. | `0` |
 | `-o, --output` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve get`
 
@@ -53,7 +52,6 @@ If `--wait` exits with `124`, inspect `status`, `is_active`, and `error` in the 
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output` | `table` or `json`. | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve templates`
 
@@ -82,7 +80,6 @@ aircloud serve create --template "${TEMPLATE_ID:?}" --name web-template \
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve create`
 
@@ -149,7 +146,6 @@ Specify the registry username. Use a secret manager to set a local environment v
 | `--wait` | Start and wait for `RUNNING`. | Off |
 | `--timeout DURATION` | Maximum wait, e.g. `10m`, `1h`, or `600s`. | `10m` |
 | `-o, --output` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 If `--wait` fails, use the printed ID to [check the deployment](#serve-start) before creating another Serve.
 
@@ -177,7 +173,6 @@ Both `create --wait` and `start --wait` use these exit codes for deployment outc
 | `--wait` | Wait for `RUNNING`. | Off |
 | `--timeout DURATION` | Maximum wait, e.g. `10m`, `1h`, or `600s`. | `10m` |
 | `-o, --output` | `table` or `json`. | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve stop`
 
@@ -195,7 +190,6 @@ In table mode, starting an already running Serve or stopping an already stopped 
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output` | `table` or `json`. | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve scale`
 
@@ -213,7 +207,6 @@ aircloud serve replicas web
 | --- | --- | --- |
 | `--replicas INTEGER` | Required. Number of replicas to run. | None |
 | `-o, --output` | `table` or `json`. | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve patch`
 
@@ -239,7 +232,6 @@ aircloud serve patch web --health-check-path / --health-check-timeout 90 -o json
 | `--metric-path TEXT` | Container metrics path. | Unchanged |
 | `--env KEY=VALUE` | Replacement environment variable. Repeatable. | Unchanged |
 | `-o, --output` | `table` or `json`. | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve replicas`
 
@@ -256,7 +248,6 @@ aircloud serve logs web --replica "${REPLICA_ID:?}" --limit 500
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve logs`
 
@@ -280,7 +271,6 @@ The CLI prints the newest lines from the daily file in chronological order. Pres
 | `--history / --no-history` | Include or exclude historical files. | `--history` |
 | `--list-files` | List matching files without reading contents. | Off |
 | `--raw` | Preserve log text and show filenames with `--list-files`. | Off |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `serve delete`
 
@@ -301,7 +291,6 @@ aircloud serve delete "${SERVICE_ID:?}"
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-y, --yes` | Skip confirmation. Required for non-interactive use. | Off |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ## Related commands
 

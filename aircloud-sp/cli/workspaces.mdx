@@ -30,7 +30,6 @@ aircloud workspaces list --search lab --limit 10 --offset 10
 | `--limit INTEGER` | Page size, at least 1 | `50` |
 | `--offset INTEGER` | Number of Workspaces to skip. Use zero or a positive multiple of `--limit` | `0` |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 ### `workspaces get`
 
@@ -49,7 +48,6 @@ aircloud workspaces get demo-lab -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 If you specify a Serve ID, the CLI exits with code `1`. Use [`serve get`](/cli/serve#serve-get) to inspect a Serve.
 
@@ -70,7 +68,6 @@ aircloud workspaces templates -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 ### `workspaces create`
 
@@ -105,7 +102,6 @@ aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
 | `--wait` | Start and wait for `RUNNING` | Off |
 | `--timeout DURATION` | Maximum wait with `--wait`, e.g. `600s` or `1h` | `10m` |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 - If `enable_persistent_volume` is `true`, supply `--volume` as in the example. [Create a volume](/cli/volumes#volumes-create) first if needed.
 - If `enable_persistent_volume` is `false`, omit `--volume`.
@@ -135,7 +131,6 @@ aircloud workspaces start demo-lab --wait --timeout 15m
 | `--wait` | Start and wait for `RUNNING` | Off |
 | `--timeout DURATION` | Maximum wait with `--wait`, e.g. `600s` or `1h` | `10m` |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 Both `create --wait` and `start --wait` exit with code `1` for `DEPLOY_FAILED` and `124` for a timeout. Deployment can continue after a timeout, so check the status with [`workspaces get`](/cli/workspaces#workspaces-get).
 
@@ -159,7 +154,6 @@ aircloud workspaces get demo-lab
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` in a terminal, otherwise `json` |
-| `--base-url TEXT` | API URL for this command | Configured API URL |
 
 Once the Workspace stops, compute charges end and the configuration stays available. To delete the Workspace, use [`serve delete`](/cli/serve#serve-delete).
 
