@@ -12,7 +12,7 @@ Open **Account Settings** from the account menu, then select **CLI & tokens** in
 | Credential | Use it when | Tied to |
 |---|---|---|
 | CLI sign-in | You work directly in a terminal on your computer | Your account. You pick a project when you sign in |
-| Personal token | A script or CI calls the management API on your behalf | Your account and the one project you chose when creating it |
+| Personal token | A script or CI calls the management API on your behalf | Your account and the one project you chose when creating it. You also set its lifetime and permissions then |
 | API key | You call a serve's endpoint | The project |
 
 Personal tokens and CLI sign-in are for the management API, which creates, starts, and stops serves, jobs, and workspaces. API keys for calling serves are created in the project's **Keys** menu. See [API keys](/docs/project/keys). API keys can't call the management API.
@@ -71,10 +71,16 @@ For a device you no longer use, such as a lost laptop, select **Disconnect**. Th
     Under **Personal tokens**, select **Create token**.
   </Step>
   <Step title="Name it and choose a project">
-    Enter a **Name** (for example, Deploy script) and choose the **Project** the token works in. The token works only in that project, with the same permissions as your account. If there's no project you can use, you can't create a token.
+    Enter a **Name** (for example, Deploy script) and choose the **Project** the token works in. The token works only in that project. If there's no project you can use, you can't create a token.
+  </Step>
+  <Step title="Choose how long it lasts">
+    Under **Valid for**, choose 7 days, 30 days, 90 days, 180 days, or 1 year. The default is 30 days, and you can't create a token that never expires. The expiry date appears below your choice.
+  </Step>
+  <Step title="Set permissions and targets">
+    Under **Permissions**, decide what the token can do. See [Limit what a token can do](#limit-what-a-token-can-do) below.
   </Step>
   <Step title="Create and copy">
-    Select **Create token** to see the token. It expires 30 days after you create it.
+    Select **Create token** to see the token, along with its project, permissions, targets, and expiry date.
   </Step>
 </Steps>
 
@@ -83,6 +89,29 @@ The token is shown only now and can't be viewed again. Copy it into a secret sto
 </Warning>
 
 You can have up to 20 active tokens. If you hit the limit, delete one you no longer use and try again.
+
+We email the person who created a token 7 days before it expires. Tokens valid for 7 days don't get this email.
+
+### Limit what a token can do
+
+Give each token only what it needs, so a leaked token can do little harm. You can't change a token's permissions or targets after you create it. To change them, create a new token.
+
+| Permissions | What the token can do |
+|---|---|
+| **Same as mine** | Everything you can do in this project. |
+| **Read only** | View status, logs, and cost. It can't create, stop, or delete anything. |
+| **Choose** | Set **Serve**, **Job**, and **Storage** each to None, Read, or Read & edit, and turn **Manage keys** and **View costs** on separately. |
+
+**Shell access (SSH, exec)** is a separate item you can turn on only when **Serve** is set to Read & edit. Without it, the token can start and stop serves and workspaces but can't get inside a container to run commands.
+
+A token with a serve permission can also have **Targets**.
+
+- **Whole project**: Includes serves and workspaces created later.
+- **Only the ones I pick**: The token sees and manages only the serves and workspaces you pick. The rest don't appear in its lists, and it can't create new serves or workspaces.
+
+Targets apply only to serves and workspaces. Jobs and storage cover the whole project once you grant them, so leave them at None under **Choose** if the token doesn't need them.
+
+A token never goes beyond your own permissions. Each request is checked against both your permissions and the token's, so if your permissions shrink later, the token's shrink too. A request outside the token's permissions returns 403 `TOKEN_SCOPE`.
 
 ## Use a personal token
 
@@ -116,9 +145,19 @@ See the [API reference](/api-reference/introduction) for the full management API
 
 ## Manage personal tokens
 
-The **Personal tokens** list shows each token's name, the start of the token, project, days until it expires, and when it was last used.
+The **Personal tokens** list shows each token's name, the start of the token, project, permissions, days until it expires, and when it was last used. Turn off **Hide deleted tokens** to see deleted ones too.
 
-- **Recreate with the same name and project**: Create a new token with the same settings for one that expired or is about to. Put the new token into your scripts or CI.
+- **View usage**: Check what the token did. See [View token usage](#view-token-usage) below.
+- **Recreate with the same settings**: Create a new token with the same name, project, permissions, and targets for one that expired or is about to. Put the new token into your scripts or CI.
 - **Delete token**: Requests using that token fail right away. Jobs and serves already running keep running, but you can no longer view, stop, or restart them with that token. This can't be undone, so if something still needs a token, create a new one first.
 
 You can create and delete tokens only while signed in to the console.
+
+### View token usage
+
+Select **View usage** in a token's menu to see the requests made with it. Choose the last 7, 30, or 90 days.
+
+- **Changes and shell access**: Requests that change something (create, start, stop, delete) and shell access appear one by one, with the time, the IP it came from, the request, the target, and the result (OK, Refused, or Failed).
+- **Read requests**: Lists and status checks aren't stored one by one. Each route shows its number of calls, how many were refused, and the last call.
+
+Select **Export** to download the same data as a CSV file. Usage is kept for 90 days, and stays visible for that long after you delete the token.
