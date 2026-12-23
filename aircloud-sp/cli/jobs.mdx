@@ -57,7 +57,6 @@ The command you enter after `--` replaces the image’s `ENTRYPOINT`. To keep th
 | `--follow` | Stream logs while waiting. Requires `--wait`. | Off |
 | `--args` | Pass the values after `--` as arguments to the image’s `ENTRYPOINT`. | Off |
 | `-o, --output FORMAT` | `table` (ID only) or `json` (full Job details). | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 **Avoid duplicate Jobs**
 
@@ -139,7 +138,6 @@ aircloud jobs list --status waiting --tag example=hello --limit 20 --offset 20
 | `--limit INTEGER` | Page size, 1 to 200. Shows the total count. | Server default |
 | `--offset INTEGER` | Number of Jobs to skip (0 or more). | 0 |
 | `-o, --output FORMAT` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 You can also use API status values such as `PENDING` with `--status`. JSON output retains these values.
 
@@ -164,7 +162,6 @@ aircloud jobs get "$JOB_ID" -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output FORMAT` | `table` or `json`. | `table` on a terminal, otherwise `json` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `jobs history`
 
@@ -181,7 +178,6 @@ aircloud jobs history "$JOB_ID" --limit 10 --offset 0
 | `--limit INTEGER` | Runs per page, 1 to 200. | 50 |
 | `--offset INTEGER` | Skip this many runs (0 or more). | 0 |
 | `-o, --output FORMAT` | `table` or `json`. | `table` |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 ### `jobs wait`
 
@@ -196,7 +192,6 @@ aircloud jobs wait "$JOB_ID" --follow
 | Flag | Description | Default |
 | --- | --- | --- |
 | `--follow` | Stream logs while waiting. | Off |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 Press `Ctrl+C` to stop waiting (exit code `130`). The Job can continue to incur charges. Run the same command to resume waiting or use [jobs cancel](#jobs-cancel) to stop the Job. A cancelled Job has exit code `143`. For `READY` (exit code `75`), start the Job in the console before waiting again.
 
@@ -219,7 +214,6 @@ aircloud jobs logs "$JOB_ID" --follow
 | `--limit INTEGER` | Max lines (newest N), 1 to 5000. | 1000, or 100 initial lines with `--follow` |
 | `--all` | Read all log lines. | Off |
 | `--attempt INTEGER` | Attempt number, at least 1. | Latest |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 You cannot combine `--all` with `--limit`. When a filter matches no lines, the command exits with 0. Example message on stderr
 
@@ -242,7 +236,6 @@ aircloud jobs cancel "$JOB_ID"
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-y, --yes` | Skip confirmation. Required to cancel an active Job non-interactively. | Ask |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 If the result is unclear or shows `Stopping`, check [jobs get](#jobs-get) before retrying.
 
@@ -259,7 +252,6 @@ aircloud jobs delete "$JOB_ID"
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-y, --yes` | Skip confirmation. Required for non-interactive use. | Ask |
-| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
 If you see `JOB_NOT_TERMINAL`, [cancel the Job](#jobs-cancel) and verify that it has stopped. For `JOB_HAS_SCHEDULE`, delete the linked schedule in the console only if you intend to stop future runs. If you don’t receive a response, check [jobs list](#jobs-list) before retrying.
 

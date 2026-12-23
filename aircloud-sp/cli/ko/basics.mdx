@@ -44,7 +44,6 @@ aircloud instance-types list
 | 옵션 | 설명 |
 |---|---|
 | `-o`, `--output` | `table` 또는 `json`으로 출력해요. |
-| `--base-url TEXT` | 이번 명령에만 쓸 API 주소를 지정해요. |
 | `-y`, `--yes` | 확인 절차를 건너뛰어요. 삭제 전 프로젝트와 삭제할 항목의 ID를 확인해 주세요. |
 
 ## 출력과 파이프
@@ -72,14 +71,14 @@ aircloud config get api-base-url
 aircloud config get project
 ```
 
-CLI는 `--base-url`, `AIRCLOUD_API_BASE_URL`, 설정 파일 순으로 API 주소를 확인해요. 지정한 주소가 없으면 `https://api.ap3.aieev.cloud`를 사용해요. 인증 요청에는 로그인 정보가 포함되므로 신뢰할 수 있는 주소만 지정해 주세요.
+API 주소는 `https://api.ap3.aieev.cloud`로 고정돼 있어요.
 
 | 환경 변수 | 동작 |
 |---|---|
 | `AIRCLOUD_TOKEN` | 저장된 로그인 세션이나 토큰보다 우선해요. CI에서는 [CI 시크릿](/cli/ko/guides/ci)에 저장한 개인 토큰을 이 변수에 설정해 주세요. |
 | `AIRCLOUD_PROJECT` | 계정으로 로그인하면 `projects use`로 저장한 프로젝트보다 이 변수에 지정한 프로젝트 ID가 우선해요. 개인 토큰은 발급할 때 선택한 프로젝트에서만 쓸 수 있어요. |
-| `AIRCLOUD_API_BASE_URL` | 설정 파일의 API 주소보다 우선해요. |
 | `AIRCLOUD_NO_MODIFY_PATH` | `1`이면 설치 스크립트가 macOS와 Linux에서는 셸 설정 파일을, Windows에서는 사용자와 현재 세션의 `PATH`를 변경하지 않아요. |
+| `AIRCLOUD_NO_UPDATE_CHECK` | `1`이면 새 버전을 확인하거나 안내하지 않아요. |
 | `AIRCLOUD_SSH_OPEN_TIMEOUT` | SSH 터널 연결을 시도할 때마다 기다리는 최대 시간이에요. 초 단위로 지정하며 기본값은 15초예요. |
 | `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH 터널 연결 재시도 횟수예요. 기본값은 3회예요. |
 | `AIRCLOUD_DEBUG` | `1`이면 오류 세부 정보를 표시해요. 로그를 공유하기 전에 민감한 정보를 지워 주세요. |

@@ -25,7 +25,6 @@ aircloud keys ssh list -o json
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output TEXT` | 출력 형식(`table` 또는 `json`) | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 이미 등록한 키를 쓰려면 복사한 ID를 `KEY_ID`에 지정하고 [`attach`](/cli/ko/keys-ssh#keys-ssh-attach)로 연결해 주세요. 변경 결과를 확인하지 못했다면 다시 실행하기 전에 목록을 조회해 주세요.
 
@@ -45,7 +44,6 @@ aircloud keys ssh add --file ~/.ssh/id_ed25519.pub --name laptop --service dev -
 | `--file FILE` | OpenSSH 공개 키 파일 | `~/.ssh/id_ed25519.pub` → `id_ecdsa.pub` → `id_rsa.pub` |
 | `--service SERVICE` | 서브나 워크스페이스 이름 또는 ID(반복 가능) | 연결 없음 |
 | `-o, --output TEXT` | `table`은 키 ID, `json`은 키 객체 출력 | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 서브나 워크스페이스를 시작할 때 새 키가 적용돼요. 이미 실행 중이라면 작업을 저장하고 다시 시작해 주세요. 같은 지문의 키가 이미 등록돼 있다면 기존 키 ID로 `attach`를 실행해 주세요.
 
@@ -69,7 +67,6 @@ aircloud keys ssh remove "$KEY_ID"
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-y, --yes` | 확인 생략(비대화형 환경에서 필수) | 꺼짐 |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 실행 중인 서브와 워크스페이스에서는 다시 시작하기 전까지 삭제한 키로 접속할 수도 있어요. 내 컴퓨터의 키 파일은 삭제되지 않아요.
 
@@ -85,12 +82,6 @@ aircloud keys ssh attach [OPTIONS] KEY_ID SERVICE
 aircloud keys ssh attach "$KEY_ID" dev
 aircloud keys ssh list -o json
 ```
-
-**옵션**
-
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 실행 중인 서브나 워크스페이스는 다시 시작해야 새 키가 적용돼요. 중지하면 세션이 종료되니 먼저 작업 내용을 영구 볼륨에 저장해 주세요. 다시 시작하면 컴퓨팅 요금이 발생해요.
 
@@ -122,12 +113,6 @@ aircloud keys ssh detach [OPTIONS] KEY_ID SERVICE
 aircloud keys ssh detach "$KEY_ID" dev
 aircloud keys ssh list -o json
 ```
-
-**옵션**
-
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 `endpoint_ids`에서 서브나 워크스페이스의 ID가 사라졌는지 확인해 주세요. 실행 중인 서브나 워크스페이스는 다시 시작해야 이 키로 접속할 수 없어요.
 

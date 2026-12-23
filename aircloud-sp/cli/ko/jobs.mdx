@@ -57,7 +57,6 @@ aircloud jobs submit --name hello --instance-type "${INSTANCE_TYPE:?}" \
 | `--follow` | 기다리는 동안 새 로그를 계속 출력해요. `--wait`가 필요해요. | 꺼짐 |
 | `--args` | `--` 뒤의 값을 이미지의 `ENTRYPOINT`에 인자로 전달해요. | 꺼짐 |
 | `-o, --output FORMAT` | `table`은 ID만, `json`은 작업 정보 전체를 출력해요. | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 **중복 제출 방지**
 
@@ -139,7 +138,6 @@ aircloud jobs list --status waiting --tag example=hello --limit 20 --offset 20
 | `--limit INTEGER` | 한 번에 보여 줄 개수예요. 1~200. 전체 개수도 함께 보여 줘요. | 서버 기본값 |
 | `--offset INTEGER` | 앞에서 건너뛸 작업 수예요. 0 이상 | 0 |
 | `-o, --output FORMAT` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 `--status`에는 `PENDING` 같은 API 상태 값도 지정할 수 있어요. JSON에는 API 상태 값이 그대로 표시돼요.
 
@@ -164,7 +162,6 @@ aircloud jobs get "$JOB_ID" -o json
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output FORMAT` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `jobs history`
 
@@ -181,7 +178,6 @@ aircloud jobs history "$JOB_ID" --limit 10 --offset 0
 | `--limit INTEGER` | 한 번에 보여 줄 실행 수예요. 1~200 | 50 |
 | `--offset INTEGER` | 앞에서 건너뛸 실행 수예요. 0 이상 | 0 |
 | `-o, --output FORMAT` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `jobs wait`
 
@@ -196,7 +192,6 @@ aircloud jobs wait "$JOB_ID" --follow
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `--follow` | 기다리는 동안 로그를 보여 줘요. | 꺼짐 |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 `Ctrl+C`를 누르면 대기만 중단하고 종료 코드 `130`을 반환해요. 작업 요금은 계속 발생할 수 있어요. 같은 명령으로 다시 기다리거나 [jobs cancel](#jobs-cancel)로 작업을 중지해 주세요. 중지한 작업의 종료 코드는 `143`이에요. `READY`(종료 코드 `75`)라면 콘솔에서 작업을 시작한 뒤 다시 기다려 주세요.
 
@@ -219,7 +214,6 @@ aircloud jobs logs "$JOB_ID" --follow
 | `--limit INTEGER` | 최대 줄 수(최근 N줄)예요. 1~5000 | 1000. `--follow`면 처음 100줄 |
 | `--all` | 모든 로그를 조회해요. | 꺼짐 |
 | `--attempt INTEGER` | 1 이상의 시도 번호예요. | 가장 최근 |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 `--all`과 `--limit`은 함께 쓸 수 없어요. 필터에 맞는 로그가 없으면 종료 코드 0을 반환해요. 다음은 표준 오류 출력 예시예요.
 
@@ -242,7 +236,6 @@ aircloud jobs cancel "$JOB_ID"
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-y, --yes` | 확인을 건너뛰어요. 비대화형 환경에서 진행 중인 작업을 중지할 때 필요해요. | 물어봐요. |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 응답이 없거나 `Stopping`이면 다시 요청하기 전에 [jobs get](#jobs-get)으로 확인해 주세요.
 
@@ -259,7 +252,6 @@ aircloud jobs delete "$JOB_ID"
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-y, --yes` | 확인을 건너뛰어요. 비대화형 실행에 필요해요. | 물어봐요. |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 `JOB_NOT_TERMINAL`이면 [작업을 중지](#jobs-cancel)하고 종료 상태를 확인해 주세요. `JOB_HAS_SCHEDULE`이면 앞으로 예약된 작업도 중단하려는 경우에만 콘솔에서 연결된 일정을 삭제해 주세요. 삭제 요청에 응답이 없으면 다시 요청하기 전에 [jobs list](#jobs-list)로 확인해 주세요.
 

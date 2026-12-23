@@ -26,7 +26,6 @@ aircloud projects list -o json
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output FORMAT` | `table` 또는 `json` | `table` |
-| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 아래는 `demo`를 선택했을 때의 출력 예시예요.
 
@@ -59,12 +58,6 @@ aircloud projects use [PROJECT] [OPTIONS]
 aircloud projects use proj-456
 aircloud whoami
 ```
-
-**옵션**
-
-| 옵션 | 설명 | 기본값 |
-| --- | --- | --- |
-| `--base-url URL` | 이 명령에 사용할 API 주소 | 설정된 API 주소 |
 
 비대화형 환경에서는 프로젝트 ID나 이름이 필수예요. CLI는 ID가 정확히 일치하는 프로젝트를 먼저 찾아요. 일치하는 ID가 없으면 대소문자를 구분하지 않고 이름을 비교해요. 이름이 중복되면 ID를 지정해 주세요.
 

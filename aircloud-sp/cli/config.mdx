@@ -1,10 +1,10 @@
 ---
 title: "config"
-description: "Set the API URL and check which settings take precedence."
+description: "Check the API URL and project settings."
 icon: "settings"
 ---
 
-Check the API URL and project before running commands in a different environment.
+Check the API URL and project before running commands.
 
 ```text
 aircloud config <subcommand> [OPTIONS]
@@ -12,32 +12,16 @@ aircloud config <subcommand> [OPTIONS]
 
 ## Subcommands
 
-### `config set`
-
-Save a default API URL. Both `KEY` and `VALUE` are required. You can only set `api-base-url` here.
-
-```text
-aircloud config set KEY VALUE
-```
-
-Enter a trusted API URL in the form `https://host[:port]`. The port is optional. This example saves the default AirCloud URL.
-
-```bash
-aircloud config set api-base-url https://api.ap3.aieev.cloud
-```
-
-The CLI allows HTTP only for `localhost`, `127.0.0.1`, and `::1`. It rejects remote HTTP URLs and URLs that include a path, such as `https://api.ap3.aieev.cloud/external/api/v1`. In either case, it exits with code `2` and keeps the previous value.
-
 ### `config get`
 
-Specify one key to see its value and where the CLI read it. You can read `project` here, but `config set` cannot change it. Use [`projects use`](/cli/projects#projects-use) to switch projects.
+Specify one key to see its value and where the CLI read it. The keys are `api-base-url` and `project`. Use [`projects use`](/cli/projects#projects-use) to switch projects.
 
 ```bash
 aircloud config get api-base-url
 aircloud config get project
 ```
 
-The CLI checks `--base-url` (when supported), `AIRCLOUD_API_BASE_URL`, and the configuration file in that order. If none specifies a URL, it uses `https://api.ap3.aieev.cloud`.
+The API URL is fixed to `https://api.ap3.aieev.cloud`. The CLI doesn’t use a URL that an earlier version saved in the configuration file.
 
 For login sessions, `AIRCLOUD_PROJECT` overrides the project saved for that URL. Personal tokens always use the project selected when you created the token.
 
@@ -49,10 +33,10 @@ Check the API URL and project together. The CLI saves settings in `~/.aircloud/c
 aircloud config list
 ```
 
-In this example, the CLI reads the API URL from the configuration file and the project ID from an environment variable.
+In this example, the CLI reads the project ID from an environment variable. The source of the API URL shows as `default`.
 
 ```text
-api-base-url = https://api.ap3.aieev.cloud  (file)
+api-base-url = https://api.ap3.aieev.cloud  (default)
 project = proj-456  (AIRCLOUD_PROJECT env)
 ```
 

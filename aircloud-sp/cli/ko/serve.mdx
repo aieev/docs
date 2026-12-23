@@ -35,7 +35,6 @@ aircloud serve list --search web --include-workspaces --limit 20 --offset 20
 | `--limit INTEGER` | 페이지당 항목 수예요. 1 이상 | `50` |
 | `--offset INTEGER` | 건너뛸 항목 수예요. 0 또는 `--limit`의 양의 배수 | `0` |
 | `-o, --output` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve get`
 
@@ -53,7 +52,6 @@ aircloud serve get web -o json
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve templates`
 
@@ -82,7 +80,6 @@ aircloud serve create --template "${TEMPLATE_ID:?}" --name web-template \
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve create`
 
@@ -149,7 +146,6 @@ aircloud serve create -f service.yaml
 | `--wait` | 시작하고 `RUNNING`까지 기다려요. | 꺼짐 |
 | `--timeout DURATION` | 최대 대기 시간이에요. 예시 `10m`, `1h`, `600s` | `10m` |
 | `-o, --output` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 `--wait`가 실패하면 다시 생성하기 전에 출력된 ID로 [배포 상태를 확인해 주세요](#serve-start).
 
@@ -177,7 +173,6 @@ aircloud serve get web -o json
 | `--wait` | `RUNNING`까지 기다려요. | 꺼짐 |
 | `--timeout DURATION` | 최대 대기 시간이에요. 예시 `10m`, `1h`, `600s` | `10m` |
 | `-o, --output` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve stop`
 
@@ -195,7 +190,6 @@ aircloud serve get web
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve scale`
 
@@ -213,7 +207,6 @@ aircloud serve replicas web
 | --- | --- | --- |
 | `--replicas INTEGER` | 필수. 실행할 레플리카 수예요. | 없음 |
 | `-o, --output` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve patch`
 
@@ -239,7 +232,6 @@ aircloud serve patch web --health-check-path / --health-check-timeout 90 -o json
 | `--metric-path TEXT` | 컨테이너 메트릭 경로예요. | 유지 |
 | `--env KEY=VALUE` | 새 목록의 환경 변수예요. 반복할 수 있어요. | 유지 |
 | `-o, --output` | `table` 또는 `json` | 터미널은 `table`, 그 외에는 `json` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve replicas`
 
@@ -256,7 +248,6 @@ aircloud serve logs web --replica "${REPLICA_ID:?}" --limit 500
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-o, --output` | `table` 또는 `json` | `table` |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve logs`
 
@@ -280,7 +271,6 @@ aircloud serve logs web --no-history --follow
 | `--history / --no-history` | 과거 파일을 포함하거나 제외해요. | `--history` |
 | `--list-files` | 내용 대신 파일 목록을 출력해요. | 꺼짐 |
 | `--raw` | 원본 로그를 출력하고 `--list-files`에 파일 이름을 표시해요. | 꺼짐 |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ### `serve delete`
 
@@ -301,7 +291,6 @@ aircloud serve delete "${SERVICE_ID:?}"
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `-y, --yes` | 확인을 생략해요. 비대화형 실행에는 필수예요. | 꺼짐 |
-| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
 ## 관련 명령
 

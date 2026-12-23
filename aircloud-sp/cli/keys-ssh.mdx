@@ -25,7 +25,6 @@ aircloud keys ssh list -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output TEXT` | Output format (`table` or `json`) | `table` |
-| `--base-url TEXT` | API address for this command | Configured API URL |
 
 To reuse a registered key, set `KEY_ID` to the ID you copied and run [`attach`](/cli/keys-ssh#keys-ssh-attach). If you’re unsure whether a change took effect, check the list before trying again.
 
@@ -45,7 +44,6 @@ aircloud keys ssh add --file ~/.ssh/id_ed25519.pub --name laptop --service dev -
 | `--file FILE` | OpenSSH public key file | `~/.ssh/id_ed25519.pub` → `id_ecdsa.pub` → `id_rsa.pub` |
 | `--service SERVICE` | Serve or Workspace name or ID (repeatable) | No links |
 | `-o, --output TEXT` | `table` prints the key ID, `json` prints the key object | `table` |
-| `--base-url TEXT` | API address for this command | Configured API URL |
 
 A Serve or Workspace loads the new key at startup. If it’s already running, save your work and restart it before using the key. If the fingerprint is already registered, use `attach` with the existing key ID.
 
@@ -69,7 +67,6 @@ aircloud keys ssh remove "$KEY_ID"
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-y, --yes` | Skip confirmation (required without a TTY) | Off |
-| `--base-url TEXT` | API address for this command | Configured API URL |
 
 Running Serves and Workspaces may still accept the key until you restart them. The command leaves your local key files intact.
 
@@ -85,12 +82,6 @@ aircloud keys ssh attach [OPTIONS] KEY_ID SERVICE
 aircloud keys ssh attach "$KEY_ID" dev
 aircloud keys ssh list -o json
 ```
-
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url TEXT` | API address for this command | Configured API URL |
 
 If the Serve or Workspace is running, restart it to apply the change. Save your work to a persistent volume first. Stopping ends active sessions. Compute charges resume when you start it again.
 
@@ -122,12 +113,6 @@ aircloud keys ssh detach [OPTIONS] KEY_ID SERVICE
 aircloud keys ssh detach "$KEY_ID" dev
 aircloud keys ssh list -o json
 ```
-
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url TEXT` | API address for this command | Configured API URL |
 
 Check that `endpoint_ids` no longer includes the Serve or Workspace ID. If the Serve or Workspace is running, restart it to revoke access with this key.
 

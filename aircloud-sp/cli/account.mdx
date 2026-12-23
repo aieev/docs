@@ -27,7 +27,6 @@ aircloud login
 | --- | --- | --- |
 | `--device` | Sign in with a code on another device | Automatic over SSH or on Linux without a display |
 | `--with-token` | Validate and save a personal token from standard input | Off |
-| `--base-url URL` | API URL for this command | Configured API URL |
 
 To save a personal token, run the command below and paste the token at the prompt. The terminal hides the token as you enter it. The CLI rejects tokens passed as command-line arguments. Combining `--device` and `--with-token` returns exit code `2`.
 
@@ -51,12 +50,6 @@ Remove the login session or personal token saved on this computer for the select
 aircloud logout
 ```
 
-**Flags**
-
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--base-url URL` | API URL for this command | Configured API URL |
-
 - **Login session** — If the server does not confirm sign-out, the CLI deletes the local session and exits with `1`. Disconnect the device under [**CLI & tokens**](https://console.ap3.aieev.cloud/console/account/cli) > **Signed-in devices** > **Disconnect**. Running `logout` again cannot revoke the session.
 - **Personal token** — Removing the saved copy leaves the token valid until it expires or you revoke it under **CLI & tokens** > **Personal tokens**.
 
@@ -78,7 +71,6 @@ aircloud whoami -o json
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-o, --output FORMAT` | `table` or `json` | `table` in a terminal, otherwise `json` |
-| `--base-url URL` | API URL for this command | Configured API URL |
 
 The terminal summary includes names alongside IDs when available. This example shows the organization and project.
 

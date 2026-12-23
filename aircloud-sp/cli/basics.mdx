@@ -44,7 +44,6 @@ Check the command's help for supported flags.
 | Flag | Description |
 |---|---|
 | `-o`, `--output` | Select `table` or `json`. |
-| `--base-url TEXT` | Override the API URL for one command. |
 | `-y`, `--yes` | Skip confirmation. Before deleting anything, check the project and the ID of the item you plan to delete. |
 
 ## Output and pipes
@@ -72,14 +71,14 @@ aircloud config get api-base-url
 aircloud config get project
 ```
 
-The CLI checks `--base-url`, `AIRCLOUD_API_BASE_URL` and the settings file in that order. If none specifies a URL, it uses `https://api.ap3.aieev.cloud`. Choose a trusted URL because the CLI sends credentials with authenticated requests.
+The API URL is fixed to `https://api.ap3.aieev.cloud`.
 
 | Variable | Effect |
 |---|---|
 | `AIRCLOUD_TOKEN` | Overrides the saved session or token. In CI, set this variable to a personal token from your [CI secrets](/cli/guides/ci). |
 | `AIRCLOUD_PROJECT` | Overrides the project ID saved by `projects use` when you sign in with your account. A personal token works only with the project you chose when you created it. |
-| `AIRCLOUD_API_BASE_URL` | Overrides the API URL in the settings file. |
 | `AIRCLOUD_NO_MODIFY_PATH` | Set to `1` to keep the installer from editing your shell profile on macOS or Linux, or your user and session `PATH` on Windows. |
+| `AIRCLOUD_NO_UPDATE_CHECK` | Set to `1` to turn off the new-version check and notice. |
 | `AIRCLOUD_SSH_OPEN_TIMEOUT` | Maximum wait in seconds for each SSH tunnel connection attempt (default `15`). |
 | `AIRCLOUD_SSH_CONNECT_RETRIES` | SSH tunnel retries (default `3`). |
 | `AIRCLOUD_DEBUG` | Set to `1` for error details. Redact sensitive data before sharing logs. |
