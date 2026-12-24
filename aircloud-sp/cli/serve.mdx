@@ -282,6 +282,28 @@ The CLI prints the newest lines from the daily file in chronological order. Pres
 | `--raw` | Preserve log text and show filenames with `--list-files`. | Off |
 | `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
 
+### `serve metrics`
+
+Read a serve's metrics. CPU, memory, and GPU use come per replica; request counts and response times cover the whole serve. The table shows each series' latest value with the window's minimum, average, and maximum, and `-o json` includes every sample.
+
+```bash
+aircloud serve metrics web
+aircloud serve metrics web --metric gpu_util --metric gpu_memory_used --since 6h
+aircloud serve metrics web --metric http_qps --since 2d --step 10m -o json
+```
+
+See the [Get metrics API](/api-reference/endpoint/get-endpoint-metrics) for metric names and units. A read-only personal token can run this command.
+
+**Flags**
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-m, --metric NAME` | Metric to read. Repeat for several. | All metrics |
+| `--since TEXT` | How far back to read, such as `30m`, `6h`, or `2d`. | `1h` |
+| `--step TEXT` | Time between samples, such as `60s` or `5m`. | Fits the window, at least 60 seconds |
+| `-o, --output` | `table` or `json`. | `table` |
+| `--base-url TEXT` | Override the API URL for this command. | Configured API URL |
+
 ### `serve delete`
 
 <Warning>

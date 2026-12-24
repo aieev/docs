@@ -31,8 +31,8 @@
       "description": "서브와 워크스페이스를 만들고 관리해요. API에서는 둘을 모두 엔드포인트라고 불러요."
     },
     {
-      "name": "Replicas and logs",
-      "description": "엔드포인트에서 실행 중인 레플리카를 보고 로그를 읽어요."
+      "name": "Replicas, logs, and metrics",
+      "description": "엔드포인트에서 실행 중인 레플리카를 보고, 로그와 지표를 읽어요."
     },
     {
       "name": "Jobs",
@@ -2503,7 +2503,7 @@
     "/endpoints/{endpoint_id}/replicas": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "레플리카 목록 조회",
         "description": "지금 실행 중인 레플리카를 보여 줘요. 꺼진 엔드포인트면 빈 목록이 와요.\n\n**필요한 권한**: 서브 조회",
@@ -2729,7 +2729,7 @@
     "/endpoints/{endpoint_id}/logs": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "로그 파일 목록 조회",
         "description": "엔드포인트 레플리카의 로그 파일을 보여 줘요. 파일 내용은 `node_id`와 `filename`을 넘겨 `GET /endpoints/{endpoint_id}/logs/file`로 읽어요.\n\n**필요한 권한**: 서브 조회",
@@ -2901,7 +2901,7 @@
     "/endpoints/{endpoint_id}/logs/file": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "로그 파일 내용 조회",
         "description": "로그 파일에서 정한 범위의 줄을 보여 줘요. 기본으로 1–1000번째 줄을 주고, 한 번에 50,000줄까지 받을 수 있어요.\n\n이어서 읽으려면 이전 응답의 `end_line` + 1을 `start_line`으로 보내 주세요.\n\n**필요한 권한**: 서브 조회",
@@ -3105,6 +3105,387 @@
                 "description": "다시 보내기 전에 기다릴 시간(초)이에요.",
                 "schema": {
                   "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/endpoints/{endpoint_id}/metrics": {
+      "get": {
+        "tags": [
+          "Replicas, logs, and metrics"
+        ],
+        "summary": "지표 조회",
+        "description": "엔드포인트의 지표를 기간을 정해 읽어요. 레플리카별 자원 사용량(CPU, 메모리, GPU, 네트워크)과 엔드포인트가 받은 트래픽(요청 수, 응답 시간, 오류)이 있어요. 콘솔의 **메트릭** 탭에 보이는 값과 같아요.\n\n지표마다 Prometheus 범위 조회와 같은 모양의 시계열로 와요. 기간에 데이터가 없는 지표(예: GPU 인스턴스의 `npu_util`)는 `result`가 비어서 오거나 `metrics`에서 빠져요. 읽기 전에 그 이름이 있는지 확인해 주세요.\n\n| 지표 | 단위 | 내용 |\n|---|---|---|\n| `cpu_util` | % | 레플리카별 CPU 사용률이에요. 100이 코어 하나예요. |\n| `memory_used` | bytes | 레플리카별 메모리 사용량이에요. |\n| `gpu_util` | % | GPU별 사용률이에요. |\n| `gpu_memory_used` | MiB | GPU별 메모리 사용량이에요. |\n| `npu_util` | % | NPU 장치별 사용률이에요. |\n| `npu_memory_used` | MiB | NPU 장치별 메모리 사용량이에요. |\n| `network_receive_speed`, `network_send_speed` | bytes/s | 레플리카별 네트워크 수신·송신 속도예요. |\n| `network_receive_bytes`, `network_send_bytes` | bytes | 레플리카가 시작된 뒤 받고 보낸 누적량이에요. |\n| `healthy_replicas`, `healthy_actors` | 개 | 각 시점에 실행 중이던 레플리카와 그 프로세스 수예요. |\n| `http_qps` | 요청/초 | 초당 요청 수예요. |\n| `http_error_qps` | 요청/초 | 5xx로 끝난 초당 요청 수예요. |\n| `http_p90_latency` | ms | 응답 시간의 90번째 백분위수예요. |\n| `request_count` | 건 | `step`마다 들어온 요청 수예요. |\n| `request_count_total` | 건 | 누적 요청 수예요. |\n| `autoscaling_requests` | 건 | 오토스케일러가 보는 처리 중인 요청 수예요. |\n| `replica_startup_ms` | ms | 레플리카가 준비되기까지 걸린 평균 시간이에요. |\n\n**필요한 권한**: 서브 조회",
+        "operationId": "getEndpointMetrics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "엔드포인트 ID예요.",
+            "example": "3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13"
+          },
+          {
+            "name": "X-Aircloud-Project",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "proj-a1B2c3D4e5F6",
+            "description": "작업할 프로젝트 ID예요. `aircloud login`으로 받은 로그인 토큰이면 꼭 보내 주세요. 개인 토큰이면 생략해도 되고, 보낼 때는 토큰의 프로젝트와 같아야 해요."
+          },
+          {
+            "in": "query",
+            "name": "metrics",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "cpu_util",
+                  "memory_used",
+                  "gpu_util",
+                  "gpu_memory_used",
+                  "npu_util",
+                  "npu_memory_used",
+                  "network_receive_speed",
+                  "network_receive_bytes",
+                  "network_send_speed",
+                  "network_send_bytes",
+                  "healthy_replicas",
+                  "healthy_actors",
+                  "http_qps",
+                  "http_p90_latency",
+                  "http_error_qps",
+                  "request_count",
+                  "request_count_total",
+                  "autoscaling_requests",
+                  "replica_startup_ms"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true,
+            "description": "읽을 지표예요. 여러 개는 파라미터를 반복해 주세요(`metrics=gpu_util&metrics=gpu_memory_used`). 생략하면 모든 지표가 와요.",
+            "example": [
+              "gpu_util",
+              "gpu_memory_used"
+            ]
+          },
+          {
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "기간의 시작이에요. 시간대가 있는 ISO 8601 시각으로 보내 주세요. 생략하면 `end_time`의 1시간 전이에요.",
+            "example": "2026-12-24T02:00:00Z"
+          },
+          {
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "기간의 끝이에요. 시간대가 있는 ISO 8601 시각으로 보내 주세요. 생략하면 지금이에요.",
+            "example": "2026-12-24T03:00:00Z"
+          },
+          {
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "60s"
+            },
+            "description": "표본 사이의 간격이에요. Prometheus 기간 표기(`60s`, `5m`, `1h`)로 보내 주세요. 기간이 길면 간격도 늘려 주세요.",
+            "example": "60s"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "읽을 수 있었던 지표가 이름별로 와요.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointMetricsResponse"
+                },
+                "example": {
+                  "metrics": {
+                    "gpu_util": {
+                      "status": "success",
+                      "data": {
+                        "resultType": "matrix",
+                        "result": [
+                          {
+                            "metric": {
+                              "device_id": "gpu-node-01",
+                              "replica_id": "k3x9q2"
+                            },
+                            "values": [
+                              [
+                                1798077600,
+                                "41.5"
+                              ],
+                              [
+                                1798077660,
+                                "43"
+                              ],
+                              [
+                                1798077720,
+                                "38.2"
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "gpu_memory_used": {
+                      "status": "success",
+                      "data": {
+                        "resultType": "matrix",
+                        "result": [
+                          {
+                            "metric": {
+                              "device_id": "gpu-node-01",
+                              "replica_id": "k3x9q2"
+                            },
+                            "values": [
+                              [
+                                1798077600,
+                                "18342"
+                              ],
+                              [
+                                1798077660,
+                                "18342"
+                              ],
+                              [
+                                1798077720,
+                                "18350"
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "지금 상태에서 할 수 없는 요청이거나, 프로젝트를 고르지 않았어요.\n\n`code`: `BAD_REQUEST`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/bad-request",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
+                  "code": "BAD_REQUEST",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "토큰이 없거나, 잘못됐거나, 만료됐어요.\n\n`code`: `UNAUTHENTICATED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/unauthenticated",
+                  "title": "Unauthenticated",
+                  "status": 401,
+                  "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
+                  "code": "UNAUTHENTICATED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "이 프로젝트나 리소스에 접근할 수 없거나, 사용자 토큰 대신 API 키를 보냈어요.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/permission-denied",
+                  "title": "Permission Denied",
+                  "status": 403,
+                  "detail": "You are not allowed to access this project",
+                  "code": "PERMISSION_DENIED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "이 프로젝트에 해당 리소스가 없어요.\n\n`code`: `NOT_FOUND`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Endpoint 3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13 not found",
+                  "code": "NOT_FOUND",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "요청 값이 검사를 통과하지 못했어요. `errors`에 문제마다 내용이 담겨요.\n\n`code`: `VALIDATION_FAILED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/validation-failed",
+                  "title": "Validation Failed",
+                  "status": 422,
+                  "detail": "metrics.0: Input should be 'cpu_util', 'memory_used', 'gpu_util', ...",
+                  "code": "VALIDATION_FAILED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+                  "errors": [
+                    {
+                      "field": "metrics.0",
+                      "code": "enum",
+                      "message": "Input should be 'cpu_util', 'memory_used', 'gpu_util', ..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "요청이 너무 많아요. `Retry-After`에 적힌 시간(초)만큼 기다린 뒤 다시 보내 주세요.\n\n`code`: `RATE_LIMITED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/rate-limited",
+                  "title": "Rate Limited",
+                  "status": 429,
+                  "detail": "Too many requests. Slow down and retry shortly.",
+                  "code": "RATE_LIMITED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "다시 보내기 전에 기다릴 시간(초)이에요.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "내부 오류예요. `trace_id`와 함께 문의해 주세요.\n\n`code`: `INTERNAL`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/internal",
+                  "title": "Internal",
+                  "status": 500,
+                  "detail": "Internal server error",
+                  "code": "INTERNAL",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "연결된 서비스가 예상하지 못한 응답을 줬어요. 잠시 뒤 다시 시도해 주세요.\n\n`code`: `UPSTREAM_BAD_RESPONSE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-bad-response",
+                  "title": "Upstream Bad Response",
+                  "status": 502,
+                  "detail": "Upstream returned an invalid response",
+                  "code": "UPSTREAM_BAD_RESPONSE",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "연결된 서비스를 잠시 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.\n\n`code`: `UPSTREAM_UNAVAILABLE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-unavailable",
+                  "title": "Upstream Unavailable",
+                  "status": 503,
+                  "detail": "Service temporarily unavailable",
+                  "code": "UPSTREAM_UNAVAILABLE",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "연결된 서비스가 제때 응답하지 않았어요. 잠시 뒤 다시 시도해 주세요.\n\n`code`: `UPSTREAM_TIMEOUT`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-timeout",
+                  "title": "Upstream Timeout",
+                  "status": 504,
+                  "detail": "Upstream request timed out",
+                  "code": "UPSTREAM_TIMEOUT",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
@@ -8187,6 +8568,22 @@
         "type": "object",
         "description": "엔드포인트 목록의 한 페이지예요."
       },
+      "EndpointMetricsResponse": {
+        "type": "object",
+        "description": "엔드포인트의 지표예요.",
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "description": "읽을 수 있었던 지표마다 항목이 하나씩 있어요. 키는 지표 이름이에요.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricResult"
+            }
+          }
+        }
+      },
       "EndpointPatchRequest": {
         "description": "바꿀 설정이에요. 필드를 하나 이상 보내 주세요. 켜져 있는 동안에는 `auth_mode`만 바꿀 수 있고, 나머지는 정지한 뒤에 바꿀 수 있어요.",
         "properties": {
@@ -9723,6 +10120,65 @@
         ],
         "type": "object",
         "description": "요청을 보낸 사용자 정보예요."
+      },
+      "MetricResult": {
+        "type": "object",
+        "description": "기간 동안의 지표 하나예요. Prometheus 범위 조회와 같은 모양이에요.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "지표를 읽었으면 `success`예요.",
+            "example": "success"
+          },
+          "data": {
+            "type": "object",
+            "description": "시계열이에요.",
+            "properties": {
+              "resultType": {
+                "type": "string",
+                "description": "항상 `matrix`예요.",
+                "example": "matrix"
+              },
+              "result": {
+                "type": "array",
+                "description": "시계열마다 항목이 하나씩 있어요. 지표에 따라 레플리카별, GPU별, 또는 엔드포인트 전체예요. 기간에 데이터가 없으면 비어 있어요.",
+                "items": {
+                  "$ref": "#/components/schemas/MetricSeries"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MetricSeries": {
+        "type": "object",
+        "description": "지표의 시계열 하나예요.",
+        "properties": {
+          "metric": {
+            "type": "object",
+            "description": "시계열을 구분하는 라벨이에요(레플리카, GPU 등). 어떤 라벨이 오는지는 지표마다 달라요.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "description": "시간순 표본이에요. 하나가 `[시각, 값]`이고, 시각은 Unix 시간(초), 값은 문자열로 적힌 숫자예요.",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
       },
       "ProblemFieldError": {
         "type": "object",
