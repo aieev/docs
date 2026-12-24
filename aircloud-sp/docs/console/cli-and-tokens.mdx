@@ -162,6 +162,10 @@ You can create and delete tokens only while signed in to the console.
 Select **View usage** in a token's menu to see the requests made with it. Choose the last 7, 30, or 90 days.
 
 - **Changes and shell access**: Requests that change something (create, start, stop, delete) and shell access appear one by one, with the time, the IP it came from, the request, the target, and the result (OK, Refused, or Failed).
-- **Read requests**: Lists and reads of status, logs, and metrics aren't stored one by one. Each route shows its number of calls, how many were refused, and the last call. Select a route to split its calls by target, so you can see which serve, workspace, job, or volume was read.
+- **Read requests**: Lists and reads of status, logs, and metrics come in two views.
+  - **By route**: Each route shows its number of calls, how many were refused, and the last call. Select a route to split its calls by target, so you can see which serve, workspace, job, or volume was read.
+  - **Each call**: Every read of the last 7 days, one by one, with its time, the IP that sent it, the request, the target, and the result. A token keeps up to 50,000 reads a day this way. Reads past that are only added to the counts by route.
 
-Select **Export** to download the same data as a CSV file. Usage is kept for 90 days, and stays visible for that long after you delete the token.
+Select **Export** to download the changes, shell access, and read counts by route as a CSV file. To download the reads one by one, switch to **Each call** and select **Export reads**.
+
+Usage is kept for 90 days, and stays visible for that long after you delete the token. Reads kept one by one are stored for 7 days.
