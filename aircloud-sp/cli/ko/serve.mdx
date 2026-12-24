@@ -282,6 +282,28 @@ aircloud serve logs web --no-history --follow
 | `--raw` | 원본 로그를 출력하고 `--list-files`에 파일 이름을 표시해요. | 꺼짐 |
 | `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
 
+### `serve metrics`
+
+서브의 지표를 조회해요. CPU, 메모리, GPU 사용량은 레플리카마다, 요청 수와 응답 시간은 서브 전체로 나와요. 표에는 시계열마다 가장 최근 값과 기간의 최소, 평균, 최대가 나오고, `-o json`에는 모든 표본이 담겨요.
+
+```bash
+aircloud serve metrics web
+aircloud serve metrics web --metric gpu_util --metric gpu_memory_used --since 6h
+aircloud serve metrics web --metric http_qps --since 2d --step 10m -o json
+```
+
+지표 이름과 단위는 [지표 조회 API](/api-reference/ko/endpoint/get-endpoint-metrics)에서 확인해 주세요. 조회 권한만 있는 개인 토큰으로도 쓸 수 있어요.
+
+**옵션**
+
+| 옵션 | 설명 | 기본값 |
+| --- | --- | --- |
+| `-m, --metric NAME` | 읽을 지표예요. 반복할 수 있어요. | 모든 지표 |
+| `--since TEXT` | 지금부터 얼마나 앞까지 읽을지예요. `30m`, `6h`, `2d`처럼 적어요. | `1h` |
+| `--step TEXT` | 표본 사이의 간격이에요. `60s`, `5m`처럼 적어요. | 기간에 맞춰 정해요. 60초 이상 |
+| `-o, --output` | `table` 또는 `json` | `table` |
+| `--base-url TEXT` | 이 명령에 사용할 API 주소예요. | 설정된 API 주소 |
+
 ### `serve delete`
 
 <Warning>

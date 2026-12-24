@@ -725,11 +725,12 @@
                     ]
                   },
                   {
-                    "group": "Replicas and logs",
+                    "group": "Replicas, logs, and metrics",
                     "pages": [
                       "api-reference/endpoint/list-replicas",
                       "api-reference/endpoint/list-logs",
-                      "api-reference/endpoint/get-log-content"
+                      "api-reference/endpoint/get-log-content",
+                      "api-reference/endpoint/get-endpoint-metrics"
                     ]
                   },
                   {
@@ -1153,11 +1154,12 @@
                     ]
                   },
                   {
-                    "group": "레플리카와 로그",
+                    "group": "레플리카·로그·지표",
                     "pages": [
                       "api-reference/ko/endpoint/list-replicas",
                       "api-reference/ko/endpoint/list-logs",
-                      "api-reference/ko/endpoint/get-log-content"
+                      "api-reference/ko/endpoint/get-log-content",
+                      "api-reference/ko/endpoint/get-endpoint-metrics"
                     ]
                   },
                   {

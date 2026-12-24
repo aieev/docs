@@ -103,7 +103,7 @@ Give each token only what it needs, so a leaked token can do little harm. You ca
 | Permissions | What the token can do |
 |---|---|
 | **Same as mine** | Everything you can do in this project. |
-| **Read only** | View status, logs, and cost. It can't create, stop, or delete anything. |
+| **Read only** | View status, logs, metrics, and cost. It can't create, stop, or delete anything. |
 | **Choose** | Set **Serve**, **Job**, and **Storage** each to None, Read, or Read & edit, and turn **Manage keys** and **View costs** on separately. |
 
 **Shell access (SSH, exec)** is a separate item you can turn on only when **Serve** is set to Read & edit. Without it, the token can start and stop serves and workspaces but can't get inside a container to run commands.
@@ -162,6 +162,10 @@ You can create and delete tokens only while signed in to the console.
 Select **View usage** in a token's menu to see the requests made with it. Choose the last 7, 30, or 90 days.
 
 - **Changes and shell access**: Requests that change something (create, start, stop, delete) and shell access appear one by one, with the time, the IP it came from, the request, the target, and the result (OK, Refused, or Failed).
-- **Read requests**: Lists and status checks aren't stored one by one. Each route shows its number of calls, how many were refused, and the last call.
+- **Read requests**: Lists and reads of status, logs, and metrics come in two views.
+  - **By route**: Each route shows its number of calls, how many were refused, and the last call. Select a route to split its calls by target, so you can see which serve, workspace, job, or volume was read.
+  - **Each call**: Every read of the last 7 days, one by one, with its time, the IP that sent it, the request, the target, and the result. A token keeps up to 50,000 reads a day this way. Reads past that are only added to the counts by route.
 
-Select **Export** to download the same data as a CSV file. Usage is kept for 90 days, and stays visible for that long after you delete the token.
+Select **Export** to download the changes, shell access, and read counts by route as a CSV file. To download the reads one by one, switch to **Each call** and select **Export reads**.
+
+Usage is kept for 90 days, and stays visible for that long after you delete the token. Reads kept one by one are stored for 7 days.
