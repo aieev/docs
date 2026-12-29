@@ -139,6 +139,7 @@ If you suspect a host key has leaked, you can reissue it with the management API
 | "This key is already registered in this project." | The same public key is already registered. | Use **Edit key** on the registered key and add the target under **Inject into**. |
 | "This template doesn't support SSH." | The template you chose doesn't include SSH. | Create a new one from a template with the **SSH access** badge. |
 | `403 USER_TOKEN_REQUIRED` | You tried to connect with an API key. The SSH tunnel doesn't accept API keys. | Sign in with `aircloud login` or use a personal token. |
+| `403 PERMISSION_DENIED` when connecting with a personal token | The token's permissions don't include shell access, or this container isn't one of the token's targets. | Create a new personal token with shell access on and this container among its targets, or sign in with `aircloud login`. |
 | `Host key verification failed.` | The host key was reissued and your computer still has the old one. | Run `aircloud ssh-config <endpoint_id> --install` again. |
 | The **VS Code desktop** button doesn't connect | `~/.ssh/config` has no entry, or the alias differs. | Run the `aircloud ssh-config … --install --alias …` command from the overview as is. |
 

@@ -12,7 +12,7 @@ With the AirCloud API, you can do from scripts and CI what you do in the console
 |---|---|
 | Authentication | Check your token and find the projects you can use. |
 | Endpoints | Create, start, stop and configure serves and workspaces. |
-| Replicas and logs | See running replicas and read their logs. |
+| Replicas, logs, and metrics | See running replicas, read their logs, and read metrics. |
 | Jobs | Create and cancel jobs, and check their runs, logs and costs. |
 | Usage | See what the project's jobs cost over a period. |
 | Volumes | Create and grow volumes, and upload and download files. |
@@ -41,7 +41,7 @@ There are two kinds of user token.
 
 | Token | Where to get it | Scope | Lifetime |
 |---|---|---|---|
-| Personal token (`acpat_…`) | In the console, **Account** › **CLI & tokens** › **Create token** | The one project you choose when you create it, with the same permissions as your account there. | 30 days |
+| Personal token (`acpat_…`) | In the console, **Account** › **CLI & tokens** › **Create token** | The one project you choose when you create it. Its permissions match your account, or are narrower if you choose so. | The period you choose when you create it (7 days to 1 year, 30 days by default) |
 | Login token | `aircloud login` | Every project you belong to. You pick the project on each request. | The CLI refreshes it for you. |
 
 For curl, scripts and CI, a personal token is the easiest choice. You can see a personal token only right after you create it, so store it somewhere safe right away.
@@ -167,6 +167,7 @@ These are the errors you'll see most.
 | 402 | `INSUFFICIENT_BALANCE` | The organization's credit balance is not enough. |
 | 403 | `USER_TOKEN_REQUIRED` | You sent an API key instead of a user token. |
 | 403 | `PERMISSION_DENIED` | You don't have access to this project or resource. |
+| 403 | `TOKEN_SCOPE` | The request is outside the permissions or targets chosen when the personal token was created. |
 | 404 | `NOT_FOUND` | The resource doesn't exist in this project. |
 | 409 | `QUOTA_EXCEEDED` | The replica count is over your quota. |
 | 422 | `VALIDATION_FAILED` | Request values are not in the right form. |

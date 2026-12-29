@@ -29,8 +29,8 @@ The management API (`https://api.ap3.aieev.cloud/external/api/v1`) and the `airc
 |---|---|---|
 | How to get it | Run `aircloud login` in a terminal and sign in in the browser | **CLI & tokens** › **Create token** in the console account menu |
 | Projects it works in | Every project you belong to. You pick one per request. | The one project you chose when creating it |
-| Permissions | Same as your account | Same as your account, within that project |
-| Expiry | The CLI refreshes it for you | 30 days after creation |
+| Permissions | Same as your account | Same as your account within that project, or narrower if you choose so |
+| Expiry | The CLI refreshes it for you | After the period you choose at creation (7 days to 1 year, 30 days by default) |
 | Best for | Using the CLI on your computer | Scripts and CI |
 
 ### Use a sign-in token
@@ -52,14 +52,17 @@ When you call the management API directly, choose the project with the `X-Airclo
     In the console account menu, go to **CLI & tokens** and select **Create token**.
   </Step>
   <Step title="Name it and choose a project">
-    Enter a token name and choose the project the token will work in. The dialog shows the expiry date.
+    Enter a token name and choose the project the token will work in.
+  </Step>
+  <Step title="Set its lifetime and permissions">
+    Choose **Valid for** to see the expiry date. For **Permissions**, choose Same as mine, Read only, or Choose. Read only is enough for a script that only checks status.
   </Step>
   <Step title="Copy the token">
     The token is shown only once, right after you create it. Copy it right away and keep it somewhere safe.
   </Step>
 </Steps>
 
-You can create and delete personal tokens only while signed in to the console. Each person can have up to 20 tokens. Manage your tokens and signed-in devices in [CLI and tokens](/docs/console/cli-and-tokens).
+You can create and delete personal tokens only while signed in to the console. Each person can have up to 20 tokens. [CLI and tokens](/docs/console/cli-and-tokens) explains how to narrow a token's permissions and targets, and how to see each token's usage.
 
 ### Use a personal token
 

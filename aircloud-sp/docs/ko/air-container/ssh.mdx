@@ -139,6 +139,7 @@ AirCloud는 워크스페이스와 서브마다 SSH 호스트 키를 따로 만�
 | 「이 프로젝트에 이미 등록된 키예요.」 | 같은 공개 키가 이미 등록돼 있어요. | 등록된 키의 **키 수정**에서 **키를 넣을 대상**에 대상을 추가해 주세요. |
 | 「이 템플릿은 SSH 접속을 지원하지 않아요.」 | 고른 템플릿에 SSH가 없어요. | **SSH 접속 지원**이 붙은 템플릿으로 새로 만들어 주세요. |
 | `403 USER_TOKEN_REQUIRED` | API 키로 접속하려 했어요. SSH 터널은 API 키를 받지 않아요. | `aircloud login`으로 로그인하거나 개인 토큰을 써 주세요. |
+| 개인 토큰으로 접속하면 `403 PERMISSION_DENIED` | 토큰의 권한에 셸 접속이 없거나, 토큰의 대상에 이 컨테이너가 없어요. | 셸 접속을 켜고 이 컨테이너를 대상에 넣은 개인 토큰을 새로 만들거나, `aircloud login`으로 로그인해 주세요. |
 | `Host key verification failed.` | 호스트 키를 재발급한 뒤 내 컴퓨터에 옛 키가 남아 있어요. | `aircloud ssh-config <endpoint_id> --install`을 다시 실행해 주세요. |
 | **VS Code 데스크톱** 버튼을 눌러도 연결되지 않아요 | `~/.ssh/config`에 설정이 없거나 별칭이 달라요. | 개요에 있는 `aircloud ssh-config … --install --alias …` 명령을 그대로 실행해 주세요. |
 

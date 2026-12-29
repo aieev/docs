@@ -31,8 +31,8 @@
       "description": "Create and manage serves and workspaces. The API calls both of them endpoints."
     },
     {
-      "name": "Replicas and logs",
-      "description": "See the running replicas of an endpoint and read their logs."
+      "name": "Replicas, logs, and metrics",
+      "description": "See an endpoint's running replicas, read their logs, and read its metrics."
     },
     {
       "name": "Jobs",
@@ -2503,7 +2503,7 @@
     "/endpoints/{endpoint_id}/replicas": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "List replicas",
         "description": "Lists the replicas running now. A stopped endpoint returns an empty list.\n\n**Required permission**: Serve (Read)",
@@ -2729,7 +2729,7 @@
     "/endpoints/{endpoint_id}/logs": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "List log files",
         "description": "Lists the log files of the endpoint's replicas. Read a file with `GET /endpoints/{endpoint_id}/logs/file`, passing its `node_id` and `filename`.\n\n**Required permission**: Serve (Read)",
@@ -2901,7 +2901,7 @@
     "/endpoints/{endpoint_id}/logs/file": {
       "get": {
         "tags": [
-          "Replicas and logs"
+          "Replicas, logs, and metrics"
         ],
         "summary": "Get log file content",
         "description": "Returns a range of lines from a log file. By default it returns lines 1–1000; one call can return up to 50,000 lines.\n\nTo read further, send `start_line` as the previous `end_line` + 1.\n\n**Required permission**: Serve (Read)",
@@ -3105,6 +3105,387 @@
                 "description": "Seconds to wait before retrying.",
                 "schema": {
                   "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/endpoints/{endpoint_id}/metrics": {
+      "get": {
+        "tags": [
+          "Replicas, logs, and metrics"
+        ],
+        "summary": "Get metrics",
+        "description": "Returns an endpoint's metrics over a time window: resource use per replica (CPU, memory, GPU, network) and the endpoint's traffic (requests, latency, errors). These are the numbers behind the console's **Metrics** tab.\n\nEach metric comes back as time series in the Prometheus range-query format. A metric with no data in the window (for example `npu_util` on a GPU instance) comes back with an empty `result` or is left out of `metrics`, so check that a name is there before you read it.\n\n| Metric | Unit | What it is |\n|---|---|---|\n| `cpu_util` | % | CPU use per replica. 100 is one full core. |\n| `memory_used` | bytes | Memory in use per replica. |\n| `gpu_util` | % | GPU utilization per GPU. |\n| `gpu_memory_used` | MiB | GPU memory in use per GPU. |\n| `npu_util` | % | NPU utilization per device. |\n| `npu_memory_used` | MiB | NPU memory in use per device. |\n| `network_receive_speed`, `network_send_speed` | bytes/s | Network traffic per replica. |\n| `network_receive_bytes`, `network_send_bytes` | bytes | Total received and sent since the replica started. |\n| `healthy_replicas`, `healthy_actors` | count | Replicas, and their processes, running at each point. |\n| `http_qps` | requests/s | Requests per second. |\n| `http_error_qps` | requests/s | Requests per second answered with a 5xx status. |\n| `http_p90_latency` | ms | 90th-percentile response time. |\n| `request_count` | count | Requests in each `step`. |\n| `request_count_total` | count | Running total of requests. |\n| `autoscaling_requests` | count | Requests in flight, as the autoscaler sees them. |\n| `replica_startup_ms` | ms | Average time a replica took to become ready. |\n\n**Required permission**: Serve (Read)",
+        "operationId": "getEndpointMetrics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Endpoint ID.",
+            "example": "3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13"
+          },
+          {
+            "name": "X-Aircloud-Project",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "proj-a1B2c3D4e5F6",
+            "description": "ID of the project to work in. Required with a login token from `aircloud login`. Leave it out with a personal token; if you send it, it must match the token's project."
+          },
+          {
+            "in": "query",
+            "name": "metrics",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "cpu_util",
+                  "memory_used",
+                  "gpu_util",
+                  "gpu_memory_used",
+                  "npu_util",
+                  "npu_memory_used",
+                  "network_receive_speed",
+                  "network_receive_bytes",
+                  "network_send_speed",
+                  "network_send_bytes",
+                  "healthy_replicas",
+                  "healthy_actors",
+                  "http_qps",
+                  "http_p90_latency",
+                  "http_error_qps",
+                  "request_count",
+                  "request_count_total",
+                  "autoscaling_requests",
+                  "replica_startup_ms"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true,
+            "description": "Metric to read. Repeat the parameter for several (`metrics=gpu_util&metrics=gpu_memory_used`). Leave it out to get every metric.",
+            "example": [
+              "gpu_util",
+              "gpu_memory_used"
+            ]
+          },
+          {
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Start of the window, as an ISO 8601 time with a timezone. Defaults to one hour before `end_time`.",
+            "example": "2026-12-24T02:00:00Z"
+          },
+          {
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "End of the window, as an ISO 8601 time with a timezone. Defaults to now.",
+            "example": "2026-12-24T03:00:00Z"
+          },
+          {
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "60s"
+            },
+            "description": "Time between samples, as a Prometheus duration (`60s`, `5m`, `1h`). Use a longer step for a longer window.",
+            "example": "60s"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The metrics that could be read, by name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointMetricsResponse"
+                },
+                "example": {
+                  "metrics": {
+                    "gpu_util": {
+                      "status": "success",
+                      "data": {
+                        "resultType": "matrix",
+                        "result": [
+                          {
+                            "metric": {
+                              "device_id": "gpu-node-01",
+                              "replica_id": "k3x9q2"
+                            },
+                            "values": [
+                              [
+                                1798077600,
+                                "41.5"
+                              ],
+                              [
+                                1798077660,
+                                "43"
+                              ],
+                              [
+                                1798077720,
+                                "38.2"
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "gpu_memory_used": {
+                      "status": "success",
+                      "data": {
+                        "resultType": "matrix",
+                        "result": [
+                          {
+                            "metric": {
+                              "device_id": "gpu-node-01",
+                              "replica_id": "k3x9q2"
+                            },
+                            "values": [
+                              [
+                                1798077600,
+                                "18342"
+                              ],
+                              [
+                                1798077660,
+                                "18342"
+                              ],
+                              [
+                                1798077720,
+                                "18350"
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be done in the current state, or no project is selected.\n\n`code`: `BAD_REQUEST`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/bad-request",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
+                  "code": "BAD_REQUEST",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, invalid, or expired.\n\n`code`: `UNAUTHENTICATED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/unauthenticated",
+                  "title": "Unauthenticated",
+                  "status": 401,
+                  "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
+                  "code": "UNAUTHENTICATED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/permission-denied",
+                  "title": "Permission Denied",
+                  "status": 403,
+                  "detail": "You are not allowed to access this project",
+                  "code": "PERMISSION_DENIED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource doesn't exist in this project.\n\n`code`: `NOT_FOUND`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Endpoint 3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13 not found",
+                  "code": "NOT_FOUND",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request didn't pass validation. `errors` lists each problem.\n\n`code`: `VALIDATION_FAILED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/validation-failed",
+                  "title": "Validation Failed",
+                  "status": 422,
+                  "detail": "metrics.0: Input should be 'cpu_util', 'memory_used', 'gpu_util', ...",
+                  "code": "VALIDATION_FAILED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+                  "errors": [
+                    {
+                      "field": "metrics.0",
+                      "code": "enum",
+                      "message": "Input should be 'cpu_util', 'memory_used', 'gpu_util', ..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`, then retry.\n\n`code`: `RATE_LIMITED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/rate-limited",
+                  "title": "Rate Limited",
+                  "status": 429,
+                  "detail": "Too many requests. Slow down and retry shortly.",
+                  "code": "RATE_LIMITED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error. Contact support with the `trace_id`.\n\n`code`: `INTERNAL`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/internal",
+                  "title": "Internal",
+                  "status": 500,
+                  "detail": "Internal server error",
+                  "code": "INTERNAL",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A connected service returned an unexpected response. Try again shortly.\n\n`code`: `UPSTREAM_BAD_RESPONSE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-bad-response",
+                  "title": "Upstream Bad Response",
+                  "status": 502,
+                  "detail": "Upstream returned an invalid response",
+                  "code": "UPSTREAM_BAD_RESPONSE",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A connected service is temporarily unavailable. Try again shortly.\n\n`code`: `UPSTREAM_UNAVAILABLE`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-unavailable",
+                  "title": "Upstream Unavailable",
+                  "status": 503,
+                  "detail": "Service temporarily unavailable",
+                  "code": "UPSTREAM_UNAVAILABLE",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "A connected service didn't respond in time. Try again shortly.\n\n`code`: `UPSTREAM_TIMEOUT`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/upstream-timeout",
+                  "title": "Upstream Timeout",
+                  "status": 504,
+                  "detail": "Upstream request timed out",
+                  "code": "UPSTREAM_TIMEOUT",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/metrics",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
@@ -8187,6 +8568,22 @@
         "type": "object",
         "description": "A page of endpoints."
       },
+      "EndpointMetricsResponse": {
+        "type": "object",
+        "description": "Metrics of an endpoint.",
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "description": "One entry per metric that could be read. The key is the metric name.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricResult"
+            }
+          }
+        }
+      },
       "EndpointPatchRequest": {
         "description": "Settings to change. Send at least one field. While the endpoint is on, only `auth_mode` can change; stop it to change the rest.",
         "properties": {
@@ -9723,6 +10120,65 @@
         ],
         "type": "object",
         "description": "Who sent the request."
+      },
+      "MetricResult": {
+        "type": "object",
+        "description": "One metric over the window, in the Prometheus range-query format.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "`success` when the metric was read.",
+            "example": "success"
+          },
+          "data": {
+            "type": "object",
+            "description": "The time series.",
+            "properties": {
+              "resultType": {
+                "type": "string",
+                "description": "Always `matrix`.",
+                "example": "matrix"
+              },
+              "result": {
+                "type": "array",
+                "description": "One entry per series: a replica, a GPU, or the whole endpoint, depending on the metric. Empty when there is no data in the window.",
+                "items": {
+                  "$ref": "#/components/schemas/MetricSeries"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MetricSeries": {
+        "type": "object",
+        "description": "One time series of a metric.",
+        "properties": {
+          "metric": {
+            "type": "object",
+            "description": "Labels that tell the series apart, such as the replica or the GPU. Which labels appear depends on the metric.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "description": "Samples in time order. Each is `[time, value]`: the time is Unix seconds and the value is a number written as a string.",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
       },
       "ProblemFieldError": {
         "type": "object",

@@ -59,7 +59,7 @@ Here are answers to questions people often ask while using AirCloud. If you can'
   </Accordion>
 
   <Accordion title="My personal token stopped working">
-    Personal tokens expire 30 days after you create them. They work only in the project they were created for, so using one in another project returns 403 `PERMISSION_DENIED`. [Create a new token](/docs/console/cli-and-tokens).
+    Personal tokens expire after the period you chose when creating them (30 days by default). They work only in the project they were created for, so using one in another project returns 403 `PERMISSION_DENIED`. If you get 403 `TOKEN_SCOPE`, the request is outside the permissions or targets you chose for the token. Check the token's expiry and permissions in [CLI and tokens](/docs/console/cli-and-tokens), and create a new token if you need to.
   </Accordion>
 </AccordionGroup>
 
