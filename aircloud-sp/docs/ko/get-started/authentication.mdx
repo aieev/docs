@@ -11,7 +11,7 @@ AirCloud는 하는 일마다 쓰는 자격 증명이 달라요. 이 페이지를
 |---|---|---|
 | 콘솔 쓰기 | 콘솔 로그인(이메일, GitHub, Google) | [콘솔](https://console.ap3.aieev.cloud/ko/console) 가입 |
 | CLI, 관리 API로 서브와 작업 다루기 | 사용자 토큰: 로그인 토큰 또는 개인 토큰(`acpat_…`) | `aircloud login`, 또는 계정 메뉴의 **CLI와 토큰** |
-| 서브, 워크스페이스 호출하기 | API 키(`sk-…`) | 프로젝트의 **키** › **API 키** |
+| 서브, 워크스페이스, Air API 호출하기 | API 키(`sk-…`) | 프로젝트의 **키** › **API 키** |
 
 <Warning>
 API 키로는 관리 API와 CLI를 쓸 수 없어요. API 키를 보내면 `403 USER_TOKEN_REQUIRED`로 거절돼요. 서브나 작업을 스크립트로 다루려면 사용자 토큰을 써 주세요.
@@ -80,11 +80,11 @@ curl https://api.ap3.aieev.cloud/external/api/v1/me \
   -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
 ```
 
-사용자 토큰 하나로 보낼 수 있는 요청은 초당 10개, 분당 600개예요. 넘으면 `429 RATE_LIMITED`가 돌아와요. 관리 API 전체는 [API 레퍼런스](/api-reference/ko/introduction)에 있어요.
+한 사람이 보낼 수 있는 요청은 초당 10개, 분당 600개예요. 토큰을 여러 개 써도 합쳐서 세요. 넘으면 `429 RATE_LIMITED`가 돌아와요. 관리 API 전체는 [API 레퍼런스](/api-reference/ko/introduction)에 있어요.
 
 ## API 키
 
-API 키는 배포한 서브와 워크스페이스를 **호출할 때** 써요. 키마다 호출할 수 있는 대상을 골라야 하고, 고르지 않은 대상은 그 키로 부를 수 없어요.
+API 키는 배포한 서브와 워크스페이스, Air API 모델을 **호출할 때** 써요. 서브와 워크스페이스는 키마다 호출할 대상을 골라야 하고, 고르지 않은 대상은 그 키로 부를 수 없어요. Air API 모델은 대상으로 고르지 않아도 호출할 수 있어요.
 
 ### API 키 만들기
 
@@ -93,7 +93,7 @@ API 키는 배포한 서브와 워크스페이스를 **호출할 때** 써요. �
     프로젝트 메뉴의 **키**에서 **API 키** 탭을 열고 **시크릿 키 생성**을 눌러 주세요.
   </Step>
   <Step title="이름과 접근 대상 고르기">
-    어디에 쓰는 키인지 알 수 있게 이름을 붙이고, **접근 대상**에서 이 키로 호출할 서브와 들어갈 워크스페이스를 골라 주세요. 아무것도 고르지 않으면 이 키로는 어디에도 들어갈 수 없어요. 접근 대상은 나중에 수정할 수 있어요.
+    어디에 쓰는 키인지 알 수 있게 이름을 붙이고, **접근 대상**에서 이 키로 호출할 서브와 들어갈 워크스페이스를 골라 주세요. 아무것도 고르지 않으면 이 키로는 어느 서브와 워크스페이스에도 들어갈 수 없어요. 접근 대상은 나중에 수정할 수 있어요.
   </Step>
   <Step title="키 복사하기">
     시크릿 키는 만든 직후 한 번만 보여요. 잃어버리면 새 키를 만들어야 해요.
@@ -127,8 +127,10 @@ curl https://api.ap3.aieev.cloud/endpoints/<alias>/v1/models \
 | `403` This personal token only works in the project it was created for | 개인 토큰을 만든 프로젝트가 아닌 다른 프로젝트를 골랐어요. | 그 프로젝트에서 만든 개인 토큰을 써 주세요. |
 | `400` Select a project with the X-Aircloud-Project header | 로그인 토큰으로 부르면서 프로젝트를 고르지 않았어요. | `X-Aircloud-Project` 헤더를 붙이거나 `aircloud projects use <project_id>`를 실행해 주세요. |
 | `429 RATE_LIMITED` | 짧은 시간에 요청을 너무 많이 보냈어요. | 잠시 뒤 다시 보내 주세요. |
-| `401 invalid_api_key` (서브 호출) | 비공개 서브를 키 없이 불렀거나 키가 틀렸어요. | 프로젝트의 API 키를 붙여 주세요. |
-| `403 API_KEY_ENDPOINT_NOT_ALLOWED` (서브 호출) | 키의 접근 대상에 그 서브가 없어요. | **키** › **API 키**에서 키를 수정해 접근 대상에 서브를 추가해 주세요. |
+| `401 invalid_api_key` 또는 `401 UNAUTHENTICATED` (서브 호출) | 비공개 서브를 키 없이 불렀거나 키가 틀렸어요. | 프로젝트의 API 키를 붙여 주세요. |
+| `403 insufficient_permissions` 또는 `403 API_KEY_ENDPOINT_NOT_ALLOWED` (서브 호출) | 키의 접근 대상에 그 서브가 없어요. | **키** › **API 키**에서 키를 수정해 접근 대상에 서브를 추가해 주세요. |
+
+서브를 부를 때 `/v1/chat/completions` 같은 OpenAI 호환 경로는 `invalid_api_key`와 `insufficient_permissions`로, 그 밖의 경로는 `UNAUTHENTICATED`와 `API_KEY_ENDPOINT_NOT_ALLOWED`로 응답해요.
 
 전체 오류 코드는 [오류 코드](/docs/ko/reference/error-codes)에서 볼 수 있어요.
 

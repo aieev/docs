@@ -25,9 +25,9 @@ A job is a run that produces a result, like model training or data processing. I
     pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
     ```
 
-    Once you enter an image, the console reads details such as its size, platforms, and default command and shows them in a card. If there's no linux/amd64 image, you see a warning.
+    After you enter the image, click **Look up**. The console reads details such as its size, platforms, and default command and shows them in a card. If there's no linux/amd64 image, you see a warning.
 
-    For a private image, click **Private image? Add credentials** and enter the registry and credentials. You can use Docker Hub, AWS Elastic Container Registry (ECR), GitHub Container Registry, and GCP Artifact Registry. ECR and GCP Artifact Registry also need a region.
+    For a private image, click **Private image? Add credentials** and enter the registry username and password (token). These fields open by themselves when the lookup finds that the image is private. The registry is read from the image address. You can use Docker Hub, AWS Elastic Container Registry (ECR), GitHub Container Registry, and GCP Artifact Registry.
 
     In **Command**, enter what to run inside the container. You can write several lines, and the command runs in a shell (`/bin/sh -c`).
 
@@ -61,7 +61,7 @@ A job is a run that produces a result, like model training or data processing. I
 
 ## Check the result
 
-Once the job is created, you can follow it on the job detail page. The status usually moves through **Queued** → **Waiting for resources** → **Starting** → **Running**, and ends as **Succeeded** or **Failed** when the command finishes.
+Once the job is created, you can follow it on the job detail page. The status usually moves through **Preparing** → **Waiting for GPU** → **Preparing** → **Running**, and ends as **Succeeded** or **Failed** when the command finishes.
 
 For what each status means, how to read logs and metrics, and what to do when a run fails, see [Check runs](/docs/air-container/jobs/runs).
 
@@ -84,7 +84,7 @@ To run code on the volume with a relative path like `python train.py`, set **Wor
 
 ## Pricing
 
-- Jobs are **billed in 10-minute units (10 minutes minimum)**. Billing stops when the command finishes.
+- Usage is counted in **10-minute blocks on the clock**. Any block a job runs in, even briefly, is charged in full. Billing stops when the command finishes.
 - Waiting for a GPU isn't charged, and neither is a run that fails because no GPU freed up within 15 minutes.
 - Retried runs are billed too.
 
@@ -113,13 +113,14 @@ A job made from a release differs in these ways:
 
 - `/workspace` is a copy of the release, so changed files are gone when the job ends. Write anything you want to keep to `/data/runs`.
 - It runs as soon as it's created. You can't set retries, tags, or a working directory.
+- If you enter values under **Run several**, one job is created for every combination of values (up to 20 at once). Each value is passed as an environment variable with the same name, and every job is billed.
 - If you leave the name empty, it's named `<release name>-job`.
 
 ## Create with the CLI or API
 
 You can also create the same job from a terminal or from code.
 
-- In the job form, click **View API request** to see a request body with your current settings. Send this body to `POST /external/api/v1/jobs` with a personal token to create the same job. See the [API reference](/api-reference/introduction) for details.
+- In the job form, click **View API request** to see a request body with your current settings. Send this body to `POST /external/api/v1/jobs` with a personal token to create the same job and run it right away. **Create without running** is available only in the console. See the [API reference](/api-reference/introduction) for details.
 - With the CLI, use `aircloud jobs submit`.
 
 ```bash
@@ -127,7 +128,7 @@ aircloud jobs submit \
   --name resnet-baseline \
   --instance-type "<GPU name>" \
   --image pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime \
-  --follow \
+  --wait --follow \
   -- python train.py --epochs 10
 ```
 

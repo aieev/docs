@@ -65,7 +65,7 @@ The Settings tab has five sections.
 - **Replicas**: click **Change in Scaling tab** and change it in [Replicas and scaling](/docs/air-container/serve/scaling).
 
 <Warning>
-If this is the last serve using the volume, turning off the persistent volume or switching to another volume deletes the current volume's data too. To keep the data, download the [volume files](/docs/storage/files) first.
+Turning off the persistent volume or switching to another volume only disconnects it from this serve. The current volume and its data stay. If you no longer need them, [delete the volume](/docs/storage/volumes#delete-a-volume) separately.
 </Warning>
 
 ### Network & access
@@ -77,7 +77,7 @@ Changes here apply right away without a restart. See [Call a serve](/docs/air-co
 
 ## Start and stop a serve
 
-Use **Start**, **Stop**, and **Restart** on the serve's row in the list or at the top of the detail page.
+Click **Start** or **Stop** on the serve's row in the list, or **Start Serve** or **Stop Serve** at the top of the detail page. **Restart** appears only when something is wrong with the serve, such as **Deployment failed** or **Unhealthy**. To bring up a healthy running serve again, stop it and then start it.
 
 | Action | What it does |
 |---|---|
@@ -85,9 +85,9 @@ Use **Start**, **Stop**, and **Restart** on the serve's row in the list or at th
 | **Stop** | Takes down all replicas. It can't take requests while stopped, and billing stops. |
 | **Restart** | Takes down all replicas and starts them again with the current settings. If it can't start, it stays stopped. |
 
-- Prepaid organizations need at least 100 C to start a serve. Otherwise, the "Not enough credits" dialog appears.
+- Prepaid organizations need at least 100 C to start a serve from the console. Otherwise, the "Not enough credits" dialog appears. With the API or CLI, a balance above 0 C is enough. A serve that runs only on machines you rent can start at any balance.
 - If the organization's balance runs out while the serve is running, the serve stops automatically.
-- If the organization's GPU limit isn't enough, the "Not Enough Available Replicas" dialog appears. See [When the GPU limit isn't enough](/docs/air-container/serve/scaling#when-the-gpu-limit-isnt-enough).
+- If the organization's GPU limit isn't enough, a dialog shows how many replicas you can start or lets you request a higher limit. See [When the GPU limit is too low](/docs/air-container/serve/scaling#when-the-gpu-limit-is-too-low).
 
 ## Duplicate a serve
 
@@ -98,14 +98,16 @@ Duplicate a serve to make another one with the same settings, or to move it to a
     On the serve detail page, click **More** and select **Duplicate**. You can also click **Create** in the serve list, select **New from existing**, and pick the source serve.
   </Step>
   <Step title="Set what to change">
-    Set the GPU, name, endpoint, environment variables, and volume. The GPU can't be changed after creation, so set it here. The image and replica settings are copied from the source as is.
+    Set the name, GPU, cloud type, CPU tier, GPU auto-upgrade, endpoint, environment variables, and volume. The GPU, cloud type, and CPU tier can't be changed after creation, so set them here. The image and replica settings are copied from the source as is.
   </Step>
   <Step title="Duplicate">
     Click **Clone** to create a new serve in the stopped state. Check it, then start it.
   </Step>
 </Steps>
 
-Serves made from a template can't be duplicated.
+Serves made from a template you open in a browser, such as ComfyUI, can't be duplicated.
+
+For a serve made from a workspace release, **More** has **Redeploy from another release** instead of **Duplicate**. Redeploying deletes the current `/workspace` copy along with any files the serve wrote there, so move the files you want to keep first.
 
 ## Save as a template
 

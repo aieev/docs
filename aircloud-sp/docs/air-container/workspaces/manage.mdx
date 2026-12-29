@@ -11,12 +11,12 @@ Use the buttons at the top of the workspace page.
 
 | Button | What it does | `/workspace` |
 |---|---|---|
-| **Start workspace** | Gets a machine and brings up the container. You need at least 100 C. | Attached as it was |
+| **Start workspace** | Gets a machine and brings up the container. Prepaid organizations need at least 100 C. | Attached as it was |
 | **Stop workspace** | Stops the container and the GPU charges. Open notebooks and terminals disconnect. | Kept |
 | **Restart workspace** | Stops and starts again with the current settings. Appears when something is wrong. Unsaved notebook changes are lost. | Kept |
 
 <Warning>
-Files outside a volume (`/tmp`, the home folder, and so on) are on the container disk and are lost when it stops. If some files exist only on the container disk, you get a warning when you stop. Move files you need to `/workspace` or an attached volume first. To stop anyway, select **Stop anyway**.
+Files outside a volume (`/tmp`, the home folder, and so on) are on the container disk and are lost when it stops. The warning when you stop appears only if these files add up to 50 MB or more. Smaller or just-created files can be lost without a warning. Move files you need to `/workspace` or an attached volume first. To stop despite the warning, select **Stop anyway**.
 </Warning>
 
 ### It doesn't stop by itself
@@ -58,12 +58,12 @@ Make changes on the **Settings** tab and save with the bar at the bottom. The sa
 
 | Workspace state | When changes apply |
 |---|---|
-| Running | Name and tags change right away. Anything else restarts the workspace, so open notebooks and terminals disconnect. |
+| Running | Name, tags, extra ports, and the IP allowlist change right away. Anything else restarts the workspace, so open notebooks and terminals disconnect. |
 | Stopped | Name and tags apply right away; everything else applies the next time it starts. |
 
 - You can't change the GPU after the workspace is created. If you need a different GPU, create a new workspace.
 - Values set by the template show "Set by the workspace template, so it can't be changed." and can't be changed.
-- You can change the volume after you stop the workspace.
+- The volume is set by the template, so you can't swap it or attach more. You can still grow it with **Increase size**, even while the workspace is running.
 
 ## Delete a workspace
 
@@ -83,6 +83,6 @@ Releases made from this workspace stay after you delete it.
 
 ## Check charges
 
-A workspace is billed at the GPU's hourly price while it runs. The overview shows **This run so far** while it's running, and the **Last run** cost while it's off. Volumes are billed separately, even while it's off.
+A workspace is billed at the GPU's hourly price while it runs. Usage is counted in 10-minute blocks on the clock. Any block it runs in, even briefly, is charged in full. The overview shows **This run so far** while it's running, and the **Last run** cost while it's off. Volumes are billed separately, even while it's off.
 
 See [Usage](/docs/console/usage) for your organization's total usage and [GPUs and pricing](/docs/reference/gpu-and-pricing) for prices per GPU.

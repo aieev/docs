@@ -12,7 +12,7 @@ icon: "terminal"
 aircloud ssh [OPTIONS] SERVICE [COMMAND]...
 ```
 
-<span id="접속하기-전에" />`SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요.
+<span id="접속하기-전에" />`SERVICE`에 실행 중인 서브나 워크스페이스의 ID 또는 이름을 입력해 주세요. 프로젝트의 **서브** 권한이 **조회·편집**이어야 해요. [권한을 직접 고른 개인 토큰](/docs/ko/console/cli-and-tokens#토큰이-할-수-있는-일-좁히기)이라면 **셸 접속(SSH·exec)** 항목도 켜져 있어야 해요.
 
 접속 전에 [공개 키를 연결해 주세요](/cli/ko/keys-ssh#keys-ssh-attach). 실행 중인 서브나 워크스페이스에 키를 연결했다면 작업 내용을 영구 볼륨에 저장한 뒤 다시 시작해 주세요. 상태가 `RUNNING`으로 바뀐 뒤에도 SSH로 접속할 수 있을 때까지 시간이 더 걸릴 수 있어요.
 
@@ -23,7 +23,7 @@ aircloud ssh [OPTIONS] SERVICE [COMMAND]...
 | `-i, --identity-file TEXT` | 로컬 개인 키 경로 | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
 | `-u, --user TEXT` | SSH 사용자 | `root` |
 | `--replica TEXT` | 접속할 레플리카의 ID | 자동 선택(부하 분산) |
-| `-p, --port INTEGER` | 터널의 로컬 포트(1~65535) | 빈 포트(`--tunnel-only`는 `2222`) |
+| `-p, --port INTEGER` | 터널의 로컬 포트(1~65535). Windows에서 대화형 셸을 열 때는 무시해요. | 빈 포트(`--tunnel-only`는 `2222`) |
 | `--tunnel-only` | SSH 로그인 없이 `127.0.0.1`에서 다른 SSH 클라이언트의 연결을 기다려요. | 꺼짐 |
 | `-n, --no-stdin` | 원격 명령에 즉시 EOF 전달 | 꺼짐 |
 | `-v, --verbose` | 연결 과정 표시 | 꺼짐 |

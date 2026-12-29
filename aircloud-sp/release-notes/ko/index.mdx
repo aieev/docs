@@ -29,7 +29,14 @@ Air Container를 쓰임새에 따라 세 가지로 나눴어요. 자세한 내�
 **CLI와 관리 API**
 
 - **CLI 로그인과 개인 토큰**: `aircloud login`으로 브라우저에서 로그인하고, 스크립트나 CI에서는 개인 토큰을 쓸 수 있어요. 로그인된 기기도 콘솔에서 확인하고 끊을 수 있어요.
+- **개인 토큰 권한과 유효기간**: 개인 토큰을 만들 때 유효기간(최대 1년)과 권한, 다룰 수 있는 서브와 워크스페이스를 정하고, 토큰마다 사용 기록을 볼 수 있어요. [CLI와 토큰](/docs/ko/console/cli-and-tokens)을 참고하세요.
+- **CLI 설치와 업데이트**: CLI 0.3.0부터는 `pip` 대신 설치 스크립트로 설치해요. 0.4.0부터는 macOS와 Linux에서 `aircloud update`로 업데이트할 수 있어요. [CLI 설치](/cli/ko/install)를 참고하세요.
 - **관리 API 확장**: `https://api.ap3.aieev.cloud/external/api/v1`에서 서브와 워크스페이스 만들기·삭제, 작업, 볼륨, SSH 키, 템플릿, 인스턴스 타입을 다룰 수 있어요. 관리 API는 사용자 토큰으로 부르고, API 키는 서브를 호출할 때 써요. [API 레퍼런스](/api-reference/ko/introduction)를 참고하세요.
+
+**Air API와 Air Assistant**
+
+- **Air API**: 새 AirCloud에서도 모델을 API로 바로 부를 수 있어요. 요금은 쓴 토큰만큼 나가고, 모델과 가격은 콘솔의 **Air API** › **모델**에서 확인할 수 있어요. [Air API](/docs/ko/air-api)를 참고하세요.
+- **Air Assistant로 만들고 실행하기**: 내가 승인하면 Air Assistant가 워크스페이스, 서브, 작업, 볼륨을 만들고, 서브와 워크스페이스를 시작하거나 멈추고, 작업을 실행해 줘요. [Air Assistant](/docs/ko/console/air-assistant)를 참고하세요.
 
 **조직과 계정**
 
@@ -37,7 +44,7 @@ Air Container를 쓰임새에 따라 세 가지로 나눴어요. 자세한 내�
 - **프로젝트 모니터링**: 프로젝트의 GPU 사용량과 비용을 한 화면에서 겹쳐 볼 수 있어요.
 - **비밀번호 바꾸기**: 계정 설정에서 비밀번호를 직접 바꿀 수 있어요.
 
-Air API는 새 AirCloud에서 준비 중이에요. 이 아래의 2026년 11월 이전 기록은 기존 AirCloud 기준이에요.
+이 아래의 2026년 11월 이전 기록은 기존 AirCloud 기준이에요.
 
 </Update>
 

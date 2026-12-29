@@ -17,11 +17,11 @@ description: "Check usage, costs, and the credits actually deducted across your 
 | **Usage** | Usage measured every 10 minutes, multiplied by unit prices | Follow where and how much you're spending |
 | **Credit activity** | Records of credits actually added and deducted | Find out why your balance dropped or what was added |
 
-The amounts on the two tabs can differ slightly. Long-term rentals are deducted when the rental starts, so they aren't part of the Usage tab's estimated cost. Usage that was measured but not billed, and rounding, also cause small differences. The Credit activity tab is the source of truth for what was actually deducted.
+The amounts on the two tabs can differ. The Usage tab spreads long-term rental fees across the rental period by day and includes them in the estimated cost, while the Credit activity tab shows them on the day they were deducted. Usage that was measured but not billed, and rounding, also cause small differences. The Credit activity tab is the source of truth for what was actually deducted.
 
 ## View usage
 
-{/* SCREENSHOT: usage-trend | /console/dashboard | 사용량 탭. 조회 옵션, 지표 카드, 프로젝트별로 묶은 사용량 트렌드 차트가 함께 보이게 */}
+{/* SCREENSHOT: usage-trend | /console/dashboard | 사용량 탭. 조회 옵션, 지표 카드, 사용량 트렌드 차트가 함께 보이게 */}
 <Frame>
   <img src="/images/console/en/usage-trend.webp" alt="Usage tab with filters, metric cards and the usage trend chart" />
 </Frame>
@@ -36,19 +36,20 @@ The amounts on the two tabs can differ slightly. Long-term rentals are deducted 
     | **Date Range** | Today, 7D, 1M, 3M, 6M, 1Y, All time, or a custom range |
     | **Granularity** | Daily, Monthly |
     | **Product** | All, Air Container, Air API |
-    | **Group by** | Project, Serve, GPU Type, Model, Model Type |
+    | **Group by** | Appears when you choose one product. Project, Serve, or GPU Type for Air Container; Project, Model, or Model Type for Air API |
+    | **Metric** | Appears when you choose one product. Cost or instances for Air Container; cost, requests, or tokens for Air API |
     | **Unused Items** | Include shows projects and serves with zero usage in the table |
     | **Rented bar** | Show or hide long-term rentals as gray bars |
   </Step>
   <Step title="Read the cards and chart">
-    The cards at the top show **Estimated cost**, **ON DEMAND**, **API CALL**, **STORAGE**, and **RESERVED**. Change the **Metric** above the chart to see **Instances**, **Requests**, or **Tokens** instead of cost.
+    The cards at the top show **Estimated cost**, **RESERVED**, **ON DEMAND**, and **API CALL**. Change the **Metric** to see instances, requests, or tokens in the chart instead of cost.
   </Step>
 </Steps>
 
 A few things to know when reading the chart:
 
-- Colored bars are usage multiplied by unit prices. All colored bars add up to **Estimated cost**.
-- Gray bars are long-term rentals. The rental amount is spread across the rental period by day and shows for the whole period whether or not you used it. It isn't included in estimated cost.
+- Colored bars are usage multiplied by unit prices. The colored and gray bars together add up to **Estimated cost**, except for rentals you pay for externally.
+- Gray bars are long-term rentals. The rental amount is spread across the rental period by day and shows for the whole period whether or not you used it. Hiding the **Rented bar** doesn't change the estimated cost.
 - Storage is the persistent volume capacity charge, settled once a day.
 - Daily and monthly buckets cut at midnight Korea time (KST).
 
@@ -59,7 +60,7 @@ Open the **Credit activity** tab to see the credits actually deducted or added.
 | Option | Values |
 |---|---|
 | **Scope** | Organization, Project, Serve |
-| **Usage Type** | Rented, On Demand, API Call, Adjustment, Storage |
+| **Usage Type** | Rented, On Demand, API Call, Storage |
 | **Transaction Type** | Deposit, Withdrawal, Expiration |
 | View | **Aggregate** shows tables by type, **Itemized** shows one transaction per row |
 

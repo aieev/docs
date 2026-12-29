@@ -157,6 +157,8 @@ description: "콘솔, S3 도구, CLI로 볼륨에 파일을 올리고 내려받�
 aws --endpoint-url https://s3-ap3.aieevcloud.com s3 presign s3://<VOLUME_ID>/models/model.bin --expires-in 3600
 ```
 
+이 명령으로 만든 링크로는 내려받기만 할 수 있어요. 올리는 링크가 필요하면 boto3의 `generate_presigned_url`로 `put_object` 요청에 서명해 주세요.
+
 링크를 만든 키를 끄거나 지우면 1분 안에 링크도 막혀요. aws-cli v1을 쓴다면 먼저 `aws configure set default.s3.signature_version s3v4`를 실행해 주세요.
 
 ## CLI로 옮기기

@@ -4,7 +4,7 @@ description: "Deploy a Python HTTP server, check its endpoint, and clean up."
 icon: "rocket"
 ---
 
-Use the public `python:3.12-slim` image to deploy one replica that responds with `ok`. [Install the CLI](/cli/install) and [sign in](/cli/authentication), then run each step in the same Bash session.
+Use the public `python:3.12-slim` image to deploy one replica that responds with `ok`. [Install the CLI](/cli/install) and [sign in](/cli/authentication), then run each step in the same terminal session.
 
 ## 1. Choose an instance type
 
@@ -14,7 +14,7 @@ Check the active project. Use `AVAILABILITY` to find available instance types an
 aircloud whoami
 aircloud projects list
 aircloud instance-types list
-read -r -p 'Instance type ID: ' INSTANCE_TYPE
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. Create a stopped Serve
@@ -38,7 +38,7 @@ aircloud serve create --name demo-http --image python:3.12-slim --public \
 Enter the Serve ID from `create`. If you didn’t receive a response, check `aircloud serve list --search demo-http` before retrying. Verify the ID and name in the `get` output before you start the Serve.
 
 ```bash
-read -r -p 'Serve ID: ' SERVICE_ID
+printf 'Serve ID: '; read -r SERVICE_ID
 aircloud serve get "${SERVICE_ID:?}"
 ```
 
@@ -68,7 +68,7 @@ aircloud serve get "${SERVICE_ID:?}" -o json
 
 ## 4. Test the endpoint
 
-When the status is `RUNNING`, send a `GET /` request from the console. Check for HTTP 200 and the response body `ok`.
+When the status is `RUNNING`, open the Serve’s **Overview** tab in the console, expand **Example request**, and use **Try it from the console** to send a `GET /` request. Check for HTTP 200 and the response body `ok`.
 
 To call a private endpoint from outside the console, use a [project API key with access to this Serve](/docs/air-container/serve/call). CLI login tokens are for management requests only.
 

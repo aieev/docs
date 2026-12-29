@@ -38,7 +38,8 @@ aircloud volumes list -o json
 
 ### SSH won't connect
 
-- For `Permission denied (publickey)`, check that the [registered public key](/cli/keys-ssh#keys-ssh-list) matches your local private key and is attached to the Serve or Workspace. If you attached the key while it was running, back up your files and restart the Serve or Workspace when it’s safe to do so.
+- For `The container rejected your SSH keys.` or `Permission denied (publickey)`, check that the [registered public key](/cli/keys-ssh#keys-ssh-list) matches your local private key and is attached to the Serve or Workspace. If you attached the key while it was running, back up your files and restart the Serve or Workspace when it’s safe to do so.
+- For `SSH is not available on this container (no sshd).`, no SSH server responded in the container. If the image has no SSH server, connect with [`aircloud exec`](/cli/exec) from macOS or Linux.
 - If the host key doesn't match, stop and verify the Serve or Workspace ID and the host key fingerprint. Keep host key verification enabled.
 - SSH may take a moment to start after the status changes to `RUNNING`. Wait briefly, then run [`aircloud ssh -v dev`](/cli/ssh) to see where the connection fails. Replace `dev` with your Serve or Workspace name or ID.
 

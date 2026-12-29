@@ -17,11 +17,11 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key="YOUR_AIEEV_API_KEY",                            # 변경: Air API 키
-    base_url="https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1"  # 변경: Air API base URL
+    base_url="https://api.ap3.aieev.cloud/endpoints/qwen4-35b-a3b/v1"  # 변경: Air API base URL
 )
 
 response = client.chat.completions.create(
-    model="qwen/qwen3.5-9b",
+    model="qwen/qwen4-35b-a3b",
     messages=[
         {"role": "user", "content": "안녕하세요!"}
     ]
@@ -35,11 +35,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   apiKey: "YOUR_AIEEV_API_KEY",                            // 변경: Air API 키
-  baseURL: "https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1", // 변경: Air API base URL
+  baseURL: "https://api.ap3.aieev.cloud/endpoints/qwen4-35b-a3b/v1", // 변경: Air API base URL
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen/qwen3.5-9b",
+  model: "qwen/qwen4-35b-a3b",
   messages: [{ role: "user", content: "안녕하세요!" }],
 });
 
@@ -47,11 +47,11 @@ console.log(response.choices[0].message.content);
 ```
 
 ```bash cURL
-curl https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1/chat/completions \
+curl https://api.ap3.aieev.cloud/endpoints/qwen4-35b-a3b/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AIEEV_API_KEY" \
   -d '{
-    "model": "qwen/qwen3.5-9b",
+    "model": "qwen/qwen4-35b-a3b",
     "messages": [
       {"role": "user", "content": "안녕하세요!"}
     ]
@@ -63,11 +63,11 @@ curl https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1/chat/completions \
 
 API_KEY="YOUR_AIEEV_API_KEY"
 
-response=$(curl -s -X POST https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1/chat/completions \
+response=$(curl -s -X POST https://api.ap3.aieev.cloud/endpoints/qwen4-35b-a3b/v1/chat/completions \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "qwen/qwen3.5-9b",
+  "model": "qwen/qwen4-35b-a3b",
   "messages": [{"role": "user", "content": "안녕하세요!"}]
 }')
 
@@ -85,33 +85,28 @@ echo "$response" | jq .
 모델마다 엔드포인트 URL이 다릅니다. `<endpoint_id>` 자리에 아래 표의 **엔드포인트 ID**를 입력하세요.
 
 ```text
-https://ap-1.aieev.cloud/endpoints/<endpoint_id>/v1
+https://api.ap3.aieev.cloud/endpoints/<endpoint_id>/v1
 ```
 
-예를 들어 Qwen3.6-35B-A3B는 다음과 같습니다.
+예를 들어 Qwen4-35B-A3B는 다음과 같습니다.
 
 ```text
-https://ap-1.aieev.cloud/endpoints/qwen3-6-35b-a3b/v1
+https://api.ap3.aieev.cloud/endpoints/qwen4-35b-a3b/v1
 ```
 
 <Warning>
-  URL에 들어가는 **엔드포인트 ID**와 요청 본문의 `model` 파라미터에 넣는 **모델 ID**는 표기가 다릅니다. `model` 값이 아래 표의 모델 ID와 정확히 일치하지 않으면 404 오류(`The model ... does not exist.`)가 반환됩니다.
+  URL에 들어가는 **엔드포인트 ID**와 요청 본문의 `model` 파라미터에 넣는 **모델 ID**는 표기가 다릅니다. `model` 값이 아래 표의 모델 ID와 정확히 일치하지 않으면 404 오류가 반환됩니다.
 </Warning>
 
 ## 모델별 지원 기능
 
-| 모델 | 엔드포인트 ID | 모델 ID (`model`) | Context | Streaming | Tool Calling | Vision | Reasoning |
-| :-- | :-- | :-- | :-: | :-: | :-: | :-: | :-: |
-| Qwen3.8-27B | `qwen-3-8-27b` | `qwen/qwen3.8-27b` | 256K | ✅ | ✅ | ✅ 이미지 + 영상 | ✅ |
-| Qwen3.6-35B-A3B | `qwen3-6-35b-a3b` | `qwen/qwen3.6-35b-a3b` | 256K | ✅ | ✅ | ✅ 최대 4장 | ✅ |
-| Qwen3.5-9B | `qwen3-5-9b` | `qwen/qwen3.5-9b` | 256K | ✅ | ✅ | ✅ 최대 1장 | ✅ |
-| Llama3.3-70B | `llama3-3-70b-instruct` | `meta-llama/meta-llama-3.3-70b-instruct` | 128K | ✅ | ✅ | ❌ | ❌ |
-| Qwen3-32B | `qwen3-32b` | `qwen/qwen3-32b` | 40K | ✅ | ✅ | ❌ | ✅ |
-| DeepSeek V4 Flash | `deepseek-v4-flash` | `deepseek/deepseek-v4-flash` | 128K | ✅ | ✅ | ❌ | ✅ |
-| Qwen3-Embedding-8B | `qwen3-embedding-8b` | `qwen/qwen3-embedding-8b` | 32K | - | - | - | - |
-| Qwen3-TTS | `qwen3-tts` | `qwen/qwen3-tts-customvoice` | - | - | - | - | - |
+새 AirCloud에서 지금 호출할 수 있는 모델입니다. 모델은 추가되거나 바뀔 수 있으니, 호출 전에 콘솔의 [모델 목록](https://console.ap3.aieev.cloud/ko/models)에서 `MODEL_NAME`과 `ENDPOINT_BASE_URL`을 확인하세요.
 
-<sub>✅ 지원 · ❌ 미지원 · `-` 해당 없음 또는 미정</sub>
+| 모델 | 엔드포인트 ID | 모델 ID (`model`) | Streaming | Tool Calling | JSON 모드 | Vision | Reasoning |
+| :-- | :-- | :-- | :-: | :-: | :-: | :-: | :-: |
+| Qwen4-35B-A3B | `qwen4-35b-a3b` | `qwen/qwen4-35b-a3b` | ✅ | ✅ | ✅ | ❌ | ✅ 요청에서 켜기 |
+
+<sub>✅ 지원 · ❌ 미지원</sub>
 
 ## 응답 형식
 
@@ -122,14 +117,13 @@ Chat Completions 응답은 OpenAI와 동일한 구조로 반환됩니다.
   "id": "chatcmpl-8f3a1b2c...",
   "object": "chat.completion",
   "created": 1753250000,
-  "model": "qwen/qwen3.5-9b",
+  "model": "qwen/qwen4-35b-a3b",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
         "content": "안녕하세요! 무엇을 도와드릴까요?",
-        "reasoning": null,
         "tool_calls": []
       },
       "finish_reason": "stop"
@@ -146,7 +140,7 @@ Chat Completions 응답은 OpenAI와 동일한 구조로 반환됩니다.
 | 필드 | 설명 |
 | :-- | :-- |
 | `choices[].message.content` | 모델의 응답 텍스트 |
-| `choices[].message.reasoning` | 추론 과정 텍스트 ([Reasoning](#reasoning-추론-출력) 참고) |
+| `choices[].message.reasoning_content` | 추론을 켰을 때의 추론 과정 텍스트 ([Reasoning](#reasoning-추론-출력) 참고) |
 | `choices[].message.tool_calls` | 모델이 요청한 함수 호출 목록 ([Tool Calling](#tool-calling-function-calling) 참고) |
 | `choices[].finish_reason` | 생성 종료 사유 — `stop`(정상 완료), `length`(`max_tokens` 도달), `tool_calls`(함수 호출 요청) |
 | `usage` | 입력·출력·전체 토큰 사용량 |
@@ -157,7 +151,7 @@ Chat Completions 응답은 OpenAI와 동일한 구조로 반환됩니다.
 
 ```python
 response = client.chat.completions.create(
-    model="qwen/qwen3.5-9b",
+    model="qwen/qwen4-35b-a3b",
     messages=[{"role": "user", "content": "안녕하세요!"}],
     stream=True,
     stream_options={"include_usage": True}  # 마지막 청크에 usage 포함 (선택)
@@ -172,12 +166,12 @@ for chunk in response:
 - `stream_options={"include_usage": true}`를 함께 보내면 마지막 청크에서 토큰 사용량(`usage`)을 확인할 수 있습니다.
 
 <Note>
-  Streaming은 모든 대화형 모델에서 지원됩니다 — **Qwen3.8-27B**, **Qwen3.6-35B-A3B**, **Qwen3.5-9B**, **Qwen3-32B**, **Llama3.3-70B**, **DeepSeek V4 Flash**.
+  Streaming은 모든 대화형 모델에서 지원됩니다.
 </Note>
 
 ## Tool Calling (Function Calling)
 
-AI가 외부 함수나 서비스를 호출하게 해 주는 기능입니다. **Qwen3.8-27B**, **Qwen3.6-35B-A3B**, **Qwen3.5-9B**, **Qwen3-32B**, **Llama3.3-70B**, **DeepSeek V4 Flash** 모델에서 지원됩니다.
+AI가 외부 함수나 서비스를 호출하게 해 주는 기능입니다. **Qwen4-35B-A3B**에서 지원됩니다.
 
 Tool Calling은 함수 정의와 요청, 모델의 함수 호출 제안, 함수 실행과 결과 전달의 세 단계로 진행됩니다. 모델은 함수를 직접 실행하지 않고, 호출할 함수와 인자만 생성합니다.
 
@@ -207,7 +201,7 @@ tools = [
 messages = [{"role": "user", "content": "서울 날씨 알려줘"}]
 
 response = client.chat.completions.create(
-    model="qwen/qwen3.5-9b",
+    model="qwen/qwen4-35b-a3b",
     messages=messages,
     tools=tools,
     tool_choice="auto"
@@ -262,7 +256,7 @@ if message.tool_calls:
         })
 
     final = client.chat.completions.create(
-        model="qwen/qwen3.5-9b",
+        model="qwen/qwen4-35b-a3b",
         messages=messages,
         tools=tools,
     )
@@ -292,7 +286,7 @@ if message.tool_calls:
 
 ```python
 stream = client.chat.completions.create(
-    model="qwen/qwen3.6-35b-a3b",
+    model="qwen/qwen4-35b-a3b",
     messages=[{"role": "user", "content": "서울 날씨 알려줘"}],
     tools=tools,
     stream=True,
@@ -311,11 +305,15 @@ for chunk in stream:
 
 ## Vision (이미지 입력)
 
-Qwen3.8-27B, Qwen3.6-35B-A3B, Qwen3.5-9B 모델은 이미지 입력을 지원합니다. Qwen3.8-27B는 `video_url` 블록으로 영상 입력도 받습니다. `messages[].content`를 배열로 구성하고, 이미지를 `image_url` 타입으로 전달하세요. `image_url.url`에는 외부에서 접근 가능한 이미지 URL이나 base64로 인코딩한 데이터 URI(`data:image/jpeg;base64,...`)를 사용할 수 있습니다.
+<Note>
+  새 AirCloud의 모델 목록에는 아직 이미지 입력을 지원하는 모델이 없습니다. 아래 형식은 목록에 Vision 지원 모델이 있을 때 사용할 수 있습니다.
+</Note>
+
+`messages[].content`를 배열로 구성하고, 이미지를 `image_url` 타입으로 전달하세요. `image_url.url`에는 외부에서 접근 가능한 이미지 URL이나 base64로 인코딩한 데이터 URI(`data:image/jpeg;base64,...`)를 사용할 수 있습니다.
 
 ```python
 response = client.chat.completions.create(
-    model="qwen/qwen3.6-35b-a3b",
+    model="YOUR_VISION_MODEL_ID",
     messages=[
         {
             "role": "user",
@@ -328,37 +326,34 @@ response = client.chat.completions.create(
 )
 ```
 
-<Note>
-  요청당 이미지 수는 모델별로 제한됩니다 — **Qwen3.6-35B-A3B: 최대 4장**, **Qwen3.5-9B: 최대 1장**. 영상 입력은 **Qwen3.8-27B**에서만 지원됩니다.
-</Note>
-
 ## Reasoning (추론 출력)
 
-Qwen 계열 chat 모델과 DeepSeek V4 Flash는 추론(thinking)을 지원합니다. 추론 과정은 최종 답변(`content`)과 분리되어 `reasoning` 필드로 반환됩니다. **Qwen3.8-27B**는 `reasoning_effort`(`xhigh` / `medium` / `low`)로 추론 강도를 조절할 수 있고, 스트리밍에서는 추론이 `reasoning`이 아니라 `reasoning_content`로 전달됩니다.
+**Qwen4-35B-A3B**는 추론(thinking)을 지원합니다. 추론은 기본으로 꺼져 있고, 요청에 `chat_template_kwargs`를 넣어 켭니다. 추론 과정은 최종 답변(`content`)과 분리되어 `reasoning_content` 필드로 반환됩니다.
 
 ```python
 response = client.chat.completions.create(
-    model="qwen/qwen3.6-35b-a3b",
+    model="qwen/qwen4-35b-a3b",
     messages=[{"role": "user", "content": "127 * 43을 단계별로 계산해줘"}],
     max_tokens=4096,
+    extra_body={"chat_template_kwargs": {"enable_thinking": True}},
 )
 
 message = response.choices[0].message
-print(message.reasoning)  # 추론 과정
+print(getattr(message, "reasoning_content", None))  # 추론 과정
 print(message.content)    # 최종 답변
 ```
 
 - 추론 텍스트도 `max_tokens`를 소모합니다. 값이 너무 작으면 답변이 잘릴 수 있으니 넉넉하게 지정하세요.
-- 스트리밍에서는 추론 내용이 `delta.reasoning`으로 먼저 전달된 뒤 `delta.content`가 이어집니다.
-- **Qwen3-32B**는 추론 과정이 `reasoning` 필드 대신 `content` 안에 `<think>` 태그로 포함되어 반환됩니다. 동일하게 `enable_thinking: false`로 끌 수 있습니다.
+- 스트리밍에서는 추론 내용이 `delta.reasoning_content`로 먼저 전달된 뒤 `delta.content`가 이어집니다.
+- 추론 과정을 담는 필드 이름은 모델에 따라 `reasoning`일 수 있습니다.
 
 ### 추론 비활성화
 
-추론 없이 바로 답변을 받으려면 `chat_template_kwargs`로 추론을 끌 수 있습니다.
+추론이 기본으로 켜진 모델에서 바로 답변을 받으려면 `chat_template_kwargs`로 추론을 끌 수 있습니다.
 
 ```python
 response = client.chat.completions.create(
-    model="qwen/qwen3.6-35b-a3b",
+    model="qwen/qwen4-35b-a3b",
     messages=[{"role": "user", "content": "안녕하세요!"}],
     extra_body={"chat_template_kwargs": {"enable_thinking": False}},
 )
@@ -370,7 +365,7 @@ response = client.chat.completions.create(
 
 ```python
 response = client.chat.completions.create(
-    model="qwen/qwen3.5-9b",
+    model="qwen/qwen4-35b-a3b",
     messages=[
         {"role": "system", "content": "사용자 정보를 JSON 객체로 추출하세요."},
         {"role": "user", "content": "김철수는 32세 백엔드 개발자입니다."},
@@ -383,25 +378,29 @@ print(response.choices[0].message.content)
 ```
 
 <Tip>
-  프롬프트에도 "JSON으로 응답하라"는 지시를 함께 명시하면 더 안정적입니다. 추론이 토큰을 소모해 JSON이 잘릴 수 있으니 [추론 비활성화](#추론-비활성화)와 함께 사용하는 것을 권장합니다.
+  프롬프트에도 "JSON으로 응답하라"는 지시를 함께 명시하면 더 안정적입니다. 추론을 켜면 추론이 토큰을 소모해 JSON이 잘릴 수 있으니 [추론을 끄고](#추론-비활성화) 사용하는 것을 권장합니다.
 </Tip>
 
 ## Embedding
+
+<Note>
+  새 AirCloud의 모델 목록에는 아직 임베딩 모델이 없습니다. 아래 형식은 목록에 임베딩 모델이 있을 때 사용할 수 있습니다.
+</Note>
 
 텍스트를 벡터로 변환하는 기능입니다. 시맨틱 검색, 추천 시스템, RAG 등에 활용할 수 있습니다. `input`에 문자열 배열을 전달하면 여러 텍스트를 한 번에 임베딩할 수도 있습니다.
 
 ```python
 response = client.embeddings.create(
-    model="qwen/qwen3-embedding-8b",
+    model="YOUR_EMBEDDING_MODEL_ID",
     input="임베딩할 텍스트를 입력하세요.",
 )
 
-print(response.data[0].embedding)  # 4,096차원 벡터
+print(response.data[0].embedding)  # 임베딩 벡터
 ```
 
 ## 지원 파라미터
 
-vLLM 공식 스펙 기반으로 주요 OpenAI 파라미터를 지원합니다.
+주요 OpenAI 파라미터를 지원합니다. `n`, `logprobs`처럼 모델에 따라 지원하지 않는 파라미터도 있습니다.
 
 | 파라미터 | 설명 |
 | :-- | :-- |
@@ -428,7 +427,7 @@ vLLM 공식 스펙 기반으로 주요 OpenAI 파라미터를 지원합니다.
 
   ```python
   response = client.chat.completions.create(
-      model="qwen/qwen3.5-9b",
+      model="qwen/qwen4-35b-a3b",
       messages=[{"role": "user", "content": "안녕하세요!"}],
       extra_body={"top_k": 20, "repetition_penalty": 1.05},
   )
@@ -442,15 +441,15 @@ vLLM 공식 스펙 기반으로 주요 OpenAI 파라미터를 지원합니다.
     시크릿 키 인증과 코드 기반 API 연동 전체 흐름을 확인합니다.
   </Card>
 
-  <Card title="지원 모델 전체 보기" icon="list" href="/models/ko" cta="모델 보기" arrow="true">
-    모든 모델의 스펙과 가격을 확인합니다.
+  <Card title="모델 목록" icon="list" href="https://console.ap3.aieev.cloud/ko/models" cta="모델 보기" arrow="true">
+    지금 호출할 수 있는 모델과 가격을 콘솔에서 확인합니다.
   </Card>
 
   <Card title="문제 해결" icon="wrench" href="/docs/ko/air-api/troubleshooting" cta="문제 해결 보기" arrow="true">
     자주 발생하는 오류와 해결 방법을 확인합니다.
   </Card>
 
-  <Card title="API 레퍼런스" icon="book" href="/api-reference/ko/introduction" cta="레퍼런스 보기" arrow="true">
-    엔드포인트와 파라미터 등 API 상세 스펙을 확인합니다.
+  <Card title="관리 API 레퍼런스" icon="book" href="/api-reference/ko/introduction" cta="레퍼런스 보기" arrow="true">
+    서브, 작업, 볼륨을 다루는 관리 API를 확인합니다.
   </Card>
 </Columns>

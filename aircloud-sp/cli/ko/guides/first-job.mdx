@@ -13,12 +13,12 @@ icon: "cpu"
 ```bash
 aircloud projects list
 aircloud instance-types list
-read -r -p "Instance type ID: " INSTANCE_TYPE
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. 작업 제출하기
 
-재시도할 때 같은 작업이 두 번 생성되지 않도록 중복 제출 방지 키(멱등성 키)를 생성해요. 제출 결과를 확인할 때까지 같은 Bash 세션에서 `JOB_KEY` 값을 유지해 주세요.
+재시도할 때 같은 작업이 두 번 생성되지 않도록 중복 제출 방지 키(멱등성 키)를 생성해요. 제출 결과를 확인할 때까지 같은 터미널 세션에서 `JOB_KEY` 값을 유지해 주세요.
 
 ```bash
 JOB_KEY="hello-$(date +%s)-$RANDOM"
@@ -41,7 +41,7 @@ aircloud jobs submit --name hello --image python:3.12-slim \
 
 ```bash
 {
-  read -r -p "Job ID: " JOB_ID
+  printf 'Job ID: '; read -r JOB_ID
   result=0
   aircloud jobs wait "${JOB_ID:?}" --follow || result=$?
   printf 'Exit code: %s\n' "$result"

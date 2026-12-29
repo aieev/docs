@@ -33,15 +33,16 @@ You can also paste code that calls the OpenAI API. Any key in what you paste is 
 
 ### Pick one yourself
 
-Under **Or pick one yourself**, choose what to create.
+Under **Or pick one yourself**, click a card to get started.
 
-| Target | Use | Button |
-|---|---|---|
-| Workspace | Open a GPU dev environment and run code right away. | **Open workspace** |
-| Serve | Run a model or your own container on a GPU as an API. | **Create a service** |
-| Job | Run work that finishes, like training or eval. | **Create job** |
+| Card | Use |
+|---|---|
+| Workspace | Open a GPU dev environment and run code right away. |
+| Serve | Run a model or your own container on a GPU as an API. |
+| Job | Run work that finishes, like training or eval. |
+| Air API | Call models without running a server. |
 
-Air API is coming soon. See [Air API](/docs/air-api) for details.
+Below the cards, **GPU availability** shows each GPU's specs, hourly price and whether you can use it now. For a GPU that isn't available, click **Notify me** to get a notification when one frees up.
 
 If your organization has no credits, you see **You need credits to start anything**. Add credits with **Add credits** or **Enter a promo code**. If you can't add credits yourself, ask an organization owner. For details, see [Credits and billing](/docs/console/billing).
 
@@ -79,6 +80,8 @@ Recent events show up to 5 of the latest things that happened. **Coming up** sho
 ## View metrics in monitoring
 
 The **Metrics** tab in **Monitoring** shows metrics for the whole project over a period. If you haven't run anything yet, you see **No metrics yet**.
+
+[Air API](/docs/air-api/monitoring) calls and spending are on the **Air API calls** tab. You need **View costs** in the project to see this tab.
 
 {/* SCREENSHOT: project-monitoring | /console/projects/:id/dashboard | 기간 24시간, 겹쳐 보기에서 요약 칸과 지표 차트 몇 개가 보이게 */}
 <Frame>

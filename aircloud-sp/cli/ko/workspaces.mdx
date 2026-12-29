@@ -83,7 +83,7 @@ aircloud workspaces create --template TEMPLATE --name NAME [OPTIONS]
 
 ```bash
 aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
-  --volume "$VOLUME_ID"
+  --instance-type "$INSTANCE_TYPE" --volume "$VOLUME_ID"
 ```
 
 **옵션**
@@ -93,7 +93,7 @@ aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
 | `--template TEMPLATE` | 필수. 워크스페이스 템플릿 ID 또는 이름 | 없음 |
 | `--name TEXT` | 필수. 워크스페이스 이름 | 없음 |
 | `--volume VOLUME` | `/workspace`에 연결할 기존 볼륨의 ID 또는 이름. 템플릿이 영구 볼륨을 요구하면 필수 | 없음 |
-| `--instance-type TEXT` | 인스턴스 타입 ID 또는 이름 | 템플릿 설정 |
+| `--instance-type TEXT` | 인스턴스 타입 ID 또는 이름. 템플릿에 인스턴스 타입이 없으면 필수 | 템플릿 설정 |
 | `--ssh-key KEY` | 등록한 SSH 키 ID 또는 이름, 반복 가능 | 없음 |
 | `--env KEY=VALUE` | 환경 변수, 반복 가능 | 없음 |
 | `--tag KEY=VALUE` | 태그, 반복 가능 | 없음 |

@@ -8,7 +8,7 @@ The project's **Keys** screen holds the credentials this project uses to call se
 
 | Key | Use | Tab |
 |---|---|---|
-| API key | Call your deployed serves and open workspace web addresses. | **API Keys** |
+| API key | Call your deployed serves and Air API models, and open workspace web addresses. | **API Keys** |
 | SSH key | Connect from your computer to a workspace or serve container over SSH. | **SSH Keys** |
 | S3 key | Upload and download volume files with S3 tools such as aws-cli, rclone and boto3. | **S3 Keys** |
 
@@ -36,7 +36,7 @@ An API key is a secret key that starts with `sk-`. Use it to call the serves you
     In **Name**, enter a name of up to 128 characters that tells you what the key is for. If you leave it empty, it is filled in from the targets you pick or as `key-YYYY-MM-DD`.
   </Step>
   <Step title="Choose access">
-    Under **Access**, select the serves this key can call and the workspaces it can open. The key works only for what you select. If you select nothing, the key can't be used anywhere. You can add targets later by editing the key.
+    Under **Access**, select the serves this key can call and the workspaces it can open. The key works only for the serves and workspaces you select. If you select nothing, it can't be used for any serve or workspace. Air API models can be called without being selected. You can add targets later by editing the key.
   </Step>
   <Step title="Save the key">
     When you finish, the **Save your secret key** dialog shows the full key. You can't see it again after you close the dialog, so copy it now and store it somewhere safe. If you lose it, create a new key.
@@ -127,6 +127,7 @@ To create a read-and-write key, you need **Read & edit** on **Storage**.
 - Turn off **Key active** to block the key's requests for a while. Turn it back on to use it again.
 - After you **Delete key**, S3 requests using it are rejected within a minute. This can't be undone.
 - When you turn off or delete a key, share links created with it stop working within a minute.
+- If the person who created a key loses access to **Storage** in this project, the key and its share links stop working too.
 
 ## How keys differ from personal tokens
 
@@ -137,8 +138,8 @@ API keys and personal tokens are used in different places. Use an API key in app
 | Format | `sk-…` | `acpat_…` |
 | Where you create it | Project › **Keys** › **API Keys** | Account › **CLI & tokens** |
 | Owner | The project | The person who created it (tied to one project) |
-| Used for | Calling selected serves, opening selected workspace web addresses | The management API, the `aircloud` CLI |
-| Permissions | Only the selected access | The creator's permissions in the project, or the narrower permissions and targets chosen at creation |
+| Used for | Calling selected serves, opening selected workspace web addresses, calling Air API models | The management API, the `aircloud` CLI |
+| Permissions | The selected access, plus Air API models | The creator's permissions in the project, or the narrower permissions and targets chosen at creation |
 | Lifetime | Until you disable or delete it | The period chosen at creation (7 days to 1 year) |
 
 Create personal tokens in [CLI and tokens](/docs/console/cli-and-tokens). For all authentication methods, see [Authentication](/docs/get-started/authentication).

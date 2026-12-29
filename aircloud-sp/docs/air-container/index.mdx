@@ -61,11 +61,11 @@ Files written to the container disk are lost when it stops. Keep code, data, and
 
 | Resource | Price |
 |---|---|
-| Workspaces, serves | The GPU's hourly price while running |
-| Jobs | 10-minute units (10 minutes minimum), stops when the job ends |
+| Workspaces, serves | The GPU's hourly price while running, in 10-minute units |
+| Jobs | The hourly price while running, in 10-minute units. Stops when the job ends |
 | Volumes | By created size, even while off |
 
-Hourly rates for each GPU are in [GPUs and pricing](/docs/reference/gpu-and-pricing). You need at least 100 C in your organization to start a workspace or serve.
+GPU usage is counted in 10-minute blocks on the clock. Any block a replica runs in, even briefly, is charged in full. Hourly rates for each GPU are in [GPUs and pricing](/docs/reference/gpu-and-pricing). Prepaid organizations need at least 100 C to start a workspace or serve.
 
 ### Status
 

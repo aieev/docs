@@ -38,7 +38,7 @@ https://api.ap3.aieev.cloud/endpoints/<serve ID>/<path>
 
 `<path>` is the path your app takes requests on inside the container. For example, if your app takes requests at `/predict`, send them to `https://api.ap3.aieev.cloud/endpoints/<serve ID>/predict`.
 
-While the serve is **Stopped**, the address shows **Issued after start**. The address is fixed by the serve ID, though, so you can wire it into your app in advance.
+You can see and copy the address even while the serve is **Stopped**. The address is fixed by the serve ID, so you can wire it into your app in advance.
 
 ## Call the serve
 
@@ -104,12 +104,12 @@ While the serve is running, **Example request** on the **Overview** tab has an e
 
 ## Try it from the console
 
-To check that requests get through without an API key, expand **Example request** on the **Overview** tab and use **Try it from the console**. It sends one request as you, to the same address your app uses.
+To check that requests get through without an API key, expand **Example request** on the **Overview** tab and use **Try it from the console**. It sends one request as you, to the same address your app uses. You need **Read & edit** permission for Serve in the project.
 
 1. Choose the **Method** and **Path**, and enter a **Request body (JSON)** if needed.
 2. Click **Send** to see the response and how long it took.
 
-If there's no answer within 90 seconds, the request fails. On a first request, the model may still be loading.
+The request body can be up to 64 KB. If there's no answer within 90 seconds, the request fails. On a first request, the model may still be loading. Serves made from a template you open in a browser, such as ComfyUI, don't have **Example request**.
 
 {/* SCREENSHOT: serve-test-call | /console/projects/:id/services/:serviceId | 개요 탭의 호출 예시를 펼치고 콘솔에서 호출해 보기로 보낸 응답까지 보이게 */}
 <Frame>
@@ -122,9 +122,11 @@ Each serve has an auth mode that decides which requests it accepts. Check the cu
 
 | Auth | Meaning | How it's set |
 |---|---|---|
-| API key | Requests must carry an API key. | The default for serves made from an image. |
-| Console sign-in | Opens only after signing in with an AirCloud account. API keys work too. | Serves made from a template, or serves where you turned on web terminal access. |
+| API key | Requests must carry an API key. | The default for serves made from your own image, the vLLM templates, or your own templates. |
+| Console sign-in | Opens only when the person who created the serve signs in with their AirCloud account. If the serve is used in a class, enrolled students can open it too. API keys also work. | Serves made from a template you open in a browser, such as ComfyUI, or serves where you turned on web terminal access. |
 | None | Anyone who knows the address can call it. | Serves made from a release with **Access** set to **Public**. |
+
+Other members of the project can't open the serve by signing in. They can call it with an API key instead.
 
 You don't choose the auth mode on the serve form or the Settings tab. You can change `auth_mode` (`api_key`, `oidc`, `none`) with `PATCH /endpoints/{endpoint_id}` in the management API. It applies right away, even to a running serve, without a restart. See the [API reference](/api-reference/introduction) for details.
 
@@ -136,7 +138,7 @@ With an IP allowlist, a serve accepts requests only from the listed IP ranges. Y
 - Click **Add my IP** to add the address you're connecting from.
 - Leave the list empty to allow every IP.
 - An allowed address still needs its API key or sign-in.
-- If your address isn't on the list, **Try it from the console** is blocked too.
+- **Try it from the console** sends the request from AirCloud servers, not from your computer. It may be blocked even if your IP is on the list.
 
 ## Open extra ports
 
@@ -148,20 +150,21 @@ https://<name>-<port>.port.ap3.aieev.cloud
 
 - Add up to 20 ports between 1 and 65535. Port 22 is reserved for SSH.
 - The app must listen on `0.0.0.0` inside the container. An app that listens only on `127.0.0.1` can't be reached at the address.
-- With no ports listed, every port is open under the serve's auth mode. Once you add a port, only listed ports are open.
+- For serves created in the console, only listed ports are open. With no ports listed, only the main address is open.
+- For serves created through the API without a port list (`exposed_ports`), every port is open under the serve's auth mode. Extra ports still need a sign-in even if the serve has no auth. Once you add a port, only listed ports are open.
 - Changes apply right away without a restart.
 
 Choose **Access** for each port.
 
 | Access | Who can open it |
 |---|---|
-| Private · login | People with access to this serve, after they log in. |
-| Owner only · login | Only you, after you log in. You sign in again every hour. |
+| Private · login | The person who created the serve, after they log in. If the serve is used in a class, enrolled students too. API keys also work. |
+| Owner only · login | Only the person who created the serve, after they log in. They sign in again every hour, and API keys don't work. |
 | Public | Anyone with the address, without logging in. Keep apps with personal data or admin pages private. |
 
 ## Error responses
 
-When AirCloud rejects a request before it reaches the serve, the response has an `x-aircloud-error` header. Without that header, the response came from the app inside the serve.
+When AirCloud rejects a request before it reaches the serve, the response has an `x-aircloud-error` header. Without that header, the response may have come from the app inside the serve or from something in front of it.
 
 The body format depends on the path.
 
@@ -181,6 +184,8 @@ Here's the response when no API key is sent:
 }
 ```
 
+The codes below appear in the `x-aircloud-error` header and in `application/problem+json` bodies. The `code` in OpenAI-format bodies is different, as in the example above. See how they match in [Error codes](/docs/reference/error-codes).
+
 | Status | Code | Cause | What to do |
 |---|---|---|---|
 | 401 | `UNAUTHENTICATED` | The API key is missing or wrong. | Check that the key is in the `Authorization: Bearer` header. |
@@ -190,8 +195,8 @@ Here's the response when no API key is sent:
 | 403 | `PERMISSION_DENIED` | The request came from an address that isn't on the IP allowlist. The response includes the address it came from. | Add that address to the serve's IP allowlist. |
 | 403 | `ORGANIZATION_SUSPENDED` | The organization is suspended. | [Contact us](/docs/support/contact-and-feedback). |
 | 402 | `INSUFFICIENT_BALANCE` | The organization has no credits left. | [Add credits](/docs/console/billing). |
-| 404 | `NOT_FOUND` | The serve ID is wrong or the serve doesn't exist. | Check the serve ID in the address. |
+| 404 | `NOT_FOUND` | The serve ID is wrong or the serve doesn't exist. You also get this error with an API key from another project. | Check the serve ID in the address, and that the API key is from the same project as the serve. |
 | 429 | `ENDPOINT_OVERLOADED` | More requests came in than the serve can handle. | Wait for the `Retry-After` header and send again, or [add replicas](/docs/air-container/serve/scaling). |
-| 502, 503 | `UPSTREAM_UNAVAILABLE` | AirCloud couldn't check the request for a moment. | Send it again shortly. |
+| 502 | `UPSTREAM_UNAVAILABLE` | AirCloud couldn't check the request for a moment. | Send it again shortly. |
 
 See all error codes in [Error codes](/docs/reference/error-codes).

@@ -15,7 +15,7 @@ Here are answers to questions people often ask while using AirCloud. If you can'
   </Accordion>
 
   <Accordion title="Which address do the management API and CLI use">
-    The new AirCloud's management API is at `https://api.ap3.aieev.cloud/external/api/v1`. `aircloud-cli` 0.3 and later use this address by default. If you set the existing AirCloud's address (`external.aieev.cloud:5000`), change it. See [AirCloud CLI](/cli/overview).
+    The new AirCloud's management API is at `https://api.ap3.aieev.cloud/external/api/v1`. `aircloud-cli` 0.3 and later use this address by default. If you set the existing AirCloud's address (`external.aieev.cloud:5000`) in the `AIRCLOUD_API_BASE_URL` environment variable or in your own scripts, change it. See [AirCloud CLI](/cli/overview).
   </Accordion>
 </AccordionGroup>
 
@@ -23,7 +23,7 @@ Here are answers to questions people often ask while using AirCloud. If you can'
 
 <AccordionGroup>
   <Accordion title="When am I charged">
-    You're charged while things are on. Serves and workspaces are charged for the time they're on, jobs for the time they run in 10-minute units, and volumes for their created size each day. Usage is measured every 10 minutes and deducted from your credits. See [GPUs and pricing](/docs/reference/gpu-and-pricing#how-usage-is-billed).
+    You're charged while things are on. For serves, workspaces, and jobs, usage is counted in 10-minute blocks on the clock. Any block a replica runs in, even briefly, is charged in full. Air API is charged for the tokens you use, and volumes for their created size each day. Usage is measured every 10 minutes and deducted from your credits. See [GPUs and pricing](/docs/reference/gpu-and-pricing#how-usage-is-billed).
   </Accordion>
 
   <Accordion title="Am I charged for a stopped serve">
@@ -43,7 +43,7 @@ Here are answers to questions people often ask while using AirCloud. If you can'
   </Accordion>
 
   <Accordion title="How do I add credits">
-    Open **Billing** from the organization menu and use the **Add credits** tab. You need billing permission in the organization. With auto top-up on, your saved card is charged whenever the balance falls below the amount you set. See [Credits and billing](/docs/console/billing).
+    Open **Credits & Billing** in the organization area and use the **Add credits** tab. You need the credit management permission. With auto top-up on, your saved card is charged whenever the balance falls below the amount you set. See [Credits and billing](/docs/console/billing).
   </Accordion>
 </AccordionGroup>
 
@@ -69,15 +69,15 @@ Here are answers to questions people often ask while using AirCloud. If you can'
   <Accordion title="The GPU I picked has no availability">
     The GPU cards on the create screen show current availability. When nothing is free, try the following.
 
-    - A serve waits for a free machine and deploys automatically.
+    - Create the serve or workspace anyway. It waits for a GPU to free up and then starts automatically.
     - A job waits 15 minutes for a GPU. If none frees up, it fails without charge.
-    - Pick another GPU, or request the GPU you need in [Requests](/docs/console/requests).
+    - Pick another GPU, or [join the waitlist](/docs/console/requests#waitlist-and-quota-increase) with **Just notify me when it frees up** on the create screen.
 
     See [GPUs and pricing](/docs/reference/gpu-and-pricing).
   </Accordion>
 
   <Accordion title="I can't start more replicas">
-    Your organization has a [limit](/docs/reference/gpu-and-pricing#replica-limits) on how many replicas can run at once. In the **Not Enough Available Replicas** dialog, start as many as you can or choose **Request more replicas**.
+    Your organization has a [limit](/docs/reference/gpu-and-pricing#replica-limits) on how many replicas can run at once. If you can start at least one, the **Not Enough Available Replicas** dialog opens. Start as many as you can or choose **Request more replicas**. If you can't start any, the form to request a higher limit opens right away.
   </Accordion>
 
   <Accordion title="My serve is Running but requests fail">

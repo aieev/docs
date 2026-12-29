@@ -14,7 +14,7 @@ The serve list and detail page show the serve's status as a badge.
 | Stopped | It's off. No replicas are running, and nothing is charged. | Not taken |
 | Starting | Getting machines and bringing up replicas. | Taken by replicas as soon as they're ready |
 | Running | Replicas are taking requests. | Taken |
-| Updating | Settings are being changed. | Still taken |
+| Updating | Settings are being changed. | Still taken if only the replica count changes. Briefly not taken if the setting needs a restart. |
 | Stopping | Replicas are being cleaned up. Billing stops once that's done. | Not taken |
 | Deployment failed | Replicas couldn't start. | Not taken |
 | Unhealthy | Some replicas are failing health checks. Responses may be slow or fail. | Partly or not taken |
@@ -25,14 +25,14 @@ The **In progress** chip in the serve list groups serves that are starting, upda
 
 When you open a serve, the **Overview** tab comes first. The card at the top tells you the current situation.
 
-- **Stopped**: shows the endpoint address, the estimated cost, and how many machines with the chosen GPU are free. Click **Start container** to start it.
+- **Stopped**: shows the endpoint address, the estimated cost, and how many machines with the chosen GPU are free. Click **Start Serve** at the top of the page to start it.
 - **Starting**: shows which of three steps it's on: allocating resources, starting replicas, and checking readiness. Click **View live logs** to watch the startup logs. If it waits a long time because nothing is free, try **Clone with another GPU**. The GPU can't be changed after creation.
 - **Running**: shows the endpoint address, an example request, the request count and error rate for the last hour, and the cost.
 - **Deployment failed**, **Unhealthy**: shows the cause and what to do. See [Find why a deployment failed](#find-why-a-deployment-failed) below.
 
 Below the card, you can see:
 
-- **Replicas**: each replica's name, status, GPU usage, CPU, memory, and uptime, with a link to its logs.
+- **Replicas**: each replica's name, status, GPU usage, CPU, memory, and uptime, with a link to its logs. Serves that run on CPU only have no GPU usage.
 - **Extra ports** and **IP allowlist**: the addresses of listed ports and the allowed IP ranges. See [Call a serve](/docs/air-container/serve/call) for details.
 - **Configuration**: current settings such as the image, GPU, replicas, and auth mode.
 
@@ -51,6 +51,7 @@ On the **Metrics** tab, you can see the serve's traffic and resource usage. Choo
 | Replicas | How the replica count changed over time |
 | Traffic | How requests came in over time |
 | Resources | Resource usage per replica |
+| Events | What happened in this range, such as failed deployments, unhealthy states, and autoscaling |
 
 When you set the autoscaling trigger, it helps to watch GPU utilization and p90 latency together. See [Replicas and scaling](/docs/air-container/serve/scaling#choose-the-scale-up-trigger) for details.
 
@@ -94,13 +95,13 @@ To get notified when certain text appears, click **Log alerts** and create a rul
 
 ## Find why a deployment failed
 
-When a serve shows **Deployment failed** or **Unhealthy**, the overview card shows the cause and what to do. Click the error icon (**Error Details**) next to the status badge at the top of the detail page to see the cause and the raw message in the **Deployment Error Details** dialog.
+When a serve shows **Deployment failed** or **Unhealthy**, the overview card shows the cause and what to do. Expand **Original message** under the cause to see the full error message.
 
 Common causes:
 
 | Cause | What to do |
 |---|---|
-| The image couldn't be pulled. | Check the image name for typos and, for a private image, the credentials. Fix them on the **Settings** tab, then start again. |
+| The image couldn't be pulled. | Check the image name for typos and, for a private image, the credentials. You can change the image only while the serve is stopped. Click **Stop and edit image** on the card, fix it, and start the serve again. |
 | It didn't pass the health check. | Check that the app takes requests on the **Port** and that the **Health check path** returns 200. For serves that download large models, raise the **Readiness timeout**. |
 | The container exited unexpectedly. | Check the last log lines before it exited on the **Logs** tab. If it ran out of memory, clone it with a larger GPU. |
 | It's waiting for a free machine. | It deploys automatically once a machine is free. If it takes long, try **Clone with another GPU**. |

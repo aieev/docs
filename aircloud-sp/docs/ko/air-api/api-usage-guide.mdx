@@ -18,9 +18,12 @@ icon: "astroid"
 
 ## 엔드포인트와 시크릿 키 확인
 
-콘솔에서 API 워크로드를 선택한 뒤 <Icon icon="code" /> **코드 보기** 버튼을 클릭하면 해당 모델의 엔드포인트 URL과 코드 샘플을 확인할 수 있습니다.
+콘솔의 **Air API** \> **모델**에서 모델을 선택한 뒤 <Icon icon="code" /> **코드 보기** 버튼을 클릭하면 해당 모델의 엔드포인트 URL과 코드 샘플을 확인할 수 있습니다.
 
-![Air Api Code](/images/air-api-code.png)
+{/* SCREENSHOT: air-api-code | /console/projects/:id/air-api/:modelId | 코드 보기로 연 코드 샘플 창, Python 탭 */}
+<Frame>
+  <img src="/images/console/ko/air-api-code.webp" alt="코드 샘플 창. base_url과 모델 ID가 채워진 Python 예시가 보입니다." />
+</Frame>
 
 이 페이지의 예시 코드에서 `YOUR_ENDPOINT`와 `YOUR_API_KEY`는 콘솔에서 확인한 값으로 교체하세요.
 
@@ -38,9 +41,13 @@ Authorization: Bearer YOUR_API_KEY
 
 ## 코드 예시
 
-Chat 및 Embedding 코드 예시는 [OpenAI 호환 API](/docs/ko/air-api/openai-compatible-api) 페이지를 참고하세요. Air API는 OpenAI SDK의 audio 엔드포인트를 통한 TTS(Text-to-Speech) 호출도 지원하며, 예시는 아래와 같습니다.
+Chat 및 Embedding 코드 예시는 [OpenAI 호환 API](/docs/ko/air-api/openai-compatible-api) 페이지를 참고하세요. TTS(Text-to-Speech) 모델은 OpenAI SDK의 audio 엔드포인트로 호출하며, 예시는 아래와 같습니다.
 
 ### TTS 모델
+
+<Note>
+  새 AirCloud의 모델 목록에는 아직 TTS 모델이 없습니다. 아래 예시는 콘솔의 모델 목록에 TTS 모델이 있을 때 사용할 수 있습니다.
+</Note>
 
 <CodeGroup>
 
@@ -113,7 +120,7 @@ curl -s -X POST YOUR_ENDPOINT/audio/speech \
 ## 운영 시 주의사항
 
 - **키 보안**: 시크릿 키는 환경 변수로 관리하고, 코드 저장소에 커밋하지 마세요.
-- **사용량 확인**: 콘솔의 사용량 탭에서 모델별 호출량과 비용을 정기적으로 확인하세요.
+- **사용량 확인**: 프로젝트 **모니터링**의 **Air API 호출 내역** 탭에서 모델별 호출량과 비용을 정기적으로 확인하세요.
 - **크레딧 부족**: 크레딧이 소진되면 API 호출이 중단됩니다. 자동 충전을 설정해두는 것을 권장합니다.
 
 ## 관련 문서
@@ -131,7 +138,7 @@ curl -s -X POST YOUR_ENDPOINT/audio/speech \
     자주 발생하는 오류와 해결 방법을 확인합니다.
   </Card>
 
-  <Card title="API 레퍼런스" icon="book" href="/api-reference/ko/introduction" cta="레퍼런스 보기" arrow="true">
-    엔드포인트와 파라미터 등 API 상세 스펙을 확인합니다.
+  <Card title="관리 API 레퍼런스" icon="book" href="/api-reference/ko/introduction" cta="레퍼런스 보기" arrow="true">
+    서브, 작업, 볼륨을 다루는 관리 API를 확인합니다. Air API의 파라미터는 OpenAI 호환 API 페이지에 있습니다.
   </Card>
 </Columns>

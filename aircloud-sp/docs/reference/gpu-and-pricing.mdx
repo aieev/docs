@@ -28,9 +28,11 @@ The **GPU** field is the same on the serve, workspace and job create screens. Fi
 | Hourly price | The price of one replica running for an hour, shown as `{n} C /hr`. |
 | RAM, vCPU | The memory and CPUs one replica gets. |
 | Availability | How readily you can start it now. See the table below. |
-| Badges | **Recommended** fits your model or settings, **Reserved** is a GPU your organization rents long-term, and **Recently used** is one you used recently. |
+| Badges | **Recommended** fits your model or settings, **Reserved** is a GPU your organization rents long-term, and **Recently used** is one you used recently. **Short on memory** can't hold the model you chose, and **Can't split** means the model can't be split across that many GPUs. |
 
-If you choose a **Model size**, the picker works out the GPU memory you need and recommends the cheapest GPU that fits and is available now. GPUs that can't hold the model or aren't offered right now are folded under **GPUs you can't pick**, with the reason.
+When you create a serve from **My image**, you can choose a **Model size**. The picker works out the GPU memory you need and recommends the cheapest GPU that fits and is available now. GPUs that can't hold the model stay near the end of the list with a **Short on memory** badge.
+
+GPUs that aren't offered right now or don't work with the template you chose are folded under **GPUs you can't pick**, with the reason.
 
 To check availability again, click **Refresh availability**.
 
@@ -50,33 +52,35 @@ When none are free, click **Notify me when free** to get a notification when one
 
 Prices are shown in credits (C). 1 C equals 1 KRW. Korean organizations see whole numbers such as `1,000 C`. US organizations see amounts converted to USD, with two decimal places.
 
-The **Estimated cost** in the summary on the right of the create screen shows the price for the GPU and replica count you picked, per hour, day and 30 days. For a serve whose replica count changes automatically, it is based on the maximum replica count.
+The **Estimated cost** in the summary on the right of the create screen shows the price for the GPU and replica count you picked, per hour, day and 30 days. For a job, it shows 10 minutes, 1 hour and 1 day. For a serve whose replica count changes automatically, it is based on the maximum replica count.
 
 ## How usage is billed
 
 | Target | Billing |
 |---|---|
-| Serve | While it is on, you pay replicas × hourly price. Stopping it stops GPU charges. |
-| Workspace | While it is on, you pay the hourly price. Stopping it stops GPU charges. |
-| Job | Billed in 10-minute units (minimum 10 minutes). Retried runs are billed too. Time spent waiting for a GPU is not billed. |
+| Serve | While it is on, you pay replicas × hourly price, in 10-minute units. Stopping it stops GPU charges. |
+| Workspace | While it is on, you pay the hourly price, in 10-minute units. Stopping it stops GPU charges. |
+| Job | While it runs, you pay the hourly price, in 10-minute units. Retried runs are billed too. Time spent waiting for a GPU is not billed. |
 | Volume | Billed on the size you created, not on what you use. Shown in KRW and billed daily. See [Create and attach volumes](/docs/storage/volumes#check-pricing). |
+| Air API | Billed by the tokens your calls use. See the price of each model under **Air API** › **Models** in the console. |
 
-- Usage is measured and aggregated every 10 minutes. See what you spent in [View usage](/docs/console/usage).
+- Usage is counted in 10-minute blocks on the clock. Any block a replica runs in, even briefly, is charged in full. For example, if you start at 10:09 and stop at 10:11, you pay for 20 minutes.
+- See what you spent in [View usage](/docs/console/usage).
 - A serve or workspace that isn't responding is still charged while it is on. Stop it when you don't need it.
 - Replicas covered by a long-term rental are left out of the hourly charge and show **Reserved** on screen. For rentals, see [Long-term rentals](/docs/console/long-term-rentals).
 
 ## Balance and starting
 
-- In a prepaid organization, you need at least 100 C to start a serve or workspace.
+- In a prepaid organization, you need at least 100 C to start a serve or workspace from the console. To run a job, or to start a serve or workspace with the API or CLI, the balance only has to be above 0 C. Neither applies when a long-term rental covers everything you start.
 - If a prepaid organization's balance goes below zero, running jobs are cancelled, serves and workspaces stop, and volumes are frozen. Volumes are released when you add credits.
 
 To add credits, see [Credits and billing](/docs/console/billing).
 
 ## Replica limits
 
-There is a limit on how many replicas your organization can run at the same time. The **Replica limit** tile on the organization overview shows how many are in use and the limit.
+There is a limit on how many replicas your organization can run at the same time. The organization has an overall limit and a limit per GPU, and a serve with autoscaling counts as its maximum replicas. The **Replica limit** tile on the organization overview shows how many are in use and the limit.
 
-If you start a serve or workspace and the limit isn't enough, the **Not Enough Available Replicas** dialog opens.
+If you start a serve or workspace and the limit isn't enough but at least one replica can start, the **Not Enough Available Replicas** dialog opens. If none can start, the **Request replica limit increase** dialog opens right away. In the **Not Enough Available Replicas** dialog, you can:
 
 - Click **Start with N** to start only as many as you can now.
 - Click **Request more replicas** to ask for a higher limit. You can follow the request in your organization's [Requests](/docs/console/requests), and you get a notification when it is approved.

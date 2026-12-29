@@ -8,7 +8,7 @@ icon: "square-terminal"
 aircloud exec [OPTIONS] SERVICE
 ```
 
-Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project.
+Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project. A [personal token with permissions you chose yourself](/docs/console/cli-and-tokens#limit-what-a-token-can-do) also needs **Shell access (SSH, exec)**.
 
 `aircloud exec` requires a macOS or Linux terminal (TTY). On Windows, use [`aircloud ssh`](/cli/ssh) with a remote command such as `aircloud ssh dev hostname`. `aircloud exec` doesn’t support file transfers or port forwarding. To copy files, use `aircloud cp`.
 

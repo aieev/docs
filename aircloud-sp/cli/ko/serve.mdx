@@ -69,8 +69,8 @@ aircloud instance-types list
 환경 변수와 볼륨이 모두 필요 없는 템플릿이라면 다음 명령으로 서브를 중지 상태로 생성할 수 있어요.
 
 ```bash
-read -r -p 'Template ID: ' TEMPLATE_ID
-read -r -p 'Instance type ID: ' INSTANCE_TYPE
+printf 'Template ID: '; read -r TEMPLATE_ID
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 aircloud serve create --template "${TEMPLATE_ID:?}" --name web-template \
   --instance-type "${INSTANCE_TYPE:?}"
 ```
@@ -239,7 +239,7 @@ aircloud serve patch web --health-check-path / --health-check-timeout 90 -o json
 
 ```bash
 aircloud serve replicas web -o json
-read -r -p 'Replica ID: ' REPLICA_ID
+printf 'Replica ID: '; read -r REPLICA_ID
 aircloud serve logs web --replica "${REPLICA_ID:?}" --limit 500
 ```
 
@@ -282,7 +282,7 @@ aircloud serve logs web --no-history --follow
 
 ```bash
 aircloud serve list --include-workspaces
-read -r -p 'ID to delete: ' SERVICE_ID
+printf 'ID to delete: '; read -r SERVICE_ID
 aircloud serve delete "${SERVICE_ID:?}"
 ```
 

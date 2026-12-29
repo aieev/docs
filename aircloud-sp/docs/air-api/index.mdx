@@ -28,23 +28,27 @@ Air API is an API-based workload that lets you quickly integrate AI models by se
 
 ## Quickstart
 
-### 1. Select Air API from the Project Overview
+### 1. Open the Model List
 
-![Air Api Eng](/images/air-api-eng.png)
+{/* SCREENSHOT: air-api-models | /console/projects/:id/air-api | 모델 목록과 사이드바의 Air API 메뉴가 함께 보이게 */}
+<Frame>
+  <img src="/images/console/en/air-api-models.webp" alt="The Air API Models page in a project, listing each model with its type, status, and pricing." />
+</Frame>
 
-After creating your Organization and Project, navigate to the Project Overview page and select **Air API**.
+After creating your Organization and Project, open **Air API** \> **Models** in the Project sidebar.
 
 ### 2. Select a Model
 
-![Request Model Eng](/images/request-model-eng.png)
-
-Create an API workload and select the model you want to use. If the model you need is not available, you can submit a request through our feedback channel.
+Select the model you want to use from the list. There is nothing to create or start. If the model you need is not listed, you can request it from the same page.
 
 ### 3. Generate a Secret Key
 
-Go to **API Keys** → **Create New Secret Key**.
+Click **Issue API key** in the upper-right corner of the model page. If your Project already has a key, the button changes to **Add to an existing key**, and you can add the model to that key. You can also create a key from **Keys** \> **API keys** \> **Create secret key**.
 
-![Create Api Key Eng](/images/create-api-key-eng.png)
+{/* SCREENSHOT: keys-api-create | /console/projects/:id/keys/api | 「새 시크릿 키 생성」 창에서 이름과 접근 대상이 보이게 */}
+<Frame>
+  <img src="/images/console/en/keys-api-create.webp" alt="The window for creating a secret key, opened from the Keys menu" />
+</Frame>
 
 <Warning>
   A secret key is displayed only once after it is created. Be sure to copy and store it in a secure location.
@@ -56,9 +60,18 @@ After generating your secret key, open the desired model card and click <Icon ic
 
 ### 5. Test in Playground
 
-Open the Playground to interact with the model directly from the web interface. When you need dedicated resources, lower latency, or specific GPU configurations, you can seamlessly migrate the same workload to Air Container.
+Open the Playground to interact with the model directly from the web interface. You can use the Playground up to 50 times a day, and it does not consume credits. When you need a dedicated GPU, you can deploy a model yourself with [Air Container](/docs/air-container).
 
-![Example Playground Eng](/images/example-playground-eng.png)
+{/* SCREENSHOT: air-api-playground | /console/projects/:id/air-api/:modelId | Playground 탭. 질문과 답변 한 번, 오른쪽 채팅 설정이 보이게 */}
+<Frame>
+  <img src="/images/console/en/air-api-playground.webp" alt="The Playground tab on a model page, with the conversation on the left and Chat Settings on the right." />
+</Frame>
+
+## Billing
+
+API calls are charged to your credits by the number of input and output tokens. The price per million tokens is shown at the top of the model page. Usage is collected every 10 minutes for each Project and model, rounded to the nearest 1 C, and deducted.
+
+For prepaid Organizations, calls stop with a `402` error when the balance reaches 0 C or less, and resume after you add credits.
 
 ## Related Documentation
 

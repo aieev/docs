@@ -157,6 +157,8 @@ To share one file without a key, create a share link (presigned URL). Anyone wit
 aws --endpoint-url https://s3-ap3.aieevcloud.com s3 presign s3://<VOLUME_ID>/models/model.bin --expires-in 3600
 ```
 
+A link made with this command is for downloads only. To make an upload link, sign a `put_object` request with `generate_presigned_url` in boto3.
+
 If you turn off or delete the key that signed the link, the link stops working within a minute. With aws-cli v1, run `aws configure set default.s3.signature_version s3v4` first.
 
 ## Move files with the CLI

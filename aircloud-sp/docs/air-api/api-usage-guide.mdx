@@ -18,9 +18,12 @@ If your application already uses the OpenAI SDK, you only need to replace two se
 
 ## Find Your Endpoint and Secret Key
 
-Select your API workload in the Console, then click <Icon icon="code" /> **View Code** to view the endpoint URL and code samples for the selected model.
+Select a model from **Air API** \> **Models** in the Console, then click <Icon icon="code" /> **View Code** to view the endpoint URL and code samples for the selected model.
 
-![Code Sample Eng](/images/code-sample-eng.png)
+{/* SCREENSHOT: air-api-code | /console/projects/:id/air-api/:modelId | 코드 보기로 연 코드 샘플 창, Python 탭 */}
+<Frame>
+  <img src="/images/console/en/air-api-code.webp" alt="The Code Samples window with a Python example that includes the base URL and model ID." />
+</Frame>
 
 Replace `YOUR_ENDPOINT` and `YOUR_API_KEY` in the sample code with the values from your Console.
 
@@ -38,9 +41,13 @@ Authorization: Bearer YOUR_API_KEY
 
 ## Code Examples
 
-For chat completion and embedding examples, see the [OpenAI Compatible API](/docs/air-api/openai-compatible-api) page. Air API also supports text-to-speech through the OpenAI SDK's audio endpoint, shown below.
+For chat completion and embedding examples, see the [OpenAI Compatible API](/docs/air-api/openai-compatible-api) page. Text-to-speech (TTS) models use the OpenAI SDK's audio endpoint, shown below.
 
 ### TTS Models
+
+<Note>
+  The new AirCloud does not list a TTS model yet. The examples below apply when a TTS model appears in the Console's model list.
+</Note>
 
 <CodeGroup>
 
@@ -113,7 +120,7 @@ curl -s -X POST YOUR_ENDPOINT/audio/speech \
 ## Best Practices
 
 - **Protect your API key** — Store your secret key as an environment variable and never commit it to a source repository.
-- **Monitor usage** — Regularly review API usage and costs in the **Usage** tab of the Console.
+- **Monitor usage** — Regularly review calls and costs for each model in the **Air API calls** tab of your Project's **Monitoring** page.
 - **Maintain available credits** — API requests stop when your credits are exhausted. We recommend enabling automatic top-up to avoid service interruptions.
 
 ## Related Documentation
@@ -131,7 +138,7 @@ curl -s -X POST YOUR_ENDPOINT/audio/speech \
     Find solutions to common issues and errors.
   </Card>
 
-  <Card title="API Reference" icon="book" href="/api-reference/introduction" cta="View API Reference" arrow="true">
-    Explore detailed API specifications, including endpoints and parameters.
+  <Card title="Management API Reference" icon="book" href="/api-reference/introduction" cta="View API Reference" arrow="true">
+    Explore the management API for services, jobs, and volumes. Air API parameters are on the OpenAI Compatible API page.
   </Card>
 </Columns>

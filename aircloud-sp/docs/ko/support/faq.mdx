@@ -15,7 +15,7 @@ AirCloud를 쓰다 자주 묻는 질문과 답을 모았어요. 찾는 답이 �
   </Accordion>
 
   <Accordion title="관리 API와 CLI는 어느 주소로 연결하나요">
-    새 AirCloud의 관리 API 주소는 `https://api.ap3.aieev.cloud/external/api/v1`이에요. `aircloud-cli` 0.3 이상은 이 주소를 기본으로 써요. 기존 AirCloud의 주소(`external.aieev.cloud:5000`)를 설정해 두었다면 바꿔 주세요. 자세한 내용은 [AirCloud CLI](/cli/ko/overview)를 봐 주세요.
+    새 AirCloud의 관리 API 주소는 `https://api.ap3.aieev.cloud/external/api/v1`이에요. `aircloud-cli` 0.3 이상은 이 주소를 기본으로 써요. 환경 변수 `AIRCLOUD_API_BASE_URL`이나 직접 만든 스크립트에 기존 AirCloud의 주소(`external.aieev.cloud:5000`)를 넣어 두었다면 바꿔 주세요. 자세한 내용은 [AirCloud CLI](/cli/ko/overview)를 봐 주세요.
   </Accordion>
 </AccordionGroup>
 
@@ -23,7 +23,7 @@ AirCloud를 쓰다 자주 묻는 질문과 답을 모았어요. 찾는 답이 �
 
 <AccordionGroup>
   <Accordion title="요금은 언제 나가요">
-    켜져 있는 동안 나가요. 서브와 워크스페이스는 켜져 있는 시간만큼, 작업은 실행한 시간만큼 10분 단위로, 볼륨은 만든 용량만큼 하루 단위로 나가요. 사용량은 10분 간격으로 측정해 크레딧에서 빠져요. 자세한 기준은 [GPU와 요금](/docs/ko/reference/gpu-and-pricing#과금-기준)을 봐 주세요.
+    켜져 있는 동안 나가요. 서브, 워크스페이스, 작업은 시계 기준 10분 단위로 세고, 조금이라도 켜져 있던 10분은 10분치로 계산해요. Air API는 토큰을 쓴 만큼, 볼륨은 만든 용량만큼 하루 단위로 나가요. 사용량은 10분 간격으로 측정해 크레딧에서 빠져요. 자세한 기준은 [GPU와 요금](/docs/ko/reference/gpu-and-pricing#과금-기준)을 봐 주세요.
   </Accordion>
 
   <Accordion title="서브를 꺼 두면 요금이 나가나요">
@@ -43,7 +43,7 @@ AirCloud를 쓰다 자주 묻는 질문과 답을 모았어요. 찾는 답이 �
   </Accordion>
 
   <Accordion title="크레딧은 어떻게 충전하나요">
-    조직 메뉴의 **결제** 화면에서 **크레딧 충전** 탭을 열어 충전해 주세요. 조직의 결제 권한이 있어야 해요. 자동 충전을 켜 두면 잔액이 정한 금액 아래로 내려갈 때 등록한 카드로 채워요. 자세한 내용은 [크레딧과 결제](/docs/ko/console/billing)를 봐 주세요.
+    조직 화면의 **크레딧 결제**에서 **크레딧 충전** 탭을 열어 충전해 주세요. 크레딧 관리 권한이 있어야 해요. 자동 충전을 켜 두면 잔액이 정한 금액 아래로 내려갈 때 등록한 카드로 채워요. 자세한 내용은 [크레딧과 결제](/docs/ko/console/billing)를 봐 주세요.
   </Accordion>
 </AccordionGroup>
 
@@ -69,15 +69,15 @@ AirCloud를 쓰다 자주 묻는 질문과 답을 모았어요. 찾는 답이 �
   <Accordion title="고른 GPU에 빈자리가 없어요">
     만들기 화면의 GPU 카드에서 지금 남은 자리를 확인할 수 있어요. 자리가 없을 때는 이렇게 해 보세요.
 
-    - 서브는 빈 장비가 생기기를 기다렸다가 자동으로 배포돼요.
+    - 서브와 워크스페이스는 만들어 두면 자리가 날 때까지 기다렸다가 자동으로 시작돼요.
     - 작업은 15분 동안 자리를 기다리고, 그 안에 자리가 나지 않으면 요금 없이 실패해요.
-    - 다른 GPU를 고르거나, 필요한 GPU를 [요청 내역](/docs/ko/console/requests)에서 요청할 수 있어요.
+    - 다른 GPU를 고르거나, 만들기 화면의 **자리 나면 알림만 받기**로 [대기 신청](/docs/ko/console/requests#대기-신청과-한도-증가)을 할 수 있어요.
 
     자세한 내용은 [GPU와 요금](/docs/ko/reference/gpu-and-pricing)을 봐 주세요.
   </Accordion>
 
   <Accordion title="레플리카를 더 띄울 수 없다고 나와요">
-    조직이 동시에 띄울 수 있는 [레플리카 수에 한도](/docs/ko/reference/gpu-and-pricing#레플리카-한도)가 있어요. **GPU 한도 부족** 창에서 띄울 수 있는 만큼만 시작하거나 **한도 늘리기 요청**을 보내 주세요.
+    조직이 동시에 띄울 수 있는 [레플리카 수에 한도](/docs/ko/reference/gpu-and-pricing#레플리카-한도)가 있어요. 한 개라도 띄울 수 있으면 **GPU 한도 부족** 창이 열려요. 띄울 수 있는 만큼만 시작하거나 **한도 늘리기 요청**을 눌러 주세요. 하나도 띄울 수 없으면 한도 증가를 요청하는 창이 바로 열려요.
   </Accordion>
 
   <Accordion title="서브가 실행중인데 요청이 실패해요">

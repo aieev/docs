@@ -9,16 +9,16 @@ A serve is a server you keep on to take requests, like a model API, an agent, or
 
 - **Decide what to run.** You can use a ready-made template or your own container image. The image must be built for linux/amd64.
 - **If you have an API key**, you can link it while creating the serve. You can create the serve without one and allow it in a key later. To create a key, see [Manage keys](/docs/project/keys).
-- Prepaid organizations need **a balance of at least 100 C** to start a serve. Add credits in [Credits and billing](/docs/console/billing).
+- Prepaid organizations need **a balance above 0 C** to deploy a serve. Starting an existing serve from the console needs at least 100 C. Add credits in [Credits and billing](/docs/console/billing).
 
 ## Create and deploy a serve
 
 <Steps>
   <Step title="Open the serve form">
-    In your project, open **Serve**, click **Create**, and select **New**. The form has three sections: **Image**, **GPU**, and **Review settings**.
+    In your project, open **Serve**, click **Create**, and select **New**. The form has three sections: one for the image or template, **GPU**, and **Review settings**.
   </Step>
   <Step title="Choose how to start">
-    In the **Image** section, choose one option under **How to start**.
+    At the top of the first section, choose how to start.
 
     - **Template**: serving environments such as vLLM and ComfyUI are ready to use. Click **Choose a template** and pick one from **Built-in** or **My templates**. The template fills in settings such as the port and health check.
     - **My image**: enter your image in **Container image**. Docker Hub images work without a domain. For a private image, click **Private image? Add credentials** and enter the registry credentials.
@@ -31,7 +31,7 @@ A serve is a server you keep on to take requests, like a model API, an agent, or
     ```
   </Step>
   <Step title="Pick a GPU">
-    In the **GPU** section, pick the GPU for the serve. Each GPU shows its hourly price and how many are free. Tell it the model size, and it recommends a GPU with enough memory. GPUs without enough memory can't be selected.
+    In the **GPU** section, pick the GPU for the serve. Each GPU shows its hourly price and how many are free. With **My image**, you can tell it the model size, and it recommends a GPU with enough memory. GPUs without enough memory are marked **Short on memory**.
 
     You can pick a GPU that has nothing free right now. Create the serve and it starts as soon as one frees up. Nothing is charged before it starts.
   </Step>
@@ -67,7 +67,7 @@ After you deploy, the status moves through **Starting** to **Running**. On the *
 | Access › Port | 80 | The container port that takes requests. If the image exposes a port or you pick a template, that value is filled in. |
 | Access › Health check path | None | A 200 response from this path means the replica is ready. For example: `/health` |
 | Access › API keys | None | The keys you pick can call this serve right after it's created. You need key management permission in the project to pick keys. |
-| Access › Extra ports | None | Extra web app ports such as Gradio or TensorBoard. Each port gets its own address, and the app must listen on `0.0.0.0`. |
+| Access › Extra ports | None | Extra web app ports such as Gradio or TensorBoard. Only listed ports are open. Each port gets its own address, and the app must listen on `0.0.0.0`. |
 | Access › IP allowlist | All IPs allowed | Accepts requests only from the listed IP ranges. |
 | Environment variables | None | Values the container gets when it starts. Put secrets such as tokens here too. |
 | Storage › Persistent volume | None | Attaches storage whose data survives stops and restarts. See [Attach a persistent volume](#attach-a-persistent-volume) below. |
@@ -79,6 +79,7 @@ After you deploy, the status moves through **Starting** to **Running**. On the *
 | Advanced › Health check › Metrics path | None | Where the container exposes metrics. For example: `/metrics` |
 | Advanced › Access › SSH keys | None | Selected keys are added to the container from its first start. Keys linked later apply only after a restart. |
 | Advanced › Placement › Auto-upgrade to an equal-or-better GPU | On | If the selected GPU is busy, it starts on an equal-or-better GPU in the same family. The price stays the same. Not available with a persistent volume. |
+| Advanced › Placement › Cloud Type | AirCloud Plus | The kind of machine the serve runs on. Only AirCloud Plus can be selected for now. |
 | Advanced › Placement › Shared memory (/dev/shm) | Half of the machine's memory | Change it only for workloads that use a lot of shared memory, like PyTorch DataLoader. |
 
 <Note>
@@ -87,23 +88,23 @@ Serves have no separate secret store. Put tokens and passwords in environment va
 
 ## Set the serve ID
 
-The serve ID is part of the endpoint address. **Public URL (Example)** shows how the address will look.
+The serve ID is part of the endpoint address. The address looks like this:
 
 ```text
 https://api.ap3.aieev.cloud/endpoints/<serve ID>/
 ```
 
 - It's 3 to 63 characters long and uses lowercase letters, numbers, and hyphens only.
-- Click **Generate random ID** for a new ID, or type your own and click **Check Availability**.
+- Click **Generate random ID** for a new ID, or type your own. The form checks whether your ID is available as you type.
 - You can't change it after the serve is created. Because the address doesn't change, you can wire it into your app before you start the serve.
 
 ## Attach a persistent volume
 
 Data saved inside the container may be lost when the serve restarts or is recreated. If you have data to keep, such as model files or installed packages, turn on **Persistent volume** under **Storage**.
 
-- **Create new volume**: creates a volume just for this serve. Size is 1 to 1000 GB, and the default is 30 GB.
-- **Attach existing volume**: choose this to share data with other serves. Workloads that write to the same file at once (file-based DBs such as SQLite) may corrupt data.
-- **Volume mount path**: the path inside the container where the volume is mounted. Only data under it is kept. Separate several paths with commas, and each path is stored in its own folder in the volume.
+- **Create new**: creates a volume just for this serve. It's 30 GB unless you change the size. You can go up to your organization's volume size limit, 100 GB by default. [Contact us](/docs/support/contact-and-feedback) if you need more.
+- **Attach existing**: choose this to share data with other serves. Workloads that write to the same file at once (file-based DBs such as SQLite) may corrupt data.
+- **Mount path**: the path inside the container where the volume is mounted. Only data under it is kept. Separate several paths with commas, and each path is stored in its own folder in the volume.
 
 A serve with a persistent volume runs only on machines that can use volumes. You can manage volumes separately in [Create and attach volumes](/docs/storage/volumes).
 

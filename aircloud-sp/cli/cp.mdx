@@ -10,7 +10,7 @@ aircloud cp [OPTIONS] SRC DST
 
 Use `SERVICE:PATH` for the file or directory in the container and a local path for the other argument. For uploads, `DST` is the remote path. For downloads, `SRC` is the remote path. Relative paths in the container start in its working directory.
 
-Set `SERVICE` to the ID or name of a running Serve or Workspace. You need **Read & edit** on **Serve** in the project.
+Set `SERVICE` to the ID or name of a running Serve or Workspace. You need **Read & edit** on **Serve** in the project. A [personal token with permissions you chose yourself](/docs/console/cli-and-tokens#limit-what-a-token-can-do) also needs **Shell access (SSH, exec)**.
 
 `aircloud cp` opens its own SSH tunnel. Use `-i` to specify the private key you use with [`aircloud ssh`](/cli/ssh).
 

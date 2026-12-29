@@ -29,7 +29,7 @@ OpenSSH는 `%h`를 `Host` 블록의 `HostName` 값으로 바꿔요. `ssh-config`
 ProxyCommand aircloud ssh-proxy %h --stdio
 ```
 
-`ssh-config`로 저장한 별칭으로 접속해 주세요. 터미널에서 `ssh-proxy`를 직접 실행하면 SSH 배너를 출력한 뒤 입력을 기다릴 수 있어요.
+`ssh-config`로 저장한 별칭으로 접속해 주세요. 터미널에서 `ssh-proxy`를 직접 실행하면 오류를 출력하고 종료 코드 `1`로 끝나요.
 
 ```bash
 ssh aircloud-dev

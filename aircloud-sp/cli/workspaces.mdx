@@ -81,7 +81,7 @@ aircloud workspaces create --template TEMPLATE --name NAME [OPTIONS]
 
 ```bash
 aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
-  --volume "$VOLUME_ID"
+  --instance-type "$INSTANCE_TYPE" --volume "$VOLUME_ID"
 ```
 
 **Flags**
@@ -91,7 +91,7 @@ aircloud workspaces create --template "$TEMPLATE_ID" --name demo-lab \
 | `--template TEMPLATE` | Required. Workspace template ID or name | None |
 | `--name TEXT` | Required. Workspace name | None |
 | `--volume VOLUME` | ID or name of the existing volume to mount at `/workspace`. Required if the template uses persistent storage | None |
-| `--instance-type TEXT` | Instance type ID or name | Template |
+| `--instance-type TEXT` | Instance type ID or name. Required if the template doesn’t set one | Template |
 | `--ssh-key KEY` | Registered SSH key ID or name, repeatable | None |
 | `--env KEY=VALUE` | Environment variable, repeatable | None |
 | `--tag KEY=VALUE` | Tag, repeatable | None |

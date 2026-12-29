@@ -23,7 +23,7 @@ Data saved to a path that is not on a volume is lost when the container restarts
   <Step title="Enter a name and size">
     For **Volume name**, enter 3 to 63 lowercase letters, digits and hyphens (-). The name must start and end with a letter or digit, and it must be unique within the project.
 
-    For **Size (GB)**, enter a whole number from 1 to 1000. The default is 30 GB. After creation the size can only grow, so pick what you need.
+    For **Size (GB)**, enter a whole number of 1 or more. The default is 30 GB, and you can go up to your organization's volume size limit, 100 GB by default. If you need more, [contact us](/docs/support/contact-and-feedback). After creation the size can only grow, so pick what you need.
   </Step>
   <Step title="Choose a starting point">
     Under **Starting point**, choose **Empty volume** for a blank volume. Choose **Restore from a snapshot** to create the volume from another volume's snapshot or backup. A restored volume takes the source volume's size and protection level.
@@ -51,7 +51,7 @@ A new volume first shows **Not ready**. Its storage is prepared the first time y
 
 ## Attach a volume
 
-You attach a volume when you create a workspace, job or serve, or when you change its settings, not from the volume screen. The **Attachments** tab on a volume only shows where it is attached.
+You attach a volume when you create a workspace, job or serve, not from the volume screen. For a serve, you can also change it later in the settings. The **Attachments** tab on a volume only shows where it is attached.
 
 ### Attach to a workspace
 
@@ -59,13 +59,15 @@ Every workspace has exactly one `/workspace` volume. Its path is fixed at `/work
 
 To add volumes for datasets or results, click **Add volume**. The default path is `/data/<volume name>`, and the mode is **Read-write** or **Read-only**. Another workspace's `/workspace` volume can only be added as an extra volume in **Read-only** mode.
 
+You can't swap or add volumes after the workspace is created. Attach every volume you need when you create it.
+
 For the full screen, see [Create a workspace](/docs/air-container/workspaces/create).
 
 ### Attach to a serve
 
 When you create a serve or change its settings, turn on **Persistent volume** and enter the **Volume Mount Path**. You can enter several paths separated by commas. Data saved outside the mount paths does not survive when the serve is recreated.
 
-A serve with a persistent volume runs only on the machine that holds the volume, so it does not fall back to another GPU automatically. You can change the persistent volume after you stop the serve. For the full screen, see [Create a serve](/docs/air-container/serve/create).
+A serve with a persistent volume runs only on the machine that holds the volume, so it does not fall back to another GPU automatically. You can change the persistent volume after you stop the serve. Turning it off or switching to another volume only detaches it. The volume and its data stay. For the full screen, see [Create a serve](/docs/air-container/serve/create).
 
 ### Attach to a job
 
@@ -88,7 +90,7 @@ On a machine that holds the volume's data, the volume uses the local disk, which
 
 Open the **Attachments** tab on a volume to see the environments that mount it. The table shows **Type**, **Name**, **Run state**, **Mount path** and **Access**. If **Access** is network, work with many small files can be slow.
 
-To change an attachment, open the workspace or serve and change the volume in its settings.
+To change a serve's attachment, stop the serve and change the volume in its settings. You can't change a workspace's volumes after it is created.
 
 ## Protect your data
 
@@ -109,7 +111,7 @@ You can change the protection level while the volume is available. You can't cha
 Snapshots keep point-in-time copies of the volume on a schedule. Use them to bring back data that was deleted or damaged by mistake.
 
 - Turn on **Use snapshots**, choose the **Interval** and **Retention**, and click **Save settings**. Retention applies to automatic snapshots only. Manual snapshots stay until you delete them.
-- Click **Create snapshot now** to save the current state right away.
+- Click **Create snapshot now** to save the current state right away. You can keep up to 5 manual snapshots per volume.
 - In the snapshot history, choose **Restore into a new volume** to create a new volume and leave the original unchanged.
 - Choose **Roll back** to return the volume to that point. Data changed since then is lost. Stop every workspace, job and serve that uses the volume before you roll back. The volume can't be reached over S3 during the rollback.
 
@@ -123,7 +125,7 @@ Turn on **Use external backup** to back up the volume's data to an external stor
 
 ## Grow a volume
 
-On the volume's **Settings** tab, click **Change capacity** and enter the **New size (GB)**. Enter a whole number larger than the current size, up to 1000 GB. The change applies without restarting attached environments.
+On the volume's **Settings** tab, click **Change capacity** and enter the **New size (GB)**. Enter a whole number larger than the current size, up to your organization's volume size limit (100 GB by default). The change applies without restarting attached environments.
 
 You can't shrink a volume. If you need a smaller one, create a new volume and move your data.
 
@@ -133,7 +135,7 @@ On the same tab, **Rename** changes the name. The volume ID, data and attachment
 
 <Steps>
   <Step title="Detach the volume">
-    You can't delete a volume that is attached to a workspace or serve, or used by a job that hasn't finished. Detach it in the workspace or serve settings first.
+    You can't delete a volume that is attached to a workspace or serve, or used by a job that hasn't finished. For a serve, stop it and detach the volume in its settings. You can't detach a volume from a workspace, so delete the workspace before you delete the volume.
   </Step>
   <Step title="Delete it">
     On the volume's **Settings** tab, click **Delete** next to **Delete volume**. Type `DELETE` in the dialog to confirm.

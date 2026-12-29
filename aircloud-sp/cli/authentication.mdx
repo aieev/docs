@@ -31,7 +31,7 @@ Sign in with your AirCloud account to switch between projects. For scripts that 
 
 ## Prepare a token for CI
 
-1. In the console, open [**CLI & tokens**](/docs/console/cli-and-tokens) > **Personal tokens** > **Create token** and choose the project. Tokens start with `acpat_` and expire after 30 days.
+1. In the console, open [**CLI & tokens**](/docs/console/cli-and-tokens) > **Personal tokens** > **Create token** and choose the project. Choose how long the token lasts: 7, 30 (default), 90, or 180 days, or 1 year. [Limit its permissions and targets](/docs/console/cli-and-tokens#limit-what-a-token-can-do) to what your CI needs. Tokens start with `acpat_`.
 2. Copy the personal token now. The console shows it only once. Save it as a CI secret and configure your pipeline to set `AIRCLOUD_TOKEN` from that secret at runtime.
 3. Check the account and project before submitting a [Job](/cli/guides/first-job). This script stops if `AIRCLOUD_TOKEN` is unset or empty.
 
@@ -41,7 +41,7 @@ Sign in with your AirCloud account to switch between projects. For scripts that 
    ```
 
 <Warning>
-  Anyone with your token can use your permissions in the selected project. Keep it out of source code, shell history, and logs. Before using it, check that the CLI will connect to an API URL you trust.
+  Anyone with your token can do everything the token allows in the selected project. Keep it out of source code, shell history, and logs. Before using it, check that the CLI will connect to an API URL you trust.
 </Warning>
 
 <span id="which-credential-is-used" />
@@ -59,4 +59,4 @@ Only the owner can read `~/.aircloud/credentials.json`. The CLI stores [settings
 
 The CLI allows HTTP only for `localhost`, `127.0.0.1`, and `::1`. For any other HTTP host, it exits with code `2` before sending credentials.
 
-[`ssh`](/cli/ssh), [`ssh-proxy`](/cli/ssh-proxy), and [`exec`](/cli/exec) use the same session or token. You need **Read & edit** permission for **Serve** in the project you connect to.
+[`ssh`](/cli/ssh), [`ssh-proxy`](/cli/ssh-proxy), and [`exec`](/cli/exec) use the same session or token. You need **Read & edit** permission for **Serve** in the project you connect to. A [personal token with permissions you chose yourself](/docs/console/cli-and-tokens#limit-what-a-token-can-do) also needs **Shell access (SSH, exec)**.

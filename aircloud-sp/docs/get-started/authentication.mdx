@@ -11,7 +11,7 @@ AirCloud uses a different credential for each kind of work. On this page you'll 
 |---|---|---|
 | Using the console | Console sign-in (email, GitHub, Google) | Sign up in the [console](https://console.ap3.aieev.cloud/console) |
 | Managing serves and jobs with the CLI or management API | User token: a sign-in token or a personal token (`acpat_…`) | `aircloud login`, or **CLI & tokens** in the account menu |
-| Calling serves and workspaces | API key (`sk-…`) | **Keys** › **API Keys** in the project |
+| Calling serves, workspaces, and Air API | API key (`sk-…`) | **Keys** › **API Keys** in the project |
 
 <Warning>
 API keys don't work with the management API or the CLI. Sending one returns `403 USER_TOKEN_REQUIRED`. To manage serves or jobs from scripts, use a user token.
@@ -80,11 +80,11 @@ curl https://api.ap3.aieev.cloud/external/api/v1/me \
   -H "Authorization: Bearer <YOUR_PERSONAL_TOKEN>"
 ```
 
-Each user token can send up to 10 requests per second and 600 per minute. Beyond that you get `429 RATE_LIMITED`. The full management API is in the [API reference](/api-reference/introduction).
+Each user can send up to 10 requests per second and 600 per minute, counted across all of their tokens. Beyond that you get `429 RATE_LIMITED`. The full management API is in the [API reference](/api-reference/introduction).
 
 ## API keys
 
-API keys are for **calling** the serves and workspaces you've deployed. Each key needs a list of targets it can call; it can't call anything you didn't choose.
+API keys are for **calling** the serves and workspaces you've deployed, and Air API models. For serves and workspaces, each key needs a list of targets it can call; it can't call a serve or workspace you didn't choose. Air API models can be called without being chosen.
 
 ### Create an API key
 
@@ -93,7 +93,7 @@ API keys are for **calling** the serves and workspaces you've deployed. Each key
     In the project menu, open **Keys**, go to the **API Keys** tab, and select **Create secret key**.
   </Step>
   <Step title="Name it and choose access">
-    Give the key a name that says what it's for, then under **Access** choose the serves it can call and the workspaces it can open. If you choose nothing, the key can't reach anything. You can edit access later.
+    Give the key a name that says what it's for, then under **Access** choose the serves it can call and the workspaces it can open. If you choose nothing, the key can't reach any serve or workspace. You can edit access later.
   </Step>
   <Step title="Copy the key">
     The secret key is shown only once. If you lose it, you'll need to create a new one.
@@ -127,8 +127,10 @@ curl https://api.ap3.aieev.cloud/endpoints/<alias>/v1/models \
 | `403` This personal token only works in the project it was created for | You chose a project other than the one the token was created for. | Use a personal token created for that project. |
 | `400` Select a project with the X-Aircloud-Project header | You called with a sign-in token but didn't choose a project. | Add the `X-Aircloud-Project` header, or run `aircloud projects use <project_id>`. |
 | `429 RATE_LIMITED` | Too many requests in a short time. | Wait a moment and try again. |
-| `401 invalid_api_key` (serve call) | A private serve was called without a key, or the key is wrong. | Attach an API key from the project. |
-| `403 API_KEY_ENDPOINT_NOT_ALLOWED` (serve call) | The serve isn't in the key's access list. | Edit the key in **Keys** › **API Keys** and add the serve to its access. |
+| `401 invalid_api_key` or `401 UNAUTHENTICATED` (serve call) | A private serve was called without a key, or the key is wrong. | Attach an API key from the project. |
+| `403 insufficient_permissions` or `403 API_KEY_ENDPOINT_NOT_ALLOWED` (serve call) | The serve isn't in the key's access list. | Edit the key in **Keys** › **API Keys** and add the serve to its access. |
+
+When you call a serve, OpenAI-compatible paths such as `/v1/chat/completions` return `invalid_api_key` and `insufficient_permissions`. Other paths return `UNAUTHENTICATED` and `API_KEY_ENDPOINT_NOT_ALLOWED`.
 
 See [Error codes](/docs/reference/error-codes) for the full list.
 

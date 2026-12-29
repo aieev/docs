@@ -4,7 +4,7 @@ description: "Python HTTP 서버를 배포하고 엔드포인트를 확인한 �
 icon: "rocket"
 ---
 
-공개 이미지 `python:3.12-slim`으로 `ok`를 반환하는 레플리카 하나를 배포해요. [CLI 설치](/cli/ko/install)와 [로그인](/cli/ko/authentication)을 마치고 같은 Bash 세션에서 단계별로 실행해 주세요.
+공개 이미지 `python:3.12-slim`으로 `ok`를 반환하는 레플리카 하나를 배포해요. [CLI 설치](/cli/ko/install)와 [로그인](/cli/ko/authentication)을 마치고 같은 터미널 세션에서 단계별로 실행해 주세요.
 
 ## 1. 인스턴스 타입 선택하기
 
@@ -14,7 +14,7 @@ icon: "rocket"
 aircloud whoami
 aircloud projects list
 aircloud instance-types list
-read -r -p 'Instance type ID: ' INSTANCE_TYPE
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. 중지 상태로 서브 생성하기
@@ -38,7 +38,7 @@ aircloud serve create --name demo-http --image python:3.12-slim --public \
 `create`가 출력한 서브 ID를 입력해 주세요. 응답이 없었다면 다시 생성하기 전에 `aircloud serve list --search demo-http`로 조회해 주세요. 시작하기 전에 `get` 결과에서 서브 ID와 이름을 확인해 주세요.
 
 ```bash
-read -r -p 'Serve ID: ' SERVICE_ID
+printf 'Serve ID: '; read -r SERVICE_ID
 aircloud serve get "${SERVICE_ID:?}"
 ```
 
@@ -68,7 +68,7 @@ aircloud serve get "${SERVICE_ID:?}" -o json
 
 ## 4. 엔드포인트 호출하기
 
-상태가 `RUNNING`이면 콘솔의 테스트 호출에서 `GET /`을 요청해 주세요. HTTP 200과 응답 본문 `ok`를 확인해 주세요.
+상태가 `RUNNING`이면 콘솔에서 서브의 **개요** 탭을 열고 **호출 예시**의 **콘솔에서 호출해 보기**로 `GET /` 요청을 보내 주세요. HTTP 200과 응답 본문 `ok`를 확인해 주세요.
 
 콘솔 밖에서 비공개 엔드포인트를 호출하려면 [이 서브에 접근할 수 있는 프로젝트 API 키](/docs/ko/air-container/serve/call)를 사용해 주세요. CLI 로그인 토큰은 관리 요청에만 사용해요.
 

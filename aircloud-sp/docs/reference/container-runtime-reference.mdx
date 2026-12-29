@@ -46,7 +46,7 @@ Health checks tell whether a serve is ready to take requests and whether it keep
 | Item | Default | Details |
 |---|---|---|
 | **Health check path** | None | When this path returns 200, the serve is treated as ready. If it stops responding, the serve is marked unhealthy. |
-| **Readiness timeout** | 600 seconds | If the health check doesn't pass within this time, the start fails. |
+| **Readiness timeout** | 600 seconds | If the health check doesn't pass within this time, the start fails. For serves created from a release or through the API, it's 300 seconds unless you set it. |
 | **Response timeout** | 300 seconds | How long to wait for a health check response. Leave it empty to wait as long as the readiness timeout. |
 | **Metrics path** | None | The path where your app exposes metrics, such as `/metrics`. |
 
@@ -61,7 +61,7 @@ AirCloud also adds some environment variables.
 
 | Name | Added to | Details |
 |---|---|---|
-| `PYTHONUNBUFFERED` | Serves, workspaces | Set to `1` if you didn't set it. It keeps Python output from getting stuck in a buffer and leaving your logs empty. Your own value wins. |
+| `PYTHONUNBUFFERED` | Serves, workspaces, jobs | Set to `1` if you didn't set it. It keeps Python output from getting stuck in a buffer and leaving your logs empty. Your own value wins. |
 | `AIRCLOUD_AUTHORIZED_KEYS` | Serves and workspaces with linked SSH keys | The linked SSH public keys, added when the container starts. See [Connect with SSH](/docs/air-container/ssh). |
 
 ## Shared memory

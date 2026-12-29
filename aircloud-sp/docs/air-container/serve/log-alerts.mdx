@@ -8,7 +8,7 @@ With log alerts, you get a notification and email when certain text appears in t
 ## Before you begin
 
 - You create log alerts on the **Logs** tab of a serve or job.
-- Anyone can create rules that notify themselves. To create rules that notify other people, or to change rules other people created, you need organization settings permission (the owner). Check permissions in [Members and permissions](/docs/console/members).
+- Anyone can create rules that notify themselves. To create rules that notify other people, or to change rules other people created, you need the **Organization settings** permission. Check permissions in [Members and permissions](/docs/console/members).
 
 ## Create a log alert
 
@@ -17,7 +17,7 @@ With log alerts, you get a notification and email when certain text appears in t
     On the **Logs** tab of a serve or job, click **Log alerts**. The rule list for this serve or job opens on the right. Click **Add rule**.
   </Step>
   <Step title="Enter a pattern">
-    In **Pattern**, enter what to look for. You can use **Text** or **Regex**.
+    In **Pattern**, enter what to look for. It matches the text as you type it. Turn on the **Regex** button in the field to use a regular expression.
 
     - Text example: `block I/O failed`
     - Regex example: `status=5\d\d`
@@ -35,7 +35,7 @@ With log alerts, you get a notification and email when certain text appears in t
     Under **Notify**, choose how often to alert again while the condition keeps being met: at most once every 30 minutes, once an hour, once every 4 hours, or once a day. With **Only once**, you're alerted the first time only, and then the rule turns off.
   </Step>
   <Step title="Choose recipients">
-    Under **Recipients**, choose **Me**, **Specific members** (up to 20), or **Whole organization**. Only organization members who can view this serve or job can be recipients. To also get alerts in external channels such as Slack, turn on **Also send to notification integrations** and pick the channels (up to 10).
+    Under **Recipients**, choose **Me**, **Specific members** (up to 20), or **Whole organization**. Only organization members who can view this serve or job can be recipients. Without the **Organization settings** permission, you don't see this field and only you are notified. To also get alerts in external channels such as Slack, pick the channels under **Also send to notification integrations** (up to 10).
   </Step>
   <Step title="Create it">
     Enter a **Name (optional)** and click **Create**. Counting starts with logs that come in after you save, and the rule takes up to about 15 seconds to apply.
@@ -49,7 +49,7 @@ With log alerts, you get a notification and email when certain text appears in t
 
 ## Create one from a search
 
-When you type a search in the log viewer, a **Create an alert from this search** button appears next to it. Click it to open a rule with the search filled in as the pattern. It's handy when you spot an error and want an alert for it right away.
+Type a search in the log viewer, then click the **Create an alert from this search** button at the right end of the search box. It opens a rule with the search filled in as the pattern. It's handy when you spot an error and want an alert for it right away.
 
 ## Suggested rules
 
@@ -85,7 +85,7 @@ The rule list shows each rule's condition, recipients, and when it last alerted.
 
 - **Turn on or off**: click the rule's switch.
 - **Edit**, **Delete**: choose from the rule's **More** menu. A deleted rule can't be restored.
-- **View alert history**: see the alerts this rule sent.
+- **View alert history**: at the top of a serve's rule list. Click it to see all log alerts from this serve.
 
 You can create up to 20 rules per serve or job.
 
@@ -94,7 +94,3 @@ You can create up to 20 rules per serve or job.
 - When the condition is met, recipients get a console notification. Email follows each person's notification settings, which you can change in [Notifications](/docs/console/notifications).
 - To send alerts to external channels, see [External channels](/docs/console/external-channels).
 - If more than 30 log alerts fire across the organization within the last hour, further alerts are bundled into one and no email is sent. If a rule fires too often, adjust its **It appears often** condition or **Notify** setting.
-
-## Muted errors
-
-Errors you muted with "Stop alerting this error" on a serve error notification are listed under **Muted errors** in the log alerts panel. They aren't alerted even if they happen again. To get them again, click **Alert again**. Muting and unmuting error notifications needs organization settings permission (the owner).

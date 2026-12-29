@@ -107,7 +107,7 @@ Give each token only what it needs, so a leaked token can do little harm. You ca
 A token with a serve permission can also have **Targets**.
 
 - **Whole project**: Includes serves and workspaces created later.
-- **Only the ones I pick**: The token sees and manages only the serves and workspaces you pick. The rest don't appear in its lists, and it can't create new serves or workspaces.
+- **Only the ones I pick**: The token sees and manages only the serves and workspaces you pick, up to 50. The rest don't appear in its lists, and it can't create new serves or workspaces.
 
 Targets apply only to serves and workspaces. Jobs and storage cover the whole project once you grant them, so leave them at None under **Choose** if the token doesn't need them.
 
@@ -145,10 +145,10 @@ See the [API reference](/api-reference/introduction) for the full management API
 
 ## Manage personal tokens
 
-The **Personal tokens** list shows each token's name, the start of the token, project, permissions, days until it expires, and when it was last used. Turn off **Hide deleted tokens** to see deleted ones too.
+The **Personal tokens** list shows each token's name, the start of the token, project, permissions, expiry date, and when it was last used. Tokens that expire within 7 days also show the days left. Turn off **Hide deleted tokens** to see deleted ones too.
 
 - **View usage**: Check what the token did. See [View token usage](#view-token-usage) below.
-- **Recreate with the same settings**: Create a new token with the same name, project, permissions, and targets for one that expired or is about to. Put the new token into your scripts or CI.
+- **Recreate with the same settings**: Create a new token with the same name, project, lifetime, permissions, and targets for one that expired or is about to. Put the new token into your scripts or CI.
 - **Delete token**: Requests using that token fail right away. Jobs and serves already running keep running, but you can no longer view, stop, or restart them with that token. This can't be undone, so if something still needs a token, create a new one first.
 
 You can create and delete tokens only while signed in to the console.

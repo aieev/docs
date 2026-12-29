@@ -36,7 +36,7 @@ Everything happens under **Credits & Billing** in the organization sidebar. You 
     Under **Credits & Billing**, open the **Add credits** tab. You can also select **Add credits** in the header's credits menu.
   </Step>
   <Step title="Choose an amount">
-    Pick an option from the amount table, or enter any amount from 10,000 to 10,000,000 under **Custom Amount**.
+    Pick an option from the amount table, or enter any amount from 10,000 to 10,000,000 in the box at the bottom of the table.
   </Step>
   <Step title="Choose a currency and method">
     Choose a **Payment Currency** (KRW, USD) and a **Payment Method**.
@@ -74,7 +74,7 @@ From a card's menu, you can **Set as Default**, **Rename**, or **Delete** it. De
 
 ### Low-balance alerts and auto top-up
 
-The **Alerts & Auto Top-up** card has two features.
+The **Alerts & Auto Top-up** card has two features. Postpaid organizations don't see this card unless auto top-up is still on from when they were prepaid.
 
 | Feature | What it does |
 |---|---|
@@ -94,7 +94,7 @@ Low-balance emails go to every member of the organization. Anyone who doesn't wa
 2. Enter the code and check **I agree to receive promotion & marketing information via email**. You need to agree to use a code.
 3. Select **Apply**.
 
-- Each code can be used once per organization.
+- Each code can be used once per organization. If you have several single-use codes from the same promotion, your organization can use only one of them.
 - Credits from a code may have an expiry date. Check **Credit breakdown**.
 - You need the credit management permission to use a code.
 
@@ -104,7 +104,7 @@ Select **Credit breakdown** on the **Add credits** tab to see what your balance 
 
 - Each grant shows whether it's paid or free, where it came from (purchase, bonus, promotion, and so on), the amount left, and its expiry date.
 - Free credits and credits closest to expiry are spent first.
-- Turn on **Include past grants** to also see credits that are used up or expired.
+- Credits that are used up or expired are listed at the bottom.
 - For credits with an expiry date, we send a notification 7 days and 3 days before they expire.
 
 ## View payment history
@@ -136,7 +136,7 @@ For payments that don't qualify, [contact us](/docs/support/contact-and-feedback
 
 ## Invoices
 
-Postpaid organizations are billed for what they use by invoice on a set cycle. If you'd like to pay afterwards, [contact us](/docs/support/contact-and-feedback).
+Postpaid organizations are billed for what they use by invoice on a set cycle. If you'd like to pay afterwards, [contact us](/docs/support/contact-and-feedback). In organizations with a contract, owners can switch between prepaid and postpaid themselves in [Organization settings](/docs/console/settings#billing-type).
 
 The **Invoices** tab shows the billing period, amount due, due date, and status.
 
@@ -162,7 +162,7 @@ AirCloud checks every organization's balance every 5 minutes. When a prepaid org
 1. Cancels running jobs.
 2. Freezes the organization's volumes.
 3. Stops running serves and workspaces.
-4. If anything was stopped, sends a "Serves suspended (out of credit)" notification and email.
+4. If anything was stopped, sends a console notification and an email.
 5. Turns off auto top-up and low-balance alerts.
 
 <Warning>

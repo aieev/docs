@@ -8,26 +8,17 @@ Air API에서는 프로젝트 안에서 지원 모델을 선택하고, Playgroun
 
 ## 지원 모델
 
-<Info>
-  개별 모델의 상세 스펙과 사용 예시는 [모델 탭](/models/ko)에서 확인할 수 있습니다.
-</Info>
+지금 호출할 수 있는 모델과 가격은 콘솔의 **Air API** \> **모델**에서 확인합니다. 로그인하지 않아도 [모델 목록](https://console.ap3.aieev.cloud/ko/models)을 볼 수 있습니다. 새 AirCloud에는 지금 Chat 모델만 있습니다.
 
-| 모델 | 종류 |
-| :-: | :-: |
-| Qwen: Qwen3.8-27B | Chat |
-| Qwen: Qwen3.6-35B-A3B | Chat |
-| Qwen: Qwen3.5-9B | Chat |
-| Qwen: Qwen3-32B | Chat |
-| Meta: Llama3.3-70B-Instruct | Chat |
-| DeepSeek: DeepSeek-V4-Flash | Chat |
-| Qwen: Qwen3-Embedding-8B | Embedding |
-| Qwen: Qwen3-TTS | TTS |
+<Info>
+  [모델 탭](/models/ko)은 기존 AirCloud(ap-1)에서 제공하는 모델의 설명입니다. 새 AirCloud에서는 콘솔 목록에 있는 모델만 호출할 수 있습니다.
+</Info>
 
 - **Chat**: 텍스트 입력에 대한 응답을 생성하는 대화형 모델입니다. 일반 대화, 요약, 코드 생성 등에 활용할 수 있으며, 입력/출력 토큰 수(/M tokens) 기준으로 과금됩니다.
 - **Embedding**: 텍스트를 벡터로 변환하는 모델입니다. 검색, 분류, 유사도 계산 등에 활용할 수 있으며, 입력 토큰 수(/M tokens) 기준으로 과금됩니다.
 - **TTS**: 텍스트를 음성으로 변환하는 모델입니다. 입력 글자 수(1,000자) 기준으로 과금됩니다.
 
-현재 지원되지 않는 모델이 필요하거나 제품 개선 의견이 있는 경우, 피드백 채널 또는 문의 채널을 통해 요청 내용을 전달해 주시기 바랍니다. 특히 아래 내용은 함께 보내면 좋습니다.
+필요한 모델이 목록에 없으면 모델 목록의 **원하는 모델이 없나요?** 에서 요청할 수 있습니다. 특히 아래 내용은 함께 보내면 좋습니다.
 
 - 필요한 모델명
 - 예상 사용 목적
@@ -42,12 +33,14 @@ Playground는 브라우저에서 바로 모델을 테스트할 수 있는 Web UI
   Playground는 **Chat 및 TTS 모델**에서만 지원합니다. Embedding 모델은 Playground를 제공하지 않으며, API 호출로만 사용할 수 있습니다.
 </Note>
 
+로그인한 사용자는 하루 50회까지 사용할 수 있고, 횟수는 한국 시간 자정에 다시 채워집니다. 한 번에 받을 수 있는 응답은 최대 8,192토큰입니다. Playground는 크레딧을 차감하지 않습니다.
+
 Playground 상단에는 두 개의 탭이 있습니다.
 
 - **Playground**: 인터페이스에서 직접 모델을 테스트합니다.
 - **README**: 선택한 모델의 사용법과 특성을 확인합니다.
 
-우측 상단 버튼으로 **API 키 발급하기**와 **코드 보기**에 바로 접근할 수 있습니다.
+우측 상단의 **코드 보기**에서 코드 샘플을 확인하고, 그 옆의 버튼으로 API 키를 발급하거나(**API 키 발급**) 쓰던 키에 모델을 추가할 수 있습니다(**기존 키에 추가**).
 
 모델 타입에 따라 Playground의 인터페이스와 설정 항목이 다릅니다.
 
@@ -55,14 +48,17 @@ Playground 상단에는 두 개의 탭이 있습니다.
 
 Chat 모델 Playground는 채팅 인터페이스로 제공됩니다. 텍스트를 입력하면 모델 응답을 바로 확인할 수 있습니다.
 
-![Chat Playground](/images/chat-playground.png)
+{/* SCREENSHOT: air-api-playground | /console/projects/:id/air-api/:modelId | Playground 탭. 질문과 답변 한 번, 오른쪽 채팅 설정이 보이게 */}
+<Frame>
+  <img src="/images/console/ko/air-api-playground.webp" alt="모델 화면의 Playground 탭. 왼쪽에 대화, 오른쪽에 채팅 설정이 있습니다." />
+</Frame>
 
 오른쪽 **채팅 설정** 패널에서 모델 동작에 영향을 주는 파라미터를 조정할 수 있습니다.
 
 | 설정 | 설명 |
 | :-- | :-- |
 | **시스템 프롬프트** | 모델에게 역할이나 행동 지침을 부여하는 초기 지시문. 대화 전체에 걸쳐 적용됩니다. |
-| **추론(Reasoning)** | 추론 기능을 활성화하면 모델이 답하기 전에 단계적으로 사고합니다. <br />답변 속도가 느리고 토큰을 더 사용하지만 복잡한 문제에서 정확도가 향상될 수 있습니다. |
+| **추론(Reasoning)** | 추론을 지원하는 모델에만 보입니다. 추론 기능을 활성화하면 모델이 답하기 전에 단계적으로 사고합니다. <br />답변 속도가 느리고 토큰을 더 사용하지만 복잡한 문제에서 정확도가 향상될 수 있습니다. |
 | **Temperature** | 응답의 무작위성을 조정합니다. <br />높을수록 다양하고 창의적인 응답, 낮을수록 일관되고 예측 가능한 응답이 생성됩니다. |
 | **최대 토큰** | 한 번 응답에서 생성할 수 있는 최대 토큰 수를 설정합니다.<br />프롬프트의 토큰 수와 max\_tokens의 합이 모델의 컨텍스트 길이를 초과할 수 없습니다. |
 | **Top P** | Temperature로 샘플링하는 대안으로 nucleus 샘플링이라고 합니다. <br />확률 상위 P% 이내의 토큰만 후보로 사용해, Temperature와 함께 응답 다양성을 제어합니다. |
@@ -71,9 +67,7 @@ Chat 모델 Playground는 채팅 인터페이스로 제공됩니다. 텍스트�
 
 ### TTS 모델
 
-TTS 모델 Playground는 텍스트를 입력하면 음성 파일을 생성하는 인터페이스로 제공됩니다. 음성으로 변환할 텍스트를 입력하고 **생성** 버튼을 클릭하면 오디오를 바로 재생할 수 있습니다.
-
-![Tts Playground](/images/tts-playground.png)
+콘솔의 모델 목록에 TTS 모델이 있을 때 사용할 수 있습니다. TTS 모델 Playground는 텍스트를 입력하면 음성 파일을 생성하는 인터페이스로 제공됩니다. 음성으로 변환할 텍스트를 입력하고 **생성** 버튼을 클릭하면 오디오를 바로 재생할 수 있습니다.
 
 오른쪽 **TTS 설정** 패널에서 음성 생성 방식을 조정할 수 있습니다.
 
@@ -85,7 +79,7 @@ TTS 모델 Playground는 텍스트를 입력하면 음성 파일을 생성하는
 | **응답 형식** | 생성될 오디오 파일 형식을 선택합니다. <br />\*지원하는 형식: MP3 / Opus / AAC / FLAC / WAV / PCM |
 
 <Tip>
-  Chat/Embedding 모델은 /M tokens, TTS 모델은 /K chars 기준이며, 통화 토글(₩ / \$)로 원화와 달러 가격을 확인할 수 있습니다.
+  Chat/Embedding 모델은 /M tokens, TTS 모델은 /K chars 기준이며, 통화 버튼(USD / KRW)으로 원화와 달러 가격을 확인할 수 있습니다.
 </Tip>
 
 ## 관련 문서
@@ -103,7 +97,7 @@ TTS 모델 Playground는 텍스트를 입력하면 음성 파일을 생성하는
     자주 발생하는 오류와 해결 방법을 확인합니다.
   </Card>
 
-  <Card title="지원 모델 전체 보기" icon="list" href="/models/ko" cta="모델 보기" arrow="true">
-    개별 모델의 상세 스펙과 사용 예시를 확인합니다.
+  <Card title="모델 목록" icon="list" href="https://console.ap3.aieev.cloud/ko/models" cta="모델 보기" arrow="true">
+    지금 호출할 수 있는 모델과 가격을 콘솔에서 확인합니다.
   </Card>
 </Columns>

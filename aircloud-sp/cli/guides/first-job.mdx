@@ -13,12 +13,12 @@ Check the active project and choose an available CPU instance type. **Running th
 ```bash
 aircloud projects list
 aircloud instance-types list
-read -r -p "Instance type ID: " INSTANCE_TYPE
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. Submit once
 
-Generate an idempotency key to prevent duplicate Jobs if you retry the submission. Stay in the same Bash session and keep `JOB_KEY` unchanged until you confirm the result.
+Generate an idempotency key to prevent duplicate Jobs if you retry the submission. Stay in the same terminal session and keep `JOB_KEY` unchanged until you confirm the result.
 
 ```bash
 JOB_KEY="hello-$(date +%s)-$RANDOM"
@@ -41,7 +41,7 @@ Enter the Job ID from step 2. The script stores the exit code from `jobs wait` i
 
 ```bash
 {
-  read -r -p "Job ID: " JOB_ID
+  printf 'Job ID: '; read -r JOB_ID
   result=0
   aircloud jobs wait "${JOB_ID:?}" --follow || result=$?
   printf 'Exit code: %s\n' "$result"

@@ -1,17 +1,17 @@
 ---
 title: "Air Assistant"
-description: "Ask how to use AirCloud and about your resources right in the console, and contact our support team when you need to."
+description: "Ask how to use AirCloud and about your resources right in the console, have it create and run things for you, and contact our support team when you need to."
 ---
 
-Air Assistant is a chat helper inside the console. Ask how to do something, or check details about your account, such as which serves are running or which GPUs are available. If it doesn't solve your problem, you can send the conversation to our support team.
+Air Assistant is a chat helper inside the console. Ask how to do something, or check details about your account, such as which serves are running or which GPUs are available. You can also have it create or start resources for you. If it doesn't solve your problem, you can send the conversation to our support team.
 
 <Note>
-Air Assistant is in beta. It answers using the docs and the account data you can access, and for now it only reads. It doesn't create, change, or delete resources.
+Air Assistant is in beta. It answers using the docs and the account data you can access. With your approval, it creates resources and starts or stops them. It doesn't delete resources.
 </Note>
 
 ## Open it for the first time
 
-1. Select **Air Assistant** at the top right of the header. You can also type a question in search (⌘K) and select "Ask".
+1. Select the round **Air Assistant** button at the bottom right of the screen. You can also type a question in search (⌘K) and select "Ask".
 2. The first time, a data handling notice appears. Read it, check the consent box, and select **Accept and continue**.
 
 The notice covers the following:
@@ -27,12 +27,12 @@ Your consent is saved in the browser. On another device or browser, you'll be as
 
 ## Ask a question
 
-{/* SCREENSHOT: air-assistant-panel | /console/overview | 오른쪽에 열린 Air Assistant 패널. 「무엇을 확인할까요?」와 추천 질문, 입력칸이 보이게 */}
+{/* SCREENSHOT: air-assistant-panel | /console/overview | 오른쪽에 열린 Air Assistant 패널. 「어떤 작업을 도와드릴까요?」와 추천 질문, 입력칸이 보이게 */}
 <Frame>
   <img src="/images/console/en/air-assistant-panel.webp" alt="Air Assistant panel open on the right with suggested questions and the input box" />
 </Frame>
 
-Select a suggested question on the first screen, or type your own. Press Enter to send and Shift+Enter for a new line.
+Select a suggested question on the first screen, or type your own. Press Enter to send and Shift+Enter for a new line. Type `@` in the input box to attach a serve, workspace, job, or volume to your question.
 
 You can ask things like:
 
@@ -45,13 +45,25 @@ It answers only about resources you can see. Projects you don't have access to a
 
 If you see "The response timed out", narrow the question and try again.
 
+### Create and run with your approval
+
+Ask for something like "Create a workspace", and a confirmation card appears in the chat. Nothing is created or changed until you approve it.
+
+| What you can ask for | How you approve it |
+|---|---|
+| Create a workspace, serve, job, or volume | Check the project and settings, then select **Accept and create** (**Approve and create** for a volume) |
+| Start, stop, resume, or pause a serve or workspace | Check the target, its current status, and the price, then select **Approve and run** |
+| Run a job | Check the target and its current status, then select **Approve and run** |
+
+A new serve or workspace doesn't start on its own. Approve the card that follows, or start it from its detail page. Air Assistant can't do anything your own permissions don't allow.
+
 ### Panel buttons
 
 | Button | What it does |
 |---|---|
-| **Chat history** | Reopen or delete conversations saved in this browser |
+| **Chat history** | Reopen or delete conversations saved in this browser. **Export chat**, which downloads the current conversation as a file, is here too |
 | **New chat** | Start a new conversation |
-| **Export chat** | Download the current conversation as a file |
+| **Copy conversation** | Copy the questions and answers as Markdown |
 | **Expand panel** | Expand the chat to the full screen width |
 | **Close** | Close the chat panel |
 
@@ -68,9 +80,9 @@ Conversations aren't saved by default. To save them, turn on **Save chats in thi
 
 If Air Assistant can't solve it, contact the AirCloud support team directly.
 
-1. During a chat, select **Send issue to the AirCloud support team** or **Contact support directly**.
+1. Select **Contact support** below an answer or below the input box.
 2. Under **Your request**, describe the issue and what you've checked.
-3. To include the conversation so far, turn on **Include recent conversation**. Up to 30 recent messages are included.
+3. When **Include recent conversation** is on, up to 30 recent messages are included. It's already on if you've asked a question, so turn it off if you don't want to send the conversation.
 4. Select **Send request**.
 
 Your account email is sent along with the request. Don't include passwords or API keys.

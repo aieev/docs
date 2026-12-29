@@ -29,9 +29,9 @@ description: "관리 API와 서브 호출이 돌려주는 오류 형식과 코�
 | `type` | 오류 종류를 나타내는 경로예요. `code`를 소문자와 하이픈으로 바꾼 값이에요. |
 | `title` | `code`를 읽기 좋게 쓴 제목이에요. |
 | `status` | HTTP 상태 코드예요. |
-| `detail` | 사람이 읽는 설명이에요(영어). |
+| `detail` | 사람이 읽는 설명이에요. 대부분 영어로 와요. |
 | `code` | 프로그램에서 가를 때 쓰는 코드예요. |
-| `instance` | 요청한 경로예요. |
+| `instance` | 요청한 경로예요. 서브 호출 오류에는 없을 수 있어요. |
 | `trace_id` | 요청 ID예요. 응답 헤더 `x-request-id`와 같아요. 문의할 때 알려 주세요. |
 | `context` | 오류에 따라 붙는 추가 정보예요. |
 | `errors` | 422 응답에서 잘못된 필드 목록이에요. 예: `[{"field": "num_replicas", "code": "missing", "message": "Field required"}]` |
@@ -58,9 +58,9 @@ description: "관리 API와 서브 호출이 돌려주는 오류 형식과 코�
 |---|---|---|---|
 | `UNAUTHENTICATED` | 401 | 자격 증명이 없거나, 개인 토큰이 만료·삭제됐거나, 로그인 토큰이 만료됐어요. | `aircloud login`으로 다시 로그인하거나 새 개인 토큰을 만들어 주세요. |
 | `USER_TOKEN_REQUIRED` | 403 | 프로젝트 API 키(`sk-…`)로 관리 API를 불렀어요. | 로그인 토큰이나 개인 토큰(`acpat_…`)을 써 주세요. API 키는 서브를 호출할 때만 써요. |
-| `PERMISSION_DENIED` | 403 | 프로젝트에 들어갈 권한이 없거나, 필요한 권한 항목이 없어요(예: `Missing project permission: service.write`). 개인 토큰을 만든 프로젝트가 아닌 곳에 써도 이 코드가 와요. | 프로젝트 오너에게 권한을 요청하거나, 해당 프로젝트에서 개인 토큰을 새로 만들어 주세요. |
+| `PERMISSION_DENIED` | 403 | 프로젝트에 들어갈 권한이 없거나, 필요한 권한 항목이 없어요(예: `Missing project permission: service.write`). 개인 토큰을 만든 프로젝트가 아닌 곳에 쓰거나 조직이 정지됐을 때도 이 코드가 와요. | 프로젝트 오너에게 권한을 요청하거나, 해당 프로젝트에서 개인 토큰을 새로 만들어 주세요. 조직이 정지됐다면 문의해 주세요. |
 | `TOKEN_SCOPE` | 403 | 개인 토큰을 만들 때 고른 권한이나 대상 밖의 요청이에요(예: 「조회만」 토큰으로 서브를 멈추려 했어요). 내 계정에 권한이 있어도 이 토큰으로는 할 수 없어요. | 필요한 권한과 대상을 넣어 새 개인 토큰을 만들어 주세요. 토큰의 권한은 만든 뒤에 바꿀 수 없어요. |
-| `PROJECT_MISMATCH` | 403 | 요청 본문의 `project_id`가 토큰의 프로젝트와 달라요. | `project_id`를 빼거나 토큰의 프로젝트와 맞춰 주세요. |
+| `PROJECT_MISMATCH` | 403 | 요청에 넣은 `project_id`가 고른 프로젝트와 달라요. 작업 API와 서브, 템플릿 목록에서는 같은 상황에 `PERMISSION_DENIED`가 와요. | `project_id`를 빼거나 고른 프로젝트와 맞춰 주세요. |
 | `BAD_REQUEST` | 400 | 로그인 토큰으로 불렀는데 프로젝트를 고르지 않았어요. | `X-Aircloud-Project` 헤더에 프로젝트 ID를 넣어 주세요. CLI라면 `aircloud projects use <PROJECT>`를 실행해 주세요. |
 | `RATE_LIMITED` | 429 | 사용자 한 명의 요청이 초당 10개나 분당 600개를 넘었어요. | `Retry-After` 헤더의 시간만큼 기다린 뒤 다시 보내 주세요. |
 | `AUTHORIZATION_UNAVAILABLE` | 503 | 권한을 확인하는 서비스가 잠시 응답하지 않아요. | 잠시 뒤 다시 시도해 주세요. |
@@ -76,6 +76,11 @@ description: "관리 API와 서브 호출이 돌려주는 오류 형식과 코�
 | `INSUFFICIENT_BALANCE` | 402 | 조직의 크레딧 잔액이 부족해 시작할 수 없어요. | 크레딧을 충전해 주세요. [크레딧과 결제](/docs/ko/console/billing) |
 | `QUOTA_EXCEEDED` | 409 | 조직의 레플리카 한도를 넘었어요. `context`에 한도(`limit`), 지금 쓰는 수(`current`), 지금 시작할 수 있는 수(`max_startable_replicas`)가 담겨요. | 레플리카 수를 줄이거나 한도 증가를 요청해 주세요. [GPU와 요금](/docs/ko/reference/gpu-and-pricing#레플리카-한도) |
 | `NOT_FOUND` | 404 | 대상을 찾을 수 없어요. | ID와 프로젝트를 확인해 주세요. |
+| `INVALID_OPERATION` | 400 | 보낸 값이나 지금 상태로는 할 수 없는 요청이에요(예: 이미지 주소가 잘못됐거나, 볼륨이 이 프로젝트에 없어요). | `detail`에서 이유를 확인하고 고쳐 주세요. |
+| `ENDPOINT_SCALE_TO_ZERO_UNSUPPORTED` | 400 | 최소 레플리카를 0으로 보냈지만, 이 기능을 신청한 조직이 아니에요. | 최소 레플리카를 1 이상으로 보내 주세요. 0이 필요하면 문의해 주세요. |
+| `RESERVED_CAPACITY_UNAVAILABLE` | 409 | 남은 장비가 다른 조직이 예약해 둔 물량이라 시작할 수 없어요. `context`의 `max_startable_replicas`가 지금 시작할 수 있는 수예요. | 레플리카 수를 줄이거나 잠시 뒤 다시 시도해 주세요. |
+| `RELEASE_COPY_PENDING` | 409 | 릴리즈 사본을 준비하고 있어요. | 준비되면 자동으로 시작돼요. 그대로 기다려 주세요. |
+| `TEMPLATE_CHANGED` | 409 | 만드는 사이에 템플릿이 바뀌거나 지워졌어요. | 템플릿을 다시 확인하고 요청을 다시 보내 주세요. |
 
 ## 볼륨 오류
 
@@ -83,14 +88,17 @@ description: "관리 API와 서브 호출이 돌려주는 오류 형식과 코�
 |---|---|---|---|
 | `VOLUME_NAME_INVALID` | 400 | 이름 규칙에 맞지 않아요. | 영문 소문자, 숫자, 하이픈으로 3~63자를 써 주세요. 처음과 끝은 영문 소문자나 숫자예요. |
 | `VOLUME_NAME_DUPLICATE` | 400 | 프로젝트에 같은 이름의 볼륨이 있어요. | 다른 이름을 써 주세요. |
-| `VOLUME_SIZE_EXCEEDED` | 400 | 최대 용량을 넘었어요. | 용량을 줄여 주세요. |
+| `VOLUME_SIZE_EXCEEDED` | 400 | 조직마다 정한 볼륨 최대 용량(기본 100 GB)을 넘었어요. | 용량을 줄여 주세요. 더 필요하면 문의해 주세요. |
 | `VOLUME_SIZE_SHRINK_NOT_ALLOWED` | 400 | 볼륨을 줄이려고 했어요. | 볼륨은 늘리기만 할 수 있어요. 지금보다 큰 값을 넣어 주세요. |
 | `VOLUME_SYNC_NEEDS_REPLICA` | 400 | 복제본 없이 동기 복제를 켜려고 했어요. | 복제본을 1개 이상 두고 켜 주세요. |
 | `VOLUME_FROZEN` | 400 | 잔액 부족으로 동결된 볼륨이에요. | 크레딧을 충전하면 동결이 풀려요. |
+| `VOLUME_FILE_INVALID` | 400 | 파일 경로나 요청 값이 잘못됐어요. | 볼륨 안의 상대 경로를 써 주세요. `.`, `..`, 빈 폴더 이름은 쓸 수 없어요. |
+| `VOLUME_FILES_UNAVAILABLE` | 400 | 지금은 파일을 주고받을 수 없어요. | 잠시 뒤 다시 시도하고, 계속되면 문의해 주세요. |
 | `VOLUME_NOT_FOUND` | 404 | 볼륨을 찾을 수 없어요. | 볼륨 ID(`vol-…`)를 확인해 주세요. |
 | `VOLUME_IN_USE` | 409 | 서브가 쓰고 있거나 끝나지 않은 작업이 쓰고 있어요. | 서브에서 볼륨을 떼고, 작업이 끝나기를 기다리거나 취소한 뒤 다시 시도해 주세요. |
 | `VOLUME_REPLICA_SYNCING` | 409 | 복제본을 동기화하는 중이에요. | 동기화가 끝난 뒤 다시 시도해 주세요. |
 | `VOLUME_INSUFFICIENT_CAPACITY` | 507 | 장비에 늘릴 공간이 부족해요. | 잠시 뒤 다시 시도하고, 계속되면 문의해 주세요. |
+| `STORAGE_MANAGER_ERROR` | 502 | 스토리지가 요청을 처리하지 못했어요. | 잠시 뒤 다시 시도하고, 계속되면 문의해 주세요. |
 | `STORAGE_MANAGER_TIMEOUT` | 504 | 스토리지 응답이 늦어졌어요. 요청은 계속 처리되고 있을 수 있어요. | 볼륨 목록에서 결과를 확인한 뒤 다시 시도해 주세요. |
 
 ## 작업 오류
@@ -126,9 +134,10 @@ OpenAI 호환 경로(`/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`
 | 401 | `API_KEY_INACTIVE` | `api_key_inactive` | 비활성화했거나 삭제한 키예요. | 키를 다시 켜거나 새 키를 만들어 주세요. |
 | 401 | `API_KEY_EXPIRED` | `api_key_expired` | 만료된 키예요. | 새 키를 만들어 주세요. |
 | 403 | `API_KEY_ENDPOINT_NOT_ALLOWED` | `insufficient_permissions` | 키의 접근 대상에 이 서브가 없어요. | 키 수정에서 이 서브를 접근 대상에 더해 주세요. |
+| 403 | `PERMISSION_DENIED` | `permission_denied` | 서브의 IP 허용 목록에 없는 주소에서 불렀어요. 보낸 주소는 오류 설명에 나와요. | 서브의 IP 허용 목록에 그 주소를 더해 주세요. |
 | 402 | `INSUFFICIENT_BALANCE` | `insufficient_credit` | 조직의 크레딧 잔액이 부족해요. | 크레딧을 충전해 주세요. |
 | 403 | `ORGANIZATION_SUSPENDED` | `organization_suspended` | 조직이 정지됐어요. | 문의해 주세요. |
-| 404 | `NOT_FOUND` | `not_found` | 이 주소의 서브가 없어요. | 서브 화면에서 엔드포인트를 다시 복사해 주세요. |
+| 404 | `NOT_FOUND` | `not_found` | 이 주소의 서브가 없거나, 다른 프로젝트의 API 키로 불렀어요. | 서브 화면에서 엔드포인트를 다시 복사하고, 서브와 같은 프로젝트의 API 키인지 확인해 주세요. |
 | 429 | `ENDPOINT_OVERLOADED` | `endpoint_overloaded` | 서브가 지금 받을 수 있는 요청을 넘었어요. | 잠시 뒤 다시 보내고, 자주 나면 레플리카를 늘려 주세요. |
 | 502 | `UPSTREAM_UNAVAILABLE` | `upstream_unavailable` | AirCloud가 잠시 요청을 확인하지 못했어요. | 잠시 뒤 다시 시도해 주세요. |
 

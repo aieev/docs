@@ -3,22 +3,22 @@ title: "Long-term rentals"
 description: "Rent the GPUs you use often for a month or longer, and manage them from inquiry to expiry."
 ---
 
-Renting the GPUs you use often for a month or longer secures capacity when you need it, and longer terms lower the hourly rate. Follow this page to ask about a rental and check your rentals.
+Renting the GPUs you use often for a month or longer secures capacity when you need it. Follow this page to ask about a rental and check your rentals.
 
 ## What a long-term rental is
 
 A long-term rental is a pricing arrangement that reserves a set quantity of a specific GPU for your organization for a set period.
 
-- The minimum term is one month. Longer terms get a lower hourly rate.
+- The minimum term is one month. Contact us for rates based on the term and scale you need.
 - Rentals belong to the organization. Every project in the organization shares them.
 - During the rental, workspaces, jobs, and serves running on the same GPU aren't charged usage up to the quantity you rented. Usage beyond that quantity is charged as usual.
 - A rental is only a pricing arrangement. You still create and run workspaces, jobs, and serves yourself as usual.
 
-Configurations with and without a persistent volume are rented separately. If what you actually run doesn't match the rented configuration, the rental doesn't apply, so mention which configuration you'll use when you ask.
+Configurations with and without a persistent volume are rented separately. Workspaces and jobs always run with a persistent volume, and a serve does only if you turned one on. If what you actually run doesn't match the rented configuration, the rental doesn't apply, so mention which configuration you'll use when you ask.
 
 ## Ask about a rental
 
-You can't create a rental directly in the console yet. Send a rental inquiry and our team will review it and get back to you.
+You can't create a rental directly in the console yet. Send a rental inquiry and our team will review it and get back to you. You need the credit management permission to send one.
 
 {/* SCREENSHOT: rental-inquiry | /console/reserved-devices | 「임대 문의」 창. 원하는 GPU, 수량, 희망 시작일, 기간, 메시지 칸이 보이게 */}
 <Frame>
@@ -43,7 +43,7 @@ You can't create a rental directly in the console yet. Send a rental inquiry and
   </Step>
 </Steps>
 
-Your inquiry appears as a "Requested" card in the rentals list. Our team will contact you within 1 business day. To take back the inquiry, select **Withdraw** on the card. The inquiry and our replies also appear in [Requests and feedback](/docs/console/requests).
+Your inquiry appears as "Requested" in the rentals list. Our team will contact you within 1 business day. To take back the inquiry, select **Withdraw**. The inquiry and our replies also appear in [Requests and feedback](/docs/console/requests).
 
 ## View your rentals
 
@@ -57,7 +57,7 @@ Your inquiry appears as a "Requested" card in the rentals list. Our team will co
 | Expired | The term has ended |
 | Cancelled | Cancelled before it started |
 
-The list shows the GPU, quantity, term, hourly rate, amount paid, and days left. While a rental is active, the header's credits menu also shows the number of reserved GPUs and "Not billed", and when you create a workspace or serve, the GPU list groups them under **Your rented resources**.
+The list shows the GPU, quantity, term, hourly rate, amount, and days left. While a rental is active, the header's credits menu also shows the number of reserved GPUs and "Not billed", and when you create a workspace or serve, the GPU list groups them under **Your rented resources**.
 
 ## Payment options
 
@@ -66,15 +66,16 @@ The payment option is decided in the contract.
 | Option | Payment |
 |---|---|
 | Prepaid | When confirmed, the full amount for the term is deducted from your credits at once |
-| Usage-based postpaid | No credits are deducted; capacity is only reserved. Actual usage is billed on the month-end invoice |
-| Paid externally | Not deducted from credits. Paid separately under your contract |
+| Billed monthly | For postpaid organizations. The rental fee accrues daily and is billed on your monthly invoice |
+| Usage postpaid | No credits are deducted; capacity is only reserved. Actual usage is billed on the month-end invoice |
+| Externally paid | Not deducted from credits. Paid separately under your contract |
 
-Usage-based postpaid and paid externally are available only to organizations with a contract.
+With Prepaid and Billed monthly, the rental fee is charged for the whole term even when you run nothing. Usage postpaid and Externally paid are available only to organizations with a contract.
 
 ## Extend or cancel
 
 - Rentals nearing the end show the days left and "usage is billed after that". To keep using it, select **Ask to extend**.
-- You can cancel a prepaid rental in the console while it's still Scheduled. Select **Delete** in the rental card's ⋯ menu and type `DELETE` to confirm. The full amount you paid comes back as credits. You need the credit management permission.
+- You can cancel a prepaid rental in the console while it's still Scheduled. Select **Delete** in the rental's ⋯ menu and type `DELETE` to confirm. The full amount you paid comes back as credits. You need the credit management permission.
 - To cancel any other rental, [contact us](/docs/support/contact-and-feedback).
 
 ## Rental notifications

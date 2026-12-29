@@ -29,7 +29,14 @@ Air Container now comes in three kinds, each for a different purpose. See the [A
 **CLI and management API**
 
 - **CLI sign-in and personal tokens**: Sign in from your browser with `aircloud login`, and use a personal token in scripts and CI. You can also see and disconnect signed-in devices in the console.
+- **Personal token permissions and expiry**: When you create a personal token, choose how long it lasts (up to 1 year), what it can do, and which serves and workspaces it can use. Each token also has a usage record. See [CLI and tokens](/docs/console/cli-and-tokens).
+- **CLI install and updates**: Starting with CLI 0.3.0, you install the CLI with an install script instead of `pip`. Starting with 0.4.0, you can update it with `aircloud update` on macOS and Linux. See [Install the CLI](/cli/install).
 - **A wider management API**: At `https://api.ap3.aieev.cloud/external/api/v1`, you can create and delete serves and workspaces, and manage jobs, volumes, SSH keys, templates, and instance types. Call the management API with a user token, and use API keys to call your serves. See the [API reference](/api-reference/introduction).
+
+**Air API and Air Assistant**
+
+- **Air API**: Call models by API on the new AirCloud too. You're charged for the tokens you use. Check models and prices under **Air API** › **Models** in the console. See [Air API](/docs/air-api).
+- **Create and run with Air Assistant**: With your approval, Air Assistant creates workspaces, serves, jobs, and volumes, starts and stops serves and workspaces, and runs jobs. See [Air Assistant](/docs/console/air-assistant).
 
 **Organizations and accounts**
 
@@ -37,7 +44,7 @@ Air Container now comes in three kinds, each for a different purpose. See the [A
 - **Project monitoring**: Overlay a project's GPU usage and cost on one screen.
 - **Change your password**: Change your password yourself in account settings.
 
-Air API is coming soon to the new AirCloud. The entries below, from November 2026 and earlier, describe the current AirCloud.
+The entries below, from November 2026 and earlier, describe the current AirCloud.
 
 </Update>
 

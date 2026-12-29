@@ -29,7 +29,7 @@ OpenSSH replaces `%h` with the `HostName` from the `Host` entry. Keep the host k
 ProxyCommand aircloud ssh-proxy %h --stdio
 ```
 
-Use the alias you saved with `ssh-config`. If you run `ssh-proxy` directly in a terminal, it may print the SSH banner and wait for input.
+Use the alias you saved with `ssh-config`. If you run `ssh-proxy` directly in a terminal, it prints an error and exits with code `1`.
 
 ```bash
 ssh aircloud-dev

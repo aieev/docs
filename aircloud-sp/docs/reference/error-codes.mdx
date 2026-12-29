@@ -29,9 +29,9 @@ The management API (`https://api.ap3.aieev.cloud/external/api/v1`) returns error
 | `type` | A path for the kind of error: the `code` in lowercase with hyphens. |
 | `title` | A readable title for the `code`. |
 | `status` | The HTTP status code. |
-| `detail` | A human-readable explanation. |
+| `detail` | A human-readable explanation, usually in English. |
 | `code` | The code to branch on in your program. |
-| `instance` | The requested path. |
+| `instance` | The requested path. Serve call errors may not have it. |
 | `trace_id` | The request ID, the same as the `x-request-id` response header. Include it when you contact us. |
 | `context` | Extra information some errors carry. |
 | `errors` | In 422 responses, the list of invalid fields. For example: `[{"field": "num_replicas", "code": "missing", "message": "Field required"}]` |
@@ -58,9 +58,9 @@ When there is no more specific code, you get the default code for the status.
 |---|---|---|---|
 | `UNAUTHENTICATED` | 401 | No credential was sent, the personal token expired or was deleted, or the login token expired. | Sign in again with `aircloud login` or create a new personal token. |
 | `USER_TOKEN_REQUIRED` | 403 | You called the management API with a project API key (`sk-…`). | Use a login token or a personal token (`acpat_…`). API keys are only for calling serves. |
-| `PERMISSION_DENIED` | 403 | You can't access the project, or you lack a required permission (for example, `Missing project permission: service.write`). You also get this when you use a personal token outside the project it was created for. | Ask a project owner for the permission, or create a personal token in that project. |
+| `PERMISSION_DENIED` | 403 | You can't access the project, or you lack a required permission (for example, `Missing project permission: service.write`). You also get this when you use a personal token outside the project it was created for, or when the organization is suspended. | Ask a project owner for the permission, or create a personal token in that project. If the organization is suspended, contact us. |
 | `TOKEN_SCOPE` | 403 | The request is outside the permissions or targets chosen when the personal token was created (for example, stopping a serve with a Read only token). The token can't do it even if your account can. | Create a new personal token with the permissions and targets you need. You can't change a token's permissions after you create it. |
-| `PROJECT_MISMATCH` | 403 | The `project_id` in the request body differs from the token's project. | Leave out `project_id` or match it to the token's project. |
+| `PROJECT_MISMATCH` | 403 | The `project_id` in the request differs from the selected project. The job API and the endpoint and template lists return `PERMISSION_DENIED` in this case. | Leave out `project_id` or match it to the selected project. |
 | `BAD_REQUEST` | 400 | You called with a login token but didn't choose a project. | Put the project ID in the `X-Aircloud-Project` header. In the CLI, run `aircloud projects use <PROJECT>`. |
 | `RATE_LIMITED` | 429 | One user sent more than 10 requests a second or 600 a minute. | Wait for the time in the `Retry-After` header, then retry. |
 | `AUTHORIZATION_UNAVAILABLE` | 503 | The permission service isn't responding for a moment. | Try again shortly. |
@@ -76,6 +76,11 @@ For token types and headers, see [Authentication](/docs/get-started/authenticati
 | `INSUFFICIENT_BALANCE` | 402 | The organization doesn't have enough credits to start. | Add credits. See [Credits and billing](/docs/console/billing). |
 | `QUOTA_EXCEEDED` | 409 | The organization's replica limit was exceeded. `context` holds the limit (`limit`), the number in use (`current`) and how many you can start now (`max_startable_replicas`). | Lower the replica count or request a higher limit. See [GPUs and pricing](/docs/reference/gpu-and-pricing#replica-limits). |
 | `NOT_FOUND` | 404 | The target wasn't found. | Check the ID and the project. |
+| `INVALID_OPERATION` | 400 | The request can't be done with these values or in the current state (for example, the image address is wrong or the volume isn't in this project). | Read the reason in `detail` and fix it. |
+| `ENDPOINT_SCALE_TO_ZERO_UNSUPPORTED` | 400 | You set minimum replicas to 0, but your organization hasn't asked for this feature. | Set minimum replicas to 1 or more. If you need 0, contact us. |
+| `RESERVED_CAPACITY_UNAVAILABLE` | 409 | The machines left are reserved by other organizations. `max_startable_replicas` in `context` is how many you can start now. | Lower the replica count or try again later. |
+| `RELEASE_COPY_PENDING` | 409 | A copy of the release is still being prepared. | Wait. It starts by itself when the copy is ready. |
+| `TEMPLATE_CHANGED` | 409 | The template changed or was deleted while you were creating from it. | Check the template and send the request again. |
 
 ## Volume errors
 
@@ -83,14 +88,17 @@ For token types and headers, see [Authentication](/docs/get-started/authenticati
 |---|---|---|---|
 | `VOLUME_NAME_INVALID` | 400 | The name breaks the naming rules. | Use 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit. |
 | `VOLUME_NAME_DUPLICATE` | 400 | A volume with this name already exists in the project. | Choose another name. |
-| `VOLUME_SIZE_EXCEEDED` | 400 | The size is above the maximum. | Lower the size. |
+| `VOLUME_SIZE_EXCEEDED` | 400 | The size is above your organization's volume size limit, 100 GB by default. | Lower the size. If you need more, contact us. |
 | `VOLUME_SIZE_SHRINK_NOT_ALLOWED` | 400 | You tried to shrink a volume. | Volumes can only grow. Enter a size larger than the current one. |
 | `VOLUME_SYNC_NEEDS_REPLICA` | 400 | You tried to turn on synchronous replication without a replica. | Keep at least one replica, then turn it on. |
 | `VOLUME_FROZEN` | 400 | The volume is frozen because the balance ran out. | Add credits to release it. |
+| `VOLUME_FILE_INVALID` | 400 | The file path or a request value is invalid. | Use a relative path inside the volume, without `.`, `..` or empty folder names. |
+| `VOLUME_FILES_UNAVAILABLE` | 400 | Files can't be transferred right now. | Try again later, and contact us if it continues. |
 | `VOLUME_NOT_FOUND` | 404 | The volume wasn't found. | Check the volume ID (`vol-…`). |
 | `VOLUME_IN_USE` | 409 | A serve or an unfinished job is using the volume. | Detach it from the serve, and wait for or cancel the job, then try again. |
 | `VOLUME_REPLICA_SYNCING` | 409 | A replica is syncing. | Try again after syncing finishes. |
 | `VOLUME_INSUFFICIENT_CAPACITY` | 507 | The machine doesn't have room to grow the volume. | Try again later, and contact us if it continues. |
+| `STORAGE_MANAGER_ERROR` | 502 | Storage couldn't complete the request. | Try again later, and contact us if it continues. |
 | `STORAGE_MANAGER_TIMEOUT` | 504 | Storage took too long to respond. The request may still be in progress. | Check the result in the volume list, then try again. |
 
 ## Job errors
@@ -126,9 +134,10 @@ On OpenAI-compatible paths (`/v1/chat/completions`, `/v1/completions`, `/v1/embe
 | 401 | `API_KEY_INACTIVE` | `api_key_inactive` | The key was disabled or deleted. | Turn the key back on or create a new one. |
 | 401 | `API_KEY_EXPIRED` | `api_key_expired` | The key has expired. | Create a new key. |
 | 403 | `API_KEY_ENDPOINT_NOT_ALLOWED` | `insufficient_permissions` | This serve isn't in the key's access list. | Edit the key and add this serve to its access. |
+| 403 | `PERMISSION_DENIED` | `permission_denied` | You called from an address outside the serve's IP allowlist. The address is in the error message. | Add that address to the serve's IP allowlist. |
 | 402 | `INSUFFICIENT_BALANCE` | `insufficient_credit` | The organization doesn't have enough credits. | Add credits. |
 | 403 | `ORGANIZATION_SUSPENDED` | `organization_suspended` | The organization is suspended. | Contact us. |
-| 404 | `NOT_FOUND` | `not_found` | No serve exists at this address. | Copy the endpoint again from the serve's screen. |
+| 404 | `NOT_FOUND` | `not_found` | No serve exists at this address, or the API key belongs to another project. | Copy the endpoint again from the serve's screen, and check that the API key is from the same project. |
 | 429 | `ENDPOINT_OVERLOADED` | `endpoint_overloaded` | The serve is getting more requests than it can take right now. | Retry shortly. If it happens often, add replicas. |
 | 502 | `UPSTREAM_UNAVAILABLE` | `upstream_unavailable` | AirCloud couldn't check the request for a moment. | Try again shortly. |
 

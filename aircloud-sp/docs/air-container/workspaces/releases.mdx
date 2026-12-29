@@ -13,19 +13,21 @@ The release doesn't change as you keep editing in the workspace. To use your cha
 
 ## Before you create one
 
-- The workspace must have started at least once.
+- For now, only organization owners can view, create, and delete releases, or run jobs and deploy serves from them.
+- The workspace must have started at least once. If you just started it, wait a minute or two after it shows **Running**.
 - The workspace can be on or off.
 - Each workspace creates one release at a time.
+- You can't create one while packages are being installed from the **Environment** tab. Wait for the install to finish.
 - Anything not saved in Jupyter is left out. A package being installed in a terminal can end up half-installed, so create the release after installs finish.
 
 ## Create a release
 
 <Steps>
   <Step title="Open the Releases tab">
-    On the workspace page, open the **Releases** tab and select **Create release**. You can also create one from the **Release** card on the overview.
+    On the workspace page, open the **Releases** tab and select **Create release**. If there are no releases yet, you can also create one from the **Release** card on the overview.
   </Step>
   <Step title="Enter a name and note">
-    If you leave **Name** empty, it's named `<workspace name>-<date>`. Write what changed in **Note** so it's easy to pick later.
+    If you leave **Name** empty, it's named `<workspace name>-<date>-<time>`, with the date and time in UTC. Write what changed in **Note** so it's easy to pick later.
   </Step>
   <Step title="Create">
     Select **Create** to start creating the release. The status changes from **Creating** to **Ready**. While it's being created, you see the steps **Preparing → Freezing files → Making the copy → Finalizing the copy → Cleaning up**.
@@ -43,16 +45,18 @@ The release doesn't change as you keep editing in the workspace. To use your cha
 |---|---|
 | Status | **Creating**, **Ready**, **Failed**, or **Deleting**. Only **Ready** releases can run. |
 | Captured as | **Saved state** was taken with the filesystem briefly frozen, so it holds everything apps had saved to disk. **Power-loss state** was taken without freezing, so files being written may be incomplete. |
-| Environment check | **Environment verified** means `/workspace/.venv` matched the running image. **Environment not checked** means it may run with packages that differ from the workspace. |
-| Used by | How many serves were deployed from this release and how many jobs are running from it. |
+| Environment check | **Environment verified** means `/workspace/.venv` matched the running image. If it says **N warnings**, hover over the text to see what they are. **Environment not checked** means it may run with packages that differ from the workspace. |
+| Used by | The serves deployed from this release and how many jobs are running from it. Up to 3 serves show by name; select one to open it. |
 
 ## Run a job from a release
 
 Select **Run job** on a release row to open the job create page with that release chosen.
 
-1. Under **Run**, choose **Command** (for example, `python train.py`) or **Notebook**. Commands run in a shell in `/workspace`.
-2. To keep results, turn on **Attach an output volume** and choose a volume. It's mounted at `/data/runs`.
+1. Choose **Command** (for example, `python train.py`) or **Notebook**. Commands run in a shell in `/workspace`.
+2. To keep results, select **Change** on the **Results** row, turn on **Attach an output volume**, and choose a volume. It's mounted at `/data/runs`. Notebooks always need an output volume.
 3. Choose a GPU and select **Create and run**.
+
+If you enter values under **Run several**, one job is created for each combination, and each job is charged.
 
 The job's `/workspace` is a copy of the release, so changed files are gone when the job ends. Always save results to `/data/runs`. When you run a notebook, the executed notebook is kept at `/data/runs/<job ID>/`. See [Create a job](/docs/air-container/jobs/create) for job settings.
 
@@ -71,12 +75,18 @@ Select **Deploy serve** on a release row to open the serve create page with that
 The serve's `/workspace` is its own copy of the release and is deleted with the serve. See [Create a serve](/docs/air-container/serve/create) for serve settings.
 
 <Tip>
-You can also start from the job or serve create page. Choose **Workspace release** in the switch at the top, then pick one with **Choose a release**.
+You can also start from the job or serve create page. Choose **Workspace release** in the switch at the top, and the latest ready release is already chosen. To change it, select **Another release**.
 </Tip>
 
 ### Switch to another release
 
 For a serve deployed from a release, choose **Redeploy from another release** in the more menu on the serve's page to switch to a new release. If something goes wrong, pick the previous release in the same dialog to roll back. Once you delete a release, you can't roll back to it.
+
+<Warning>
+Redeploying replaces the serve's `/workspace` with a fresh copy of the chosen release and deletes the current copy. Files the serve wrote to `/workspace` are lost, and rolling back to the previous release doesn't bring them back. Move files you need somewhere else first.
+</Warning>
+
+The serve stops briefly during the switch. To see whether the new release comes up first, turn on **Check it first, then switch**. It needs one more free GPU of the same type and costs 10 minutes of that GPU.
 
 ## When starting takes longer
 
@@ -89,6 +99,7 @@ Once the release is ready, stop the workspace to free its GPU so a job or serve 
 | What you see | What to do |
 |---|---|
 | This release isn't ready yet. | Wait until the status is **Ready**. |
+| Stopped by the environment check | Hover over the text to see what failed, then create the release again while the workspace is on. |
 | Holds a Jupyter AI key, so it can't run. | Replace the key in the workspace and create the release again. |
 | Start the workspace once before creating a release. | Start the workspace once, then create the release again. |
 

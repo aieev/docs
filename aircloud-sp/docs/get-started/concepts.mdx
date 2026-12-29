@@ -55,7 +55,7 @@ AirCloud uses a different credential for each job.
 
 | Credential | What it's for | Where to create it |
 |---|---|---|
-| API key | Calling the serves and workspaces you allow | **Keys** › **API Keys** in the project |
+| API key | Calling the serves and workspaces you allow, and Air API models | **Keys** › **API Keys** in the project |
 | SSH key | Getting into a workspace or serve over SSH from your computer | **Keys** › **SSH Keys** in the project |
 | S3 key | Reading and writing volume files with S3-compatible tools | **Keys** › **S3 Keys** in the project |
 | Personal token | Managing serves, jobs, and workspaces with the CLI and management API | **CLI & tokens** in the account menu |
@@ -69,7 +69,10 @@ You pay for AirCloud in **credits (C)**. 1 C equals 1 KRW, and charges come out 
 | Resource | How it's billed |
 |---|---|
 | Workspaces, serves | The GPU's hourly price while running. Charges stop when you stop it. |
-| Jobs | Billed in 10-minute units (10 minutes minimum) and stops when the job ends. Waiting for a GPU isn't charged. |
+| Jobs | Billed in 10-minute units and stops when the job ends. Waiting for a GPU isn't charged. |
 | Volumes | Billed by created size, even while the container is off. |
+| Air API | Billed by the tokens your calls use. |
+
+Usage of workspaces, serves, and jobs is counted in 10-minute blocks on the clock. Any block a replica runs in, even briefly, is charged in full.
 
 The hourly price shown on the create page is the price you pay. For prepaid organizations, running jobs, serves, and workspaces stop when the balance drops below zero, so keep enough credits. [GPUs and pricing](/docs/reference/gpu-and-pricing), [Credits and billing](/docs/console/billing)

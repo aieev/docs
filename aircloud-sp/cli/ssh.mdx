@@ -12,7 +12,7 @@ If your custom image handles SSH connections, run `sshd` in the image and config
 aircloud ssh [OPTIONS] SERVICE [COMMAND]...
 ```
 
-<span id="before-you-connect" />Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project.
+<span id="before-you-connect" />Use the ID or name of a running Serve or Workspace for `SERVICE`. You need **Read & edit** on **Serve** in the project. A [personal token with permissions you chose yourself](/docs/console/cli-and-tokens#limit-what-a-token-can-do) also needs **Shell access (SSH, exec)**.
 
 [Link your public key](/cli/keys-ssh#keys-ssh-attach) before connecting. If the Serve or Workspace was already running when you linked the key, save your work to a persistent volume and restart it. SSH may take a little longer to accept connections after the status changes to `RUNNING`.
 
@@ -23,7 +23,7 @@ aircloud ssh [OPTIONS] SERVICE [COMMAND]...
 | `-i, --identity-file TEXT` | Local private key path | `~/.ssh/id_ed25519` → `id_ecdsa` → `id_rsa` |
 | `-u, --user TEXT` | SSH user | `root` |
 | `--replica TEXT` | Select a replica by ID | Load-balanced |
-| `-p, --port INTEGER` | Local tunnel port (1–65535) | Free port (`2222` with `--tunnel-only`) |
+| `-p, --port INTEGER` | Local tunnel port (1–65535). Ignored for interactive shells on Windows | Free port (`2222` with `--tunnel-only`) |
 | `--tunnel-only` | Listen on `127.0.0.1` without starting an SSH session | Off |
 | `-n, --no-stdin` | Send EOF immediately to a remote command | Off |
 | `-v, --verbose` | Show connection progress | Off |

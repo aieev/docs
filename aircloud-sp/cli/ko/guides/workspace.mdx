@@ -4,19 +4,20 @@ description: "워크스페이스에 영구 볼륨을 연결하고 SSH로 접속�
 icon: "terminal"
 ---
 
-macOS나 Linux에서 OpenSSH와 SSH 키 쌍을 준비해 주세요. 프로젝트에서 서브와 스토리지를 편집할 권한도 필요해요. [로그인](/cli/ko/authentication)한 뒤 로컬에서 같은 Bash 세션을 사용해 주세요.
+macOS나 Linux에서 OpenSSH와 SSH 키 쌍을 준비해 주세요. 프로젝트에서 서브와 스토리지를 편집하고 키를 관리할 권한도 필요해요. [로그인](/cli/ko/authentication)한 뒤 로컬에서 같은 터미널 세션을 사용해 주세요.
 
 **볼륨은 생성한 순간부터, 인스턴스는 워크스페이스가 실행되는 동안 요금이 발생해요.** 명령을 실행한 뒤 응답이 없으면 다시 시도하기 전에 `list`나 `get`으로 볼륨 또는 워크스페이스 상태를 확인해 주세요.
 
 ## 1. 템플릿 선택하기
 
-현재 프로젝트를 확인하고 SSH 접속을 지원하며 인스턴스 타입이 지정된 [워크스페이스 템플릿](/cli/ko/workspaces#workspaces-templates)을 선택해 주세요. 해당 인스턴스 타입의 시간당 요금을 확인해 주세요. 템플릿의 JSON에서 `template_data.enable_persistent_volume` 값이 `true`인지도 확인해 주세요.
+현재 프로젝트를 확인하고 SSH 접속을 지원하는 [워크스페이스 템플릿](/cli/ko/workspaces#workspaces-templates)을 선택해 주세요. 템플릿의 JSON에서 `template_data.enable_persistent_volume` 값이 `true`인지도 확인해 주세요. 워크스페이스를 실행할 인스턴스 타입은 시간당 요금을 확인하고 골라 주세요.
 
 ```bash
 aircloud whoami
 aircloud instance-types list
 aircloud workspaces templates -o json
-read -r -p "Template ID: " TEMPLATE_ID
+printf 'Template ID: '; read -r TEMPLATE_ID
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. 볼륨과 워크스페이스 생성하기
@@ -26,16 +27,16 @@ read -r -p "Template ID: " TEMPLATE_ID
 ```bash
 LAB="demo-lab-$RANDOM"
 aircloud volumes create --name "$LAB-data" --size 10
-read -r -p "Volume ID: " VOLUME_ID
+printf 'Volume ID: '; read -r VOLUME_ID
 ```
 
-워크스페이스를 중지 상태로 생성해요. 목록에서 방금 생성한 워크스페이스의 이름을 찾아 해당 ID를 입력해 주세요.
+워크스페이스를 중지 상태로 생성해요. 템플릿의 `template_data.locked_fields`에 `instance_type_id`가 있으면 인스턴스 타입이 정해져 있으니 `--instance-type`을 빼 주세요. 목록에서 방금 생성한 워크스페이스의 이름을 찾아 해당 ID를 입력해 주세요.
 
 ```bash
 aircloud workspaces create --name "$LAB" --template "$TEMPLATE_ID" \
-  --volume "$VOLUME_ID"
+  --instance-type "$INSTANCE_TYPE" --volume "$VOLUME_ID"
 aircloud workspaces list --search "$LAB"
-read -r -p "Workspace ID: " WORKSPACE_ID
+printf 'Workspace ID: '; read -r WORKSPACE_ID
 ```
 
 ## 3. 공개 키 연결하기
@@ -57,7 +58,7 @@ aircloud keys ssh list
 목록에서 지문이 일치하는 공개 키의 ID를 찾아 입력해 주세요. [연결한 키](/cli/ko/keys-ssh#keys-ssh-attach)는 워크스페이스를 시작할 때 반영돼요.
 
 ```bash
-read -r -p "Key ID: " KEY_ID
+printf 'Key ID: '; read -r KEY_ID
 aircloud keys ssh attach "$KEY_ID" "$WORKSPACE_ID"
 ```
 

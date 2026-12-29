@@ -8,26 +8,17 @@ Air API lets you select supported models within your Project and test them direc
 
 ## Supported Models
 
-<Info>
-  For detailed specifications and usage examples of each model, see the [Models](/models) page.
-</Info>
+See the models you can call now and their prices in **Air API** \> **Models** in the Console. You can also browse the [model list](https://console.ap3.aieev.cloud/en/models) without signing in. The new AirCloud currently offers Chat models only.
 
-| Model | Type |
-| :-: | :-: |
-| Qwen: Qwen3.8-27B | Chat |
-| Qwen: Qwen3.6-35B-A3B | Chat |
-| Qwen: Qwen3.5-9B | Chat |
-| Qwen: Qwen3-32B | Chat |
-| Meta: Llama3.3-70B-Instruct | Chat |
-| DeepSeek: DeepSeek-V4-Flash | Chat |
-| Qwen: Qwen3-Embedding-8B | Embedding |
-| Qwen: Qwen3-TTS | TTS |
+<Info>
+  The [Models](/models) tab describes the models offered on the current AirCloud (ap-1). On the new AirCloud, you can only call the models listed in the Console.
+</Info>
 
 - **Chat**: Conversational models that generate responses from text prompts. Suitable for tasks such as chatbots, summarization, and code generation. Pricing is based on input and output tokens (/M tokens).
 - **Embedding**: Models that convert text into vector embeddings for semantic search, classification, and similarity search. Pricing is based on input tokens (/M tokens).
 - **TTS**: Models that convert text into speech. Pricing is based on the number of input characters (/1,000 chars).
 
-If the model you need is not available, you can request it through our feedback channel.
+If the model you need is not listed, you can request it from the model list page in the Console.
 
 ## Playground
 
@@ -37,12 +28,14 @@ The Playground is a web-based interface for testing models directly in your brow
   Playground is available only for **Chat** and **TTS** models. Embedding models do not provide a Playground and can only be used through the API.
 </Note>
 
+Signed-in users can use the Playground up to 50 times a day. The count resets at midnight Korea time (KST). A single response can be up to 8,192 tokens. The Playground does not consume credits.
+
 The Playground provides two tabs:
 
 - **Playground** — Interact with the selected model directly.
 - **README** — Learn about the selected model's capabilities and usage.
 
-You can also access **Generate API Key** and **View Code** from the buttons in the upper-right corner.
+Use the buttons in the upper-right corner to open code samples with **View Code**, and to create a key with **Issue API key** or add the model to a key you already have with **Add to an existing key**.
 
 The Playground interface and available settings vary depending on the model type.
 
@@ -50,14 +43,17 @@ The Playground interface and available settings vary depending on the model type
 
 The Chat Playground provides a conversational interface where you can enter prompts and receive responses from the selected model.
 
-![Chat Playground Eng](/images/chat-playground-eng.png)
+{/* SCREENSHOT: air-api-playground | /console/projects/:id/air-api/:modelId | Playground 탭. 질문과 답변 한 번, 오른쪽 채팅 설정이 보이게 */}
+<Frame>
+  <img src="/images/console/en/air-api-playground.webp" alt="The Playground tab on a model page, with the conversation on the left and Chat Settings on the right." />
+</Frame>
 
 Use the **Chat Settings** panel on the right to configure model behavior.
 
 | Setting | Description |
 | :-- | :-- |
 | **System Prompt** | Sets the initial instruction that defines the model's role or behavior. This prompt is applied throughout the conversation. |
-| **Reasoning** | Enables reasoning before generating a response. This may increase latency and token usage but can improve accuracy on complex tasks. |
+| **Reasoning** | Shown only for models that support reasoning. Enables reasoning before generating a response. This may increase latency and token usage but can improve accuracy on complex tasks. |
 | **Temperature** | Controls the randomness of generated responses. Higher values produce more diverse and creative outputs, while lower values generate more consistent and deterministic responses. |
 | **Max Tokens** | Sets the maximum number of tokens the model can generate in a single response. The sum of the prompt tokens and `max_tokens` cannot exceed the model's context length. |
 | **Top P** | Uses nucleus sampling as an alternative to temperature sampling. Only tokens within the top cumulative probability are considered, allowing you to control response diversity together with Temperature. |
@@ -66,9 +62,7 @@ Use the **Chat Settings** panel on the right to configure model behavior.
 
 ### TTS Models
 
-The TTS Playground lets you generate speech from text. Enter the text you want to convert, then click **Generate** to create and play the audio.
-
-![Tts Playground Eng](/images/tts-playground-eng.png)
+Available when the Console's model list includes a TTS model. The TTS Playground lets you generate speech from text. Enter the text you want to convert, then click **Generate** to create and play the audio.
 
 Use the **TTS Settings** panel on the right to configure speech generation.
 
@@ -80,7 +74,7 @@ Use the **TTS Settings** panel on the right to configure speech generation.
 | **Response Format** | Selects the output audio format. Supported formats: **MP3, Opus, AAC, FLAC, WAV, and PCM**. |
 
 <Tip>
-  Chat and Embedding models are priced per **million tokens (/M tokens)**, while TTS models are priced per **thousand characters (/K chars)**. Use the currency toggle (₩ / \$) to switch between KRW and USD pricing.
+  Chat and Embedding models are priced per **million tokens (/M tokens)**, while TTS models are priced per **thousand characters (/K chars)**. Use the currency buttons (USD / KRW) to switch between KRW and USD pricing.
 </Tip>
 
 ## Related Documentation
@@ -98,7 +92,7 @@ Use the **TTS Settings** panel on the right to configure speech generation.
     Find solutions to common issues and errors.
   </Card>
 
-  <Card title="Models" icon="list" href="/models" cta="Browse Models" arrow="true">
-    Explore detailed specifications and usage examples for each supported model.
+  <Card title="Model List" icon="list" href="https://console.ap3.aieev.cloud/en/models" cta="Browse Models" arrow="true">
+    See the models you can call now and their prices in the Console.
   </Card>
 </Columns>

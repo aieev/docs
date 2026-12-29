@@ -4,19 +4,20 @@ description: "Create a Workspace with a persistent volume, connect over SSH and 
 icon: "terminal"
 ---
 
-You need OpenSSH and an SSH key pair on macOS or Linux, plus permission to edit Serves and storage in your project. After [signing in](/cli/authentication), run all commands in the same local Bash session.
+You need OpenSSH and an SSH key pair on macOS or Linux, plus permission to edit Serves and storage and manage keys in your project. After [signing in](/cli/authentication), run all commands in the same local terminal session.
 
 **Storage charges start when you create the volume. Compute charges apply while the Workspace runs.** If a command returns no response, check the volume or Workspace with `list` or `get` before retrying.
 
 ## 1. Choose a template
 
-Check the active project and choose a [Workspace template](/cli/workspaces#workspaces-templates) that supports SSH and already specifies an instance type. Check the hourly rate for that type and make sure `template_data.enable_persistent_volume` is `true` in the template JSON.
+Check the active project and choose a [Workspace template](/cli/workspaces#workspaces-templates) that supports SSH. Make sure `template_data.enable_persistent_volume` is `true` in the template JSON. Then choose an instance type for the Workspace and check its hourly rate.
 
 ```bash
 aircloud whoami
 aircloud instance-types list
 aircloud workspaces templates -o json
-read -r -p "Template ID: " TEMPLATE_ID
+printf 'Template ID: '; read -r TEMPLATE_ID
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 ```
 
 ## 2. Create a volume and Workspace
@@ -26,16 +27,16 @@ Create a 10 GB volume just for this exercise. Enter the volume ID from the outpu
 ```bash
 LAB="demo-lab-$RANDOM"
 aircloud volumes create --name "$LAB-data" --size 10
-read -r -p "Volume ID: " VOLUME_ID
+printf 'Volume ID: '; read -r VOLUME_ID
 ```
 
-Create the Workspace without starting it. Find its name in the list and enter the corresponding ID.
+Create the Workspace without starting it. If `template_data.locked_fields` in the template includes `instance_type_id`, the instance type is already set, so omit `--instance-type`. Find the Workspace name in the list and enter the corresponding ID.
 
 ```bash
 aircloud workspaces create --name "$LAB" --template "$TEMPLATE_ID" \
-  --volume "$VOLUME_ID"
+  --instance-type "$INSTANCE_TYPE" --volume "$VOLUME_ID"
 aircloud workspaces list --search "$LAB"
-read -r -p "Workspace ID: " WORKSPACE_ID
+printf 'Workspace ID: '; read -r WORKSPACE_ID
 ```
 
 ## 3. Attach a public key
@@ -57,7 +58,7 @@ aircloud keys ssh list
 Enter the ID of the matching public key. The [key you attach](/cli/keys-ssh#keys-ssh-attach) takes effect when you next start the Workspace.
 
 ```bash
-read -r -p "Key ID: " KEY_ID
+printf 'Key ID: '; read -r KEY_ID
 aircloud keys ssh attach "$KEY_ID" "$WORKSPACE_ID"
 ```
 

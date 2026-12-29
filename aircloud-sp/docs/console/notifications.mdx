@@ -24,6 +24,8 @@ Select the bell to see recent notifications. A red badge shows how many are unre
 
 Open **Notifications** in the organization sidebar and go to the **History** tab to see every past notification. Notifications are grouped by day, such as "Today" and "Yesterday".
 
+The console shows only the notifications your permissions allow. You need the credit management permission to see credit and payment notifications, and read permission for the project's serves or jobs to see their notifications.
+
 {/* SCREENSHOT: notifications-history | /console/notifications?tab=history | 알림 내역 탭. 조회 옵션(유형, 상태, 조회 기간)과 날짜별로 묶인 알림 목록이 보이게 */}
 <Frame>
   <img src="/images/console/en/notifications-history.webp" alt="Notification history tab with filters and notifications grouped by date" />
@@ -76,6 +78,9 @@ People with the organization settings permission see a few more settings that ap
 | Job | Job started (after waiting for a GPU) | Console, desktop | |
 | | Job completed | Console, desktop | |
 | | Job failed | Console, desktop, email | Owners |
+| | Pipeline run finished | Console, desktop | |
+| | Pipeline run failed | Console, desktop, email | Owners |
+| | Pipeline run cancelled | Console | |
 | | Job log alert | Console, desktop, email | Recipients set on each rule |
 | | Scheduled run failed to start | Console | |
 | | Scheduled run turned off | Console | |
@@ -88,10 +93,12 @@ People with the organization settings permission see a few more settings that ap
 | | Rented resource started | Console, desktop, email | All members |
 | | Rented resource expiring soon | Console, desktop, email | All members |
 | | Rented resource expired | Console, desktop, email | All members |
-| Credits | Credit topped up | Console | |
-| | Auto top-up succeeded | Console | |
+| Credits | Credit topped up | Console, email | Owners |
+| | Auto top-up succeeded | Console, email | Owners |
+| | Recurring payment credited | Console, email | Owners |
 | | Auto top-up failed | Console, desktop, email | Owners |
 | | Payment failed | Console, desktop | |
+| | Payment refunded | Console, desktop | |
 | | Credits expiring soon | Console, desktop, email | All members |
 | | Low balance warning | Console, desktop, email | All members |
 | | Serves suspended (out of credit) | Console, desktop, email | All members |

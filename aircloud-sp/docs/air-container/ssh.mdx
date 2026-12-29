@@ -9,11 +9,13 @@ AirCloud SSH has no open host or port. You get in through a tunnel opened by the
 
 ## Before you start
 
-- A workspace or serve created from a template with the **SSH access** badge
-- Permission to change serves in that project
-- A macOS or Linux computer
+- A workspace or serve created from a template that supports SSH
+- Permission to change serves in that project. To register a key, you also need the **Manage keys** permission.
+- A macOS, Linux, or Windows x64 computer
 
-You can [install the CLI](/cli/install) on Windows x64. Interactive shells with `aircloud ssh` and `aircloud exec` require macOS or Linux.
+When you select a serve template that supports SSH, you see **SSH access**. For a workspace, the template supports SSH if you can choose SSH keys under **Access** on the create screen. For a serve created from your own image, check the [SSH requirements for custom images](/cli/ssh).
+
+On Windows, interactive shells with `aircloud ssh` need the OpenSSH client (`ssh.exe`). `aircloud exec` works only on macOS and Linux.
 
 ## Connect with SSH for the first time
 
@@ -39,7 +41,7 @@ You can [install the CLI](/cli/install) on Windows x64. Interactive shells with 
       <img src="/images/console/en/ssh-add-key-dialog.webp" alt="Add SSH public key dialog with name, public key and target workspace" />
     </Frame>
 
-    You can also choose SSH keys under **Access** when you create a workspace (under the advanced settings for a serve). Then the key is in from the first start.
+    You can also choose SSH keys under **Access** when you create a workspace (under **Advanced** for a serve). Then the key is in from the first start.
   </Step>
   <Step title="Restart to apply the key">
     Keys are injected when the container starts. If you attached a key to something already running, restart it for the key to take effect.
@@ -134,12 +136,12 @@ If you suspect a host key has leaked, you can reissue it with the management API
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `Permission denied (publickey)` | The key isn't attached to this target, or it was attached while running and hasn't taken effect. | Check that the target is listed under **Inject into**, then restart it. Meanwhile, `aircloud exec <endpoint_id>` opens a shell without a key. |
+| `The container rejected your SSH keys.` or `Permission denied (publickey)` | The key isn't attached to this target, or it was attached while running and hasn't taken effect. | Check that the target is listed under **Inject into**, then restart it. Meanwhile, `aircloud exec <endpoint_id>` opens a shell without a key. |
 | "This is a private key. Do not upload it…" | You pasted a private key instead of the public key. | Paste the contents of the file ending in `.pub`. |
 | "This key is already registered in this project." | The same public key is already registered. | Use **Edit key** on the registered key and add the target under **Inject into**. |
-| "This template doesn't support SSH." | The template you chose doesn't include SSH. | Create a new one from a template with the **SSH access** badge. |
+| "This template doesn't support SSH." | The template you chose doesn't include SSH. | Create a new one from a different template that supports SSH. |
 | `403 USER_TOKEN_REQUIRED` | You tried to connect with an API key. The SSH tunnel doesn't accept API keys. | Sign in with `aircloud login` or use a personal token. |
-| `403 PERMISSION_DENIED` when connecting with a personal token | The token's permissions don't include shell access, or this container isn't one of the token's targets. | Create a new personal token with shell access on and this container among its targets, or sign in with `aircloud login`. |
+| `403 PERMISSION_DENIED` or `403 TOKEN_SCOPE` when connecting with a personal token | The token's permissions don't include shell access, or this container isn't one of the token's targets. | Create a new personal token with shell access on and this container among its targets, or sign in with `aircloud login`. |
 | `Host key verification failed.` | The host key was reissued and your computer still has the old one. | Run `aircloud ssh-config <endpoint_id> --install` again. |
 | The **VS Code desktop** button doesn't connect | `~/.ssh/config` has no entry, or the alias differs. | Run the `aircloud ssh-config … --install --alias …` command from the overview as is. |
 

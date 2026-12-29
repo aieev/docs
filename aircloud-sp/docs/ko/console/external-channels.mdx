@@ -36,8 +36,7 @@ description: "AirCloud 알림을 Slack, Discord 채널이나 웹훅으로 받아
 
     | 선택 | 보내는 알림 |
     |---|---|
-    | **추천** | 많이 쓰는 알림 묶음 |
-    | **장애·경고만** | 실패와 경고 알림만 |
+    | **장애·경고만** (추천) | 실패와 경고 알림만 |
     | **전체** | 고를 수 있는 모든 알림 |
     | **직접 고르기** | 영역별로 하나씩 골라요 |
 
@@ -64,7 +63,13 @@ description: "AirCloud 알림을 Slack, Discord 채널이나 웹훅으로 받아
 서명 키는 다시 볼 수 없어요. 받는 서버의 비밀 저장소에 바로 넣어 주세요.
 </Warning>
 
-AirCloud가 보내는 요청에는 `webhook-id`, `webhook-timestamp`, `webhook-signature` 헤더가 붙어요. 받는 서버에서 이 세 헤더와 서명 키로 요청이 AirCloud에서 왔는지 검증해 주세요.
+AirCloud가 보내는 요청에는 `webhook-id`, `webhook-timestamp`, `webhook-signature` 헤더가 붙어요. 받는 서버에서 이 세 헤더와 서명 키로 요청이 AirCloud에서 왔는지 검증해 주세요. 서명은 [Standard Webhooks](https://www.standardwebhooks.com) 방식이에요.
+
+1. 서명 키에서 앞의 `whsec_`를 떼고 base64로 디코딩해 주세요. 이 값이 HMAC 키예요.
+2. `webhook-id`, `webhook-timestamp`, 요청 본문을 마침표로 이어 주세요(`{id}.{timestamp}.{본문}`). 본문은 파싱하지 않은 원문을 써야 해요.
+3. HMAC-SHA256을 구해 base64로 인코딩하고 앞에 `v1,`을 붙여 주세요. `webhook-signature` 값과 같으면 AirCloud가 보낸 요청이에요.
+
+본문은 JSON이고 `id`, `type`, `created_at`, `severity`, `organization`, `title`, `text`, `url`, `data` 같은 값이 들어 있어요.
 
 키가 새어 나갔다면 채널 관리 화면에서 **서명 키 다시 만들기**를 눌러 주세요. 지금 키는 바로 무효가 되니, 받는 서버에 새 키를 넣기 전까지는 서명 검증이 실패해요.
 

@@ -12,9 +12,12 @@ AirCloud provides two levels of monitoring for Air API: **Project-level Monitori
 
 ## Project Monitoring
 
-From the Project sidebar, navigate to **Monitoring** and select the **Air API** tab to view API request metrics and spending for the current project over time.
+From the Project sidebar, navigate to **Monitoring** and select the **Air API calls** tab to view API request metrics and spending for the current project over time. You need the **View costs** permission in the project to see this tab.
 
-![Project Monitoring Eng](/images/project-monitoring-eng.png)
+{/* SCREENSHOT: air-api-calls | /console/projects/:id/dashboard?tab=air-api | 모니터링의 Air API 호출 내역 탭. 필터 줄과 지표 카드가 보이게 */}
+<Frame>
+  <img src="/images/console/en/air-api-calls.webp" alt="The Air API calls tab in Monitoring, with filters at the top and metric cards below." />
+</Frame>
 
 ### Metrics
 
@@ -23,16 +26,16 @@ From the Project sidebar, navigate to **Monitoring** and select the **Air API** 
 | **Total Requests** | Total number of API requests during the selected period. |
 | **Total Tokens** | Sum of input and output tokens. |
 | **Total Characters** | Total characters processed by character-based models such as TTS. |
-| **Total Cost** | Total spending during the selected period, in credits (C). |
+| **Total Spending** | Total spending during the selected period, shown in KRW (₩). Aggregated every 10 minutes. |
 | **Most Used Model** | The model with the highest number of requests. |
-| **Input Tokens** | Total number of input tokens. |
-| **Output Tokens** | Total number of output tokens. |
-| **Input Cost** | Cost incurred by input tokens. |
-| **Output Cost** | Cost incurred by output tokens. |
+| **Input Token Usage** | Total number of input tokens. |
+| **Output Token Usage** | Total number of output tokens. |
+| **Cached Input Tokens** | Input tokens served from the cache. |
+| **Input Spending** | Cost incurred by input tokens. |
+| **Output Spending** | Cost incurred by output tokens. |
+| **Cache Savings** | Amount saved by billing cached input tokens at the cached rate. Models without a separate cached rate show no savings. |
 
 ### Filter Options
-
-![Project Monitoring Filter](/images/project-monitoring-filter.png)
 
 | Option | Description |
 | --- | --- |
@@ -40,7 +43,7 @@ From the Project sidebar, navigate to **Monitoring** and select the **Air API** 
 | **Model** | View requests for a specific model only. |
 | **API Key** | View requests made using a specific API key. |
 | **Date Range** | Select the time range to analyze. |
-| **Time Interval** | Choose the aggregation interval (for example, **1 minute** or **5 minutes**). |
+| **Time Interval** | Choose the aggregation interval: 1 minute, 10 minutes, 1 hour, 12 hours, or 1 day. |
 | **Auto Refresh** | Enable or disable automatic updates. |
 
 ### Request History
@@ -49,11 +52,9 @@ Individual API requests are displayed in a table below the metrics.
 
 Click <Icon icon="download" /> **Export** to download the request history.
 
-![Export Eng329](/images/export-eng329.png)
-
 | Field | Description |
 | --- | --- |
-| **Created At** | Time when the request was made. |
+| **Timestamp** | Time when the request was made. |
 | **API Key** | API key used for the request. |
 | **Model** | Model used for the request. |
 | **Engine Type** | Request type, such as **Chat (LLM)** or **TTS**. |
@@ -62,21 +63,20 @@ Click <Icon icon="download" /> **Export** to download the request history.
 
 ## Organization Usage
 
-From the Organization page, navigate to **Usage Management** → **Usage**, then select the **Air API** filter to view Air API spending across all Projects within the Organization.
+From the Organization page, navigate to **Usage Management** → **Usage**, then set **Product** to **Air API** under **Options** to view Air API spending across the Organization. You need the **Credit management** permission in the Organization to see this menu.
 
-The table below provides a daily spending breakdown for each Project.
-
-![Org Usage Eng392](/images/org-usage-eng392.png)
+Use **Group by** to break the data down by project, model, or model type, and **Metric** to switch between cost, requests, and tokens. The table below shows the breakdown by date.
 
 ### Metrics
 
 | Metric | Description |
 | --- | --- |
-| **Total Cost** | Total Air API spending during the selected period. |
-| **Highest Daily Cost** | The highest daily spending amount and the corresponding date. |
-| **Cost Distribution** | Pie chart showing spending by Project. |
-| **Service Cost** | Combined spending for other services, such as Air Container. |
-| **Active Projects** | Number of Projects that made API requests during the selected period. |
+| **Estimated cost** | Total spending for the selected options. |
+| **RESERVED** | Long-term rental fees. |
+| **ON DEMAND** | Air Container usage cost. |
+| **API CALL** | Air API call cost. |
+
+See [Usage](/docs/console/usage) for details on each card.
 
 ## Related Documentation
 

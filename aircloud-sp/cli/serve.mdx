@@ -69,8 +69,8 @@ Template environment values and volume attachments are not copied. Supply requir
 If the template needs no environment variables or volumes, run these commands to create a Serve in the stopped state.
 
 ```bash
-read -r -p 'Template ID: ' TEMPLATE_ID
-read -r -p 'Instance type ID: ' INSTANCE_TYPE
+printf 'Template ID: '; read -r TEMPLATE_ID
+printf 'Instance type ID: '; read -r INSTANCE_TYPE
 aircloud serve create --template "${TEMPLATE_ID:?}" --name web-template \
   --instance-type "${INSTANCE_TYPE:?}"
 ```
@@ -239,7 +239,7 @@ List replica states and uptime. JSON also includes node and actor IDs. Use `repl
 
 ```bash
 aircloud serve replicas web -o json
-read -r -p 'Replica ID: ' REPLICA_ID
+printf 'Replica ID: '; read -r REPLICA_ID
 aircloud serve logs web --replica "${REPLICA_ID:?}" --limit 500
 ```
 
@@ -282,7 +282,7 @@ Check the type and ID in the list. At the confirmation prompt, verify that youâ€
 
 ```bash
 aircloud serve list --include-workspaces
-read -r -p 'ID to delete: ' SERVICE_ID
+printf 'ID to delete: '; read -r SERVICE_ID
 aircloud serve delete "${SERVICE_ID:?}"
 ```
 

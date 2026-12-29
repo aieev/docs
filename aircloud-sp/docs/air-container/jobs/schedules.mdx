@@ -9,6 +9,7 @@ With a schedule, a job starts a new run with the same settings at set times. Use
 
 - A schedule **uses the original job's settings as they are**. Create a job with the settings you want first. If you don't need to run it now, create it with **Create without running**. See [Create a job](/docs/air-container/jobs/create).
 - You need permission to run jobs in the project.
+- A project can have up to 20 schedules.
 
 ## Add a schedule
 
@@ -55,7 +56,7 @@ The weekday field uses 0 through 6, and Sunday is 0.
 - **Missed slots are skipped too.** If a slot is more than 5 minutes late, it doesn't run and the schedule waits for the next time.
 - **Manual runs aren't blocked.** Even with a schedule running, **Run now** starts another run.
 - Runs started by a schedule are marked **Scheduled** in the run history.
-- Each run is billed like a manual run, in 10-minute units (10 minutes minimum).
+- Each run is billed like a manual run. Usage is counted in 10-minute blocks on the clock. Any block a job runs in, even briefly, is charged in full.
 - If a run fails, you get a notification and an email, per your notification settings.
 
 ## Check a schedule
@@ -70,7 +71,7 @@ The schedule card on the **Schedules** tab shows:
 | Last skipped | The last skipped slot and why: **Previous run still in progress** or **Missed the scheduled time**. |
 | Runs | How many runs this schedule has started. |
 
-The run history column in the job list also shows the next run time, and a schedule that's off shows as **Schedule off**.
+In the job list, the next run time appears under the job's name, and a schedule that's off shows as **Schedule off**.
 
 ## Change a schedule
 

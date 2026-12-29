@@ -130,7 +130,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -220,7 +220,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -274,7 +274,7 @@
           "Endpoints"
         ],
         "summary": "List endpoints",
-        "description": "Lists the serves and workspaces in the project, page by page.\n\n- Set `is_managed=true` to list only workspaces, or `false` to list only serves.\n- Pages start at 1. `size` is 50 by default and at most 2000.\n\n**Required permission**: Serve (Read)",
+        "description": "Lists the serves and workspaces in the project, page by page.\n\n- Set `is_managed=true` to list only workspaces, or `false` to list only serves.\n- Pages start at 1. `size` is 50 by default and at most 2000.\n- With a personal token limited to chosen serves and workspaces, you see only those.\n\n**Required permission**: Serve (Read)",
         "operationId": "listEndpoints",
         "parameters": [
           {
@@ -409,7 +409,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -563,7 +563,7 @@
           "Endpoints"
         ],
         "summary": "Create an endpoint",
-        "description": "Creates a serve or a workspace in the project. It is created **stopped**: nothing is deployed or billed until you call `POST /endpoints/{endpoint_id}/start`.\n\n**Serve**: send `name`, `registry_url`, `registry_type` and `instance_type_id`. For a private image, add `registry_username` and `registry_password`; for a public one, set `image_is_public` to `true`.\n\n**Workspace**: send `template_id` of a workspace template (`is_workspace: true` in `GET /endpoint-templates`) and `name`.\n\n- Fields you leave out take the template's values. Fields in the template's `locked_fields` can't be sent (422 `TEMPLATE_FIELD_LOCKED`).\n- If the template needs a volume, attach an existing one at `/workspace` with `volume_id` or a single `volumes` entry (422 `WORKSPACE_VOLUME_REQUIRED` otherwise).\n- A workspace with a volume runs one replica without autoscaling.\n\nThis API attaches existing volumes only. Create volumes first with `POST /volumes`.\n\n**Required permission**: Serve (Edit)",
+        "description": "Creates a serve or a workspace in the project. It is created **stopped**: nothing is deployed or billed until you call `POST /endpoints/{endpoint_id}/start`.\n\n**Serve**: send `name`, `registry_url`, `registry_type` and `instance_type_id`. For a private image, add `registry_username` and `registry_password`; for a public one, set `image_is_public` to `true`. A serve template (`template_id`) doesn't fill in the image, registry or instance type, so send them yourself.\n\n**Workspace**: send `template_id` of a workspace template (`is_workspace: true` in `GET /endpoint-templates`) and `name`.\n\n- Fields you leave out take the template's values. Fields in the template's `locked_fields` can't be sent (422 `TEMPLATE_FIELD_LOCKED`).\n- If the template needs a volume, attach an existing one at `/workspace` with `volume_id` or a single `volumes` entry (422 `WORKSPACE_VOLUME_REQUIRED` otherwise).\n- A workspace with a volume runs one replica without autoscaling.\n\nThis API attaches existing volumes only. Create volumes first with `POST /volumes`.\n\n**Required permission**: Serve (Edit). Attaching a volume also needs Storage (Edit), and sending `ssh_key_ids` or `api_key_ids` also needs Manage keys. A personal token limited to chosen serves and workspaces can't create endpoints (403 `TOKEN_SCOPE`).",
         "operationId": "createEndpoint",
         "parameters": [
           {
@@ -609,7 +609,7 @@
             }
           },
           "400": {
-            "description": "The request can't be done in the current state, or no project is selected.\n\n`code`: `BAD_REQUEST`",
+            "description": "The image address, a volume or a key can't be used, or your organization can't set `min_replicas` to 0. Or no project is selected.\n\n`code`: `INVALID_OPERATION`, `ENDPOINT_ACCESS_KEY_UNAVAILABLE`, `ENDPOINT_SCALE_TO_ZERO_UNSUPPORTED`, `BAD_REQUEST`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -647,7 +647,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -704,7 +704,7 @@
             }
           },
           "422": {
-            "description": "The request didn't pass validation. `errors` lists each problem.\n\n`code`: `VALIDATION_FAILED`",
+            "description": "The request didn't pass validation. `errors` lists each problem.\n\n`code`: `VALIDATION_FAILED`, `TEMPLATE_FIELD_LOCKED`, `WORKSPACE_VOLUME_REQUIRED`, `WORKSPACE_VOLUME_NOT_ALLOWED`, `WORKSPACE_OPTIONS_NOT_ALLOWED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -839,7 +839,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -986,7 +986,7 @@
           "Endpoints"
         ],
         "summary": "Update endpoint settings",
-        "description": "Changes the container settings of a serve or workspace. Send only the fields you want to change, at least one.\n\n- While the endpoint is on, you can change only `auth_mode`. It applies right away without a redeploy.\n- To change anything else, stop the endpoint first (400 otherwise). The change applies at the next start.\n- For an endpoint made from a template, fields the template locks can't change (400).\n\n**Required permission**: Serve (Edit)",
+        "description": "Changes the container settings of a serve or workspace. Send only the fields you want to change, at least one.\n\n- Only the fields in the request body below can change. Other fields are ignored, and a request with only other fields returns 400.\n- To change the replica count, call `POST /endpoints/{endpoint_id}/scale`. Change a serve's name, image and autoscaling settings in the console. The instance type can't change after creation.\n- While the endpoint is on, you can change only `auth_mode`. It applies right away without a redeploy.\n- To change anything else, stop the endpoint first (400 otherwise). The change applies at the next start.\n- For an endpoint made from a template, fields the template locks can't change (400).\n\n**Required permission**: Serve (Edit)",
         "operationId": "updateEndpoint",
         "parameters": [
           {
@@ -1074,7 +1074,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1122,15 +1122,15 @@
                   "type": "/errors/validation-failed",
                   "title": "Validation Failed",
                   "status": 422,
-                  "detail": "container_port: Input should be less than or equal to 65535",
+                  "detail": "container_port: Input is not valid",
                   "code": "VALIDATION_FAILED",
                   "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
                   "errors": [
                     {
                       "field": "container_port",
-                      "code": "less_than_equal",
-                      "message": "Input should be less than or equal to 65535"
+                      "code": "value_error",
+                      "message": "Input is not valid"
                     }
                   ]
                 }
@@ -1314,7 +1314,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1499,7 +1499,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1747,7 +1747,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1896,7 +1896,7 @@
           "Endpoints"
         ],
         "summary": "Change the replica count",
-        "description": "Sets how many replicas a running endpoint has, 1–100.\n\n- The endpoint must be on (400 otherwise).\n- Autoscaling must be off (400 otherwise). With autoscaling on, change `autoscaling_config` instead.\n- Adding replicas checks your quota (409 if it doesn't fit).\n\n**Required permission**: Serve (Edit)",
+        "description": "Sets how many replicas a running endpoint has, 1–100.\n\n- The endpoint must be on (400 otherwise).\n- Autoscaling must be off (400 otherwise). After creation, this API can't change the autoscaling range. Change it on the serve's **Scaling** tab in the console.\n- Adding replicas checks your quota (409 if it doesn't fit).\n\n**Required permission**: Serve (Edit)",
         "operationId": "scaleEndpoint",
         "parameters": [
           {
@@ -1983,7 +1983,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2257,7 +2257,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2351,7 +2351,7 @@
               "type": "string"
             },
             "description": "ID of the volume to detach.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -2388,7 +2388,7 @@
                   "status": 400,
                   "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
                   "code": "BAD_REQUEST",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -2407,14 +2407,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2426,7 +2426,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -2443,9 +2443,9 @@
                   "type": "/errors/not-found",
                   "title": "Not Found",
                   "status": 404,
-                  "detail": "Volume vol-7Kq2mX9pLs is not attached to service 3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
+                  "detail": "Volume vol-1a2b3c4d-5e6 is not attached to service 3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
                   "code": "NOT_FOUND",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -2464,7 +2464,7 @@
                   "status": 409,
                   "detail": "The service is running. Stop the service first.",
                   "code": "CONFLICT",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -2483,7 +2483,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -2583,7 +2583,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2732,7 +2732,7 @@
           "Replicas, logs, and metrics"
         ],
         "summary": "List log files",
-        "description": "Lists the log files of the endpoint's replicas. Read a file with `GET /endpoints/{endpoint_id}/logs/file`, passing its `node_id` and `filename`.\n\n**Required permission**: Serve (Read)",
+        "description": "Lists the log files of replicas that ran or wrote logs in the last hour. Read a file with `GET /endpoints/{endpoint_id}/logs/file`, passing its `node_id` and `filename`.\n\n- Each replica has one file per day, in Korea time (KST).\n- An endpoint stopped more than an hour ago returns an empty list. Even while it stays on, files from earlier days may not be listed.\n- For stopped replicas, you see up to the 10 most recent.\n\nTo read older logs, open the **Logs** tab on the endpoint's page in the console.\n\n**Required permission**: Serve (Read)",
         "operationId": "listLogFiles",
         "parameters": [
           {
@@ -2775,7 +2775,7 @@
               "default": true,
               "type": "boolean"
             },
-            "description": "Include logs of replicas that are no longer running."
+            "description": "Include logs of replicas that stopped within the last hour."
           }
         ],
         "responses": {
@@ -2831,7 +2831,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2868,6 +2868,32 @@
               }
             }
           },
+          "422": {
+            "description": "The request didn't pass validation. `errors` lists each problem.\n\n`code`: `VALIDATION_FAILED`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/validation-failed",
+                  "title": "Validation Failed",
+                  "status": 422,
+                  "detail": "include_history: Input should be a valid boolean, unable to interpret input",
+                  "code": "VALIDATION_FAILED",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/logs",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+                  "errors": [
+                    {
+                      "field": "include_history",
+                      "code": "bool_parsing",
+                      "message": "Input should be a valid boolean, unable to interpret input"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests. Wait for the seconds in `Retry-After`, then retry.\n\n`code`: `RATE_LIMITED`",
             "content": {
@@ -2894,6 +2920,25 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal error. Contact support with the `trace_id`.\n\n`code`: `INTERNAL`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/internal",
+                  "title": "Internal",
+                  "status": 500,
+                  "detail": "Internal server error",
+                  "code": "INTERNAL",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/logs",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
           }
         }
       }
@@ -2904,7 +2949,7 @@
           "Replicas, logs, and metrics"
         ],
         "summary": "Get log file content",
-        "description": "Returns a range of lines from a log file. By default it returns lines 1–1000; one call can return up to 50,000 lines.\n\nTo read further, send `start_line` as the previous `end_line` + 1.\n\n**Required permission**: Serve (Read)",
+        "description": "Returns a range of lines from a log file. Without a range, it returns lines 1–1000.\n\n- To read further, raise both `start_line` and `end_line` (for example, `start_line=1001&end_line=2000`). `end_line` is a line number, not a count, and defaults to 1000, so raising only `start_line` to 1001 returns an empty `content`.\n- If you get fewer lines than you asked for, you've reached the end of the file.\n- A file holds only the latest 50,000 lines of its day. You can't read earlier lines. Once today's log passes 50,000 lines, line numbers shift as new lines arrive.\n- A file that is no longer in the log file list returns 404.\n\n**Required permission**: Serve (Read)",
         "operationId": "getLogContent",
         "parameters": [
           {
@@ -2966,7 +3011,7 @@
               "minimum": 1,
               "type": "integer"
             },
-            "description": "Last line to read, up to 50000."
+            "description": "Last line number to read, up to 50000. It is not a count; raise it together with `start_line`."
           }
         ],
         "responses": {
@@ -3019,7 +3064,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3038,7 +3083,7 @@
             }
           },
           "404": {
-            "description": "The resource doesn't exist in this project.\n\n`code`: `NOT_FOUND`",
+            "description": "The endpoint isn't in this project, or the file isn't in the log file list.\n\n`code`: `NOT_FOUND`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3105,6 +3150,25 @@
                 "description": "Seconds to wait before retrying.",
                 "schema": {
                   "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error. Contact support with the `trace_id`.\n\n`code`: `INTERNAL`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/internal",
+                  "title": "Internal",
+                  "status": 500,
+                  "detail": "Internal server error",
+                  "code": "INTERNAL",
+                  "instance": "/external/api/v1/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13/logs/file",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
@@ -3324,7 +3388,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3546,7 +3610,7 @@
               },
               "type": "array"
             },
-            "description": "Show only jobs with these tags, in `KEY=VALUE` form."
+            "description": "Show only jobs with these tags. Send each tag exactly as you set it, such as `team=vision`."
           },
           {
             "in": "query",
@@ -3647,7 +3711,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3772,7 +3836,7 @@
                 "timeout_seconds": 7200,
                 "max_retries": 1,
                 "volume": {
-                  "volume_id": "vol-7Kq2mX9pLs",
+                  "volume_id": "vol-1a2b3c4d-5e6",
                   "mounts": [
                     {
                       "container_path": "/data",
@@ -3815,7 +3879,7 @@
                   "type": "/errors/invalid-operation",
                   "title": "Invalid Operation",
                   "status": 400,
-                  "detail": "Invalid operation",
+                  "detail": "registry_username is required with registry_password",
                   "code": "INVALID_OPERATION",
                   "instance": "/external/api/v1/jobs",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
@@ -3862,7 +3926,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3910,15 +3974,15 @@
                   "type": "/errors/validation-failed",
                   "title": "Validation Failed",
                   "status": 422,
-                  "detail": "Value error, command or args is required",
+                  "detail": "body: Value error, at least one of command or args is required",
                   "code": "VALIDATION_FAILED",
                   "instance": "/external/api/v1/jobs",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
                   "errors": [
                     {
-                      "field": "",
+                      "field": "body",
                       "code": "value_error",
-                      "message": "Value error, command or args is required"
+                      "message": "Value error, at least one of command or args is required"
                     }
                   ]
                 }
@@ -4035,7 +4099,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4173,7 +4237,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4349,7 +4413,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4549,7 +4613,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4809,7 +4873,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4982,7 +5046,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5176,7 +5240,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5209,13 +5273,7 @@
                   "code": "VALIDATION_FAILED",
                   "instance": "/external/api/v1/usage",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
-                  "errors": [
-                    {
-                      "field": "",
-                      "code": "value_error",
-                      "message": "date range must not exceed 92 days"
-                    }
-                  ]
+                  "errors": []
                 }
               }
             }
@@ -5354,7 +5412,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5484,7 +5542,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5513,15 +5571,15 @@
                   "type": "/errors/validation-failed",
                   "title": "Validation Failed",
                   "status": 422,
-                  "detail": "size_gb: Input should be less than or equal to 1000",
+                  "detail": "replicas: Input should be less than or equal to 2",
                   "code": "VALIDATION_FAILED",
                   "instance": "/external/api/v1/volumes",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
                   "errors": [
                     {
-                      "field": "size_gb",
+                      "field": "replicas",
                       "code": "less_than_equal",
-                      "message": "Input should be less than or equal to 1000"
+                      "message": "Input should be less than or equal to 2"
                     }
                   ]
                 }
@@ -5566,7 +5624,7 @@
                   "type": "/errors/storage-manager-error",
                   "title": "Storage Manager Error",
                   "status": 502,
-                  "detail": "Storage request failed",
+                  "detail": "The storage backend could not complete the request. Try again later, and contact support if it keeps failing.",
                   "code": "STORAGE_MANAGER_ERROR",
                   "instance": "/external/api/v1/volumes",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
@@ -5594,7 +5652,7 @@
               "type": "string"
             },
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -5631,7 +5689,7 @@
                   "status": 400,
                   "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
                   "code": "BAD_REQUEST",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5650,14 +5708,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5669,7 +5727,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5688,7 +5746,7 @@
                   "status": 404,
                   "detail": "Volume not found",
                   "code": "VOLUME_NOT_FOUND",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5707,7 +5765,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5739,7 +5797,7 @@
               "type": "string"
             },
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -5769,7 +5827,7 @@
                   "status": 400,
                   "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
                   "code": "BAD_REQUEST",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5788,14 +5846,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5807,7 +5865,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5826,7 +5884,7 @@
                   "status": 404,
                   "detail": "Volume not found",
                   "code": "VOLUME_NOT_FOUND",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5843,10 +5901,19 @@
                   "type": "/errors/volume-in-use",
                   "title": "Volume In Use",
                   "status": 409,
-                  "detail": "Volume vol-7Kq2mX9pLs is still in use by my-api. Detach it from every service and wait for (or cancel) its jobs first.",
+                  "detail": "Volume vol-1a2b3c4d-5e6 is still in use by my-api (3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13). Detach it from every service and wait for (or cancel) its jobs first.",
                   "code": "VOLUME_IN_USE",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
-                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+                  "context": {
+                    "attached_endpoints": [
+                      {
+                        "id": "3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13",
+                        "name": "my-api"
+                      }
+                    ],
+                    "attached_jobs": []
+                  }
                 }
               }
             }
@@ -5864,7 +5931,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5889,9 +5956,9 @@
                   "type": "/errors/storage-manager-error",
                   "title": "Storage Manager Error",
                   "status": 502,
-                  "detail": "Storage request failed",
+                  "detail": "The storage backend could not complete the request. Try again later, and contact support if it keeps failing.",
                   "code": "STORAGE_MANAGER_ERROR",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5908,9 +5975,9 @@
                   "type": "/errors/storage-manager-timeout",
                   "title": "Storage Manager Timeout",
                   "status": 504,
-                  "detail": "Storage request timed out. The operation may still be in progress; check the list and try again.",
+                  "detail": "The storage backend did not answer in time. The operation may still be in progress. Check the volume list before retrying.",
                   "code": "STORAGE_MANAGER_TIMEOUT",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -5925,7 +5992,7 @@
           "Volumes"
         ],
         "summary": "Increase a volume's size",
-        "description": "Grows a volume, up to 1000 GB. Volumes can't shrink (400 `VOLUME_SIZE_SHRINK_NOT_ALLOWED`).\n\nServes, workspaces and jobs that use the volume keep running while it grows.\n\n**Required permission**: Storage (Edit)",
+        "description": "Grows a volume, up to your organization's volume size limit, 100 GB by default. Contact us if you need more. Volumes can't shrink (400 `VOLUME_SIZE_SHRINK_NOT_ALLOWED`).\n\nServes, workspaces and jobs that use the volume keep running while it grows.\n\n**Required permission**: Storage (Edit)",
         "operationId": "resizeVolume",
         "parameters": [
           {
@@ -5936,7 +6003,7 @@
               "type": "string"
             },
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -5974,20 +6041,24 @@
             }
           },
           "400": {
-            "description": "The new size isn't larger than the current one, or is over 1000 GB. Or no project is selected.\n\n`code`: `VOLUME_SIZE_EXCEEDED`, `VOLUME_SIZE_SHRINK_NOT_ALLOWED`, `BAD_REQUEST`",
+            "description": "The new size isn't larger than the current one, or is over your organization's volume size limit. Or no project is selected.\n\n`code`: `VOLUME_SIZE_EXCEEDED`, `VOLUME_SIZE_SHRINK_NOT_ALLOWED`, `BAD_REQUEST`",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AirCloudProblem"
                 },
                 "example": {
-                  "type": "/errors/volume-size-exceeded",
-                  "title": "Volume Size Exceeded",
+                  "type": "/errors/volume-size-shrink-not-allowed",
+                  "title": "Volume Size Shrink Not Allowed",
                   "status": 400,
-                  "detail": "Volumes can only grow: current size is 100 GB",
-                  "code": "VOLUME_SIZE_EXCEEDED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
-                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                  "detail": "Volumes can only grow: current size is 100 GB and the request was 50 GB. Request a size above 100 GB.",
+                  "code": "VOLUME_SIZE_SHRINK_NOT_ALLOWED",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
+                  "context": {
+                    "current_gb": 100,
+                    "requested_gb": 50
+                  }
                 }
               }
             }
@@ -6005,14 +6076,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6024,7 +6095,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6043,7 +6114,7 @@
                   "status": 404,
                   "detail": "Volume not found",
                   "code": "VOLUME_NOT_FOUND",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6060,9 +6131,9 @@
                   "type": "/errors/volume-replica-syncing",
                   "title": "Volume Replica Syncing",
                   "status": 409,
-                  "detail": "Volume replicas are syncing. Try again shortly.",
+                  "detail": "The volume's replicas are still syncing. Retry after the sync finishes.",
                   "code": "VOLUME_REPLICA_SYNCING",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6081,7 +6152,7 @@
                   "status": 422,
                   "detail": "size_gb: Field required",
                   "code": "VALIDATION_FAILED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
                   "errors": [
                     {
@@ -6107,7 +6178,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6132,9 +6203,9 @@
                   "type": "/errors/storage-manager-error",
                   "title": "Storage Manager Error",
                   "status": 502,
-                  "detail": "Storage request failed",
+                  "detail": "The storage backend could not complete the request. Try again later, and contact support if it keeps failing.",
                   "code": "STORAGE_MANAGER_ERROR",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6151,9 +6222,9 @@
                   "type": "/errors/storage-manager-timeout",
                   "title": "Storage Manager Timeout",
                   "status": 504,
-                  "detail": "Storage request timed out. The operation may still be in progress; check the list and try again.",
+                  "detail": "The storage backend did not answer in time. The operation may still be in progress. Check the volume list before retrying.",
                   "code": "STORAGE_MANAGER_TIMEOUT",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6170,9 +6241,9 @@
                   "type": "/errors/volume-insufficient-capacity",
                   "title": "Volume Insufficient Capacity",
                   "status": 507,
-                  "detail": "Not enough storage capacity for this size",
+                  "detail": "There is not enough storage capacity to grow this volume now. Request a smaller size or try again later.",
                   "code": "VOLUME_INSUFFICIENT_CAPACITY",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/resize",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/resize",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6198,7 +6269,7 @@
               "type": "string"
             },
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -6238,7 +6309,7 @@
                   "status": 400,
                   "detail": "Select a project with the X-Aircloud-Project header (CLI: aircloud projects use <project_id>).",
                   "code": "BAD_REQUEST",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/snapshots",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6257,14 +6328,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/snapshots",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6276,7 +6347,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/snapshots",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6295,7 +6366,7 @@
                   "status": 404,
                   "detail": "Volume not found",
                   "code": "VOLUME_NOT_FOUND",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/snapshots",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6314,7 +6385,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/snapshots",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6324,6 +6395,44 @@
                 "description": "Seconds to wait before retrying.",
                 "schema": {
                   "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A connected service returned an unexpected response. Try again shortly.\n\n`code`: `STORAGE_MANAGER_ERROR`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/storage-manager-error",
+                  "title": "Storage Manager Error",
+                  "status": 502,
+                  "detail": "Storage Manager 요청에 실패했어요. 잠시 후 다시 시도해 주세요.",
+                  "code": "STORAGE_MANAGER_ERROR",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "A connected service didn't respond in time. Try again shortly.\n\n`code`: `STORAGE_MANAGER_TIMEOUT`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirCloudProblem"
+                },
+                "example": {
+                  "type": "/errors/storage-manager-timeout",
+                  "title": "Storage Manager Timeout",
+                  "status": 504,
+                  "detail": "요청은 전달됐지만 응답이 늦어지고 있어요. 작업이 계속 진행 중일 수 있으니 잠시 후 결과를 확인해 주세요. 같은 요청을 바로 다시 보내지 말아 주세요.",
+                  "code": "STORAGE_MANAGER_TIMEOUT",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/snapshots",
+                  "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
@@ -6348,7 +6457,7 @@
               "type": "string"
             },
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           },
           {
             "name": "X-Aircloud-Project",
@@ -6397,9 +6506,9 @@
                   "type": "/errors/volume-files-unavailable",
                   "title": "Volume Files Unavailable",
                   "status": 400,
-                  "detail": "The request can't be done in the current state, or no project is selected.",
+                  "detail": "File transfer is not enabled on this platform. Contact support or try again later.",
                   "code": "VOLUME_FILES_UNAVAILABLE",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6418,14 +6527,14 @@
                   "status": 401,
                   "detail": "No credential in the request. Sign in (aircloud login) or send a personal token in the Authorization header (Authorization: Bearer <token>).",
                   "code": "UNAUTHENTICATED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6437,7 +6546,7 @@
                   "status": 403,
                   "detail": "You are not allowed to access this project",
                   "code": "PERMISSION_DENIED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6456,7 +6565,7 @@
                   "status": 404,
                   "detail": "Volume not found",
                   "code": "VOLUME_NOT_FOUND",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6475,7 +6584,7 @@
                   "status": 422,
                   "detail": "operation: Field required",
                   "code": "VALIDATION_FAILED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36",
                   "errors": [
                     {
@@ -6501,7 +6610,7 @@
                   "status": 429,
                   "detail": "Too many requests. Slow down and retry shortly.",
                   "code": "RATE_LIMITED",
-                  "instance": "/external/api/v1/volumes/vol-7Kq2mX9pLs/files/presign",
+                  "instance": "/external/api/v1/volumes/vol-1a2b3c4d-5e6/files/presign",
                   "trace_id": "a3f9c2e1b7d84f6a9e0c5b2d1f7a8e36"
                 }
               }
@@ -6524,7 +6633,7 @@
           "SSH keys"
         ],
         "summary": "List SSH keys",
-        "description": "Lists the SSH keys in the project. The response is a list, not a page object. `size` is 100 by default and at most 500.\n\n**Required permission**: Manage keys",
+        "description": "Lists the SSH keys in the project. The response is a list, not a page object. `size` is 100 by default and at most 500. The total count is in the `X-Total-Count` header.\n\n**Required permission**: Manage keys",
         "operationId": "listSshKeys",
         "parameters": [
           {
@@ -6573,6 +6682,14 @@
                   "type": "array"
                 }
               }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "description": "Total number of SSH keys in the project.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "400": {
@@ -6614,7 +6731,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6692,7 +6809,7 @@
           "SSH keys"
         ],
         "summary": "Add an SSH key",
-        "description": "Registers an SSH public key in the project and, optionally, links it to endpoints.\n\nKeys reach an endpoint when it starts. To use a new key on a running endpoint, restart it.\n\n**Required permission**: Manage keys",
+        "description": "Registers an SSH public key in the project and, optionally, links it to endpoints.\n\nKeys reach an endpoint when it starts. To use a new key on a running endpoint, restart it.\n\n**Required permission**: Manage keys. Linking endpoints also needs Serve (Edit).",
         "operationId": "createSshKey",
         "parameters": [
           {
@@ -6735,7 +6852,7 @@
             }
           },
           "400": {
-            "description": "The key is invalid or unsupported, it is already registered, or an endpoint isn't in this project. Or no project is selected.\n\n`code`: `BAD_REQUEST`",
+            "description": "The key is invalid or unsupported, it is already registered, or an endpoint isn't in this project. Or no project is selected.\n\n`code`: `BAD_REQUEST`, `INVALID_OPERATION`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6773,7 +6890,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `PROJECT_MISMATCH`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6853,7 +6970,7 @@
           "SSH keys"
         ],
         "summary": "Update an SSH key",
-        "description": "Renames a key, replaces its linked endpoints, or both. `endpoint_ids` replaces the whole list; to change one link, use the link and unlink operations.\n\nLink changes reach a running endpoint after it restarts.\n\n**Required permission**: Manage keys",
+        "description": "Renames a key, replaces its linked endpoints, or both. `endpoint_ids` replaces the whole list; to change one link, use the link and unlink operations.\n\nLink changes reach a running endpoint after it restarts.\n\n**Required permission**: Manage keys. Linking new endpoints also needs Serve (Edit).",
         "operationId": "updateSshKey",
         "parameters": [
           {
@@ -6902,7 +7019,7 @@
             }
           },
           "400": {
-            "description": "The request can't be done in the current state, or no project is selected.\n\n`code`: `BAD_REQUEST`",
+            "description": "An endpoint isn't in this project, or no project is selected.\n\n`code`: `BAD_REQUEST`, `INVALID_OPERATION`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6940,7 +7057,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7104,7 +7221,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7177,7 +7294,7 @@
           "SSH keys"
         ],
         "summary": "Link an SSH key to an endpoint",
-        "description": "Links one endpoint to the key without touching its other links. Calling it again changes nothing.\n\nThe key reaches a running endpoint after it restarts.\n\n**Required permission**: Manage keys",
+        "description": "Links one endpoint to the key without touching its other links. Calling it again changes nothing.\n\nThe key reaches a running endpoint after it restarts.\n\n**Required permission**: Manage keys and Serve (Edit)",
         "operationId": "linkSshKey",
         "parameters": [
           {
@@ -7261,7 +7378,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7435,7 +7552,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7767,7 +7884,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7908,7 +8025,7 @@
             }
           },
           "403": {
-            "description": "You can't access this project or resource, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `USER_TOKEN_REQUIRED`",
+            "description": "You can't access this project or resource, the request is outside the personal token's permissions, or you sent an API key instead of a user token.\n\n`code`: `PERMISSION_DENIED`, `TOKEN_SCOPE`, `USER_TOKEN_REQUIRED`",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8138,7 +8255,7 @@
             "default": 1,
             "minimum": 0.0,
             "type": "integer",
-            "description": "Fewest replicas to keep. `0` lets the endpoint drop to zero replicas while idle."
+            "description": "Fewest replicas to keep. `0` drops the endpoint to zero replicas while idle. Only organizations that asked for it can use `0`; others get 400 `ENDPOINT_SCALE_TO_ZERO_UNSUPPORTED`. Contact us to use it."
           },
           "target_ongoing_requests": {
             "default": 2,
@@ -8471,8 +8588,8 @@
               "string",
               "null"
             ],
-            "description": "Address for calling the endpoint, in the form `https://api.ap3.aieev.cloud/endpoints/<alias>`.",
-            "example": "https://api.ap3.aieev.cloud/endpoints/my-api"
+            "description": "Address for calling the endpoint, in the form `https://api.ap3.aieev.cloud/endpoints/<endpoint ID or alias>`. For a serve created with this API, it has the endpoint ID.",
+            "example": "https://api.ap3.aieev.cloud/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13"
           },
           "status": {
             "type": "string",
@@ -8666,8 +8783,11 @@
             "items": {
               "$ref": "#/components/schemas/EndpointEnvVars"
             },
-            "type": "array",
-            "description": "Environment variable names. Values are not returned, so each `value` is `null`.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Environment variable names. Values are not returned, so each `value` is `null`. If there are no variables, this is `null` instead of a list.",
             "example": [
               {
                 "key": "MODEL_NAME",
@@ -8809,7 +8929,10 @@
             "example": "container"
           },
           "error": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "description": "Why the endpoint failed, in problem details form, when it is on and failed to start or is erroring. `null` otherwise."
           },
           "instance_type_name": {
@@ -8851,8 +8974,11 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "type": "object",
-            "description": "Replica count by state while the endpoint is on, such as `{\"RUNNING\": 2}`.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Replica count by state while the endpoint is on, such as `{\"RUNNING\": 2}`. `null` while it is off.",
             "example": {
               "RUNNING": 1
             }
@@ -8862,8 +8988,8 @@
               "string",
               "null"
             ],
-            "description": "Address for calling the endpoint, in the form `https://api.ap3.aieev.cloud/endpoints/<alias>`.",
-            "example": "https://api.ap3.aieev.cloud/endpoints/my-api"
+            "description": "Address for calling the endpoint, in the form `https://api.ap3.aieev.cloud/endpoints/<endpoint ID or alias>`. For a serve created with this API, it has the endpoint ID.",
+            "example": "https://api.ap3.aieev.cloud/endpoints/3f6c1a52-8d2e-4b7a-9c41-2e5d8f0a7b13"
           },
           "ssh_host_key_fingerprint": {
             "type": [
@@ -8947,7 +9073,14 @@
             "example": "5e7a9c1b-3d2f-4a6e-8b0c-9d1e2f3a4b5c"
           },
           "interface": {
-            "$ref": "#/components/schemas/TemplateInterface",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateInterface"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Web interface the image opens: `jupyter` or `code` (VS Code). `null` for an image without a web interface.",
             "example": "jupyter"
           },
@@ -8989,7 +9122,7 @@
           },
           "template_data": {
             "$ref": "#/components/schemas/TemplateDataResponse",
-            "description": "Default settings an endpoint gets from the template."
+            "description": "Settings stored in the template."
           },
           "updated_at": {
             "format": "date-time",
@@ -9016,12 +9149,22 @@
                 }
               ]
             },
-            "type": "object",
-            "description": "Attributes that tell variants of the template apart."
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Attributes that tell variants of the template apart. `null` if there are none."
           },
           "workload": {
-            "$ref": "#/components/schemas/TemplateWorkload",
-            "description": "Main workload, such as `pytorch`, `vllm` or `comfyui`.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateWorkload"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Main workload, such as `pytorch`, `vllm` or `comfyui`. `null` if not set.",
             "example": "pytorch"
           }
         },
@@ -9098,10 +9241,14 @@
               "available",
               "limited",
               "low",
-              "unavailable"
+              "unavailable",
+              null
             ],
-            "type": "string",
-            "description": "How much capacity is free: `available`, `limited`, `low`, or `unavailable`.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How much capacity is free: `available`, `limited`, `low`, or `unavailable`. `null` for CPU types and when free capacity can't be checked.",
             "example": "available"
           },
           "currency": {
@@ -9159,7 +9306,7 @@
           },
           "storage_gb": {
             "type": "integer",
-            "description": "Disk size in GB."
+            "description": "Disk size in GB. Always `0` for now."
           },
           "vcpu_count": {
             "type": "integer",
@@ -9212,7 +9359,14 @@
             "description": "When it finished."
           },
           "reason": {
-            "$ref": "#/components/schemas/JobReason",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Why the attempt failed or ended. `null` while it runs and after success."
           },
           "started_at": {
@@ -9263,14 +9417,14 @@
             },
             "minItems": 1,
             "type": "array",
-            "description": "Command to run, as a list. It replaces the image's entrypoint. Send `command`, `args`, or both."
+            "description": "Command to run, as a list. It replaces the image's entrypoint. Send `command`, `args`, or both, up to 64 KB together."
           },
           "env": {
             "items": {
               "$ref": "#/components/schemas/EndpointEnvVars"
             },
             "type": "array",
-            "description": "Environment variables."
+            "description": "Environment variables. Up to 100, and up to 32 KB for all names and values together."
           },
           "image_is_public": {
             "type": [
@@ -9295,7 +9449,7 @@
               "string",
               "null"
             ],
-            "description": "Job name."
+            "description": "Job name, up to 100 characters."
           },
           "project_id": {
             "type": [
@@ -9340,6 +9494,24 @@
             ],
             "description": "Registry user name for a private image. Required if you send `registry_password`."
           },
+          "retry_on": {
+            "items": {
+              "enum": [
+                "USER_EXIT_NONZERO",
+                "OOM",
+                "IMAGE_PULL",
+                "COMMAND_INVALID",
+                "TIMEOUT",
+                "CAPACITY_TIMEOUT",
+                "PLATFORM_ERROR",
+                "PLATFORM_LOST",
+                "VOLUME_ERROR"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Failure reasons to retry when `max_retries` is 1 or more. If you leave it out, every reason listed here is retried. To avoid paying again for errors in your own code, send a list without `USER_EXIT_NONZERO` and `COMMAND_INVALID`."
+          },
           "shm_size_gb": {
             "minimum": 1.0,
             "type": [
@@ -9353,7 +9525,7 @@
               "type": "string"
             },
             "type": "array",
-            "description": "Tags in `KEY=VALUE` form. You can filter jobs by them."
+            "description": "Tags, such as `team=vision`. Up to 20, each up to 30 characters. You can filter jobs by them."
           },
           "timeout_seconds": {
             "maximum": 2147483647.0,
@@ -9551,7 +9723,7 @@
               "number",
               "null"
             ],
-            "description": "Progress of the job, if it reports one."
+            "description": "Progress. Always `null` for now."
           },
           "project_id": {
             "type": "string",
@@ -9559,7 +9731,14 @@
             "example": "proj-a1B2c3D4e5F6"
           },
           "reason": {
-            "$ref": "#/components/schemas/JobReason",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Why the job failed or ended. `null` while it runs and after success."
           },
           "root_job_id": {
@@ -9615,7 +9794,7 @@
               "type": "string"
             },
             "type": "array",
-            "description": "Tags in `KEY=VALUE` form."
+            "description": "Tags."
           }
         },
         "required": [
@@ -9647,15 +9826,21 @@
             "items": {
               "type": "string"
             },
-            "type": "array",
-            "description": "Arguments passed to the image's entrypoint, or to `command`."
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Arguments passed to the image's entrypoint, or to `command`. `null` if they weren't sent."
           },
           "command": {
             "items": {
               "type": "string"
             },
-            "type": "array",
-            "description": "Command to run, as a list. It replaces the image's entrypoint."
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Command to run, as a list. It replaces the image's entrypoint. `null` if it wasn't sent."
           },
           "data_volumes": {
             "default": [],
@@ -9700,9 +9885,13 @@
               "aws_ecr",
               "github_container_registry",
               "gcp_artifact_registry",
-              ""
+              "",
+              null
             ],
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Registry that hosts the image."
           },
           "registry_url": {
@@ -9724,8 +9913,15 @@
             "description": "Time limit per attempt, in seconds. `null` means no limit."
           },
           "volume": {
-            "$ref": "#/components/schemas/JobVolumeResponse",
-            "description": "Mounted volume."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobVolumeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mounted volume. `null` if there is none."
           },
           "working_dir": {
             "type": [
@@ -9967,14 +10163,14 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "The lines, joined with newlines."
+            "description": "The lines, joined with newlines. Each line is a JSON object with `container_id`, `container_name`, `source`, `log` and `timestamp`. Your app's output is in `log`. An empty string if the range has no lines."
           },
           "end_line": {
             "type": [
               "integer",
               "null"
             ],
-            "description": "Last line number returned.",
+            "description": "The `end_line` you requested, even if the file is shorter.",
             "example": 1000
           },
           "start_line": {
@@ -9982,7 +10178,7 @@
               "integer",
               "null"
             ],
-            "description": "First line number returned.",
+            "description": "The `start_line` you requested.",
             "example": 1
           }
         },
@@ -9999,7 +10195,7 @@
               "string",
               "null"
             ],
-            "description": "Time of the last line."
+            "description": "When the replica was last seen in the last hour. Not the time of the file's last line. `null` if unknown."
           },
           "filename": {
             "type": "string",
@@ -10023,7 +10219,7 @@
               "string",
               "null"
             ],
-            "description": "Time of the first line."
+            "description": "When the replica was first seen in the last hour. Not the time of the file's first line. `null` if unknown."
           }
         },
         "required": [
@@ -10427,7 +10623,7 @@
               "string",
               "null"
             ],
-            "description": "When the key was last used."
+            "description": "When the key was last used. Not recorded for now, so always `null`."
           },
           "name": {
             "type": [
@@ -10581,10 +10777,17 @@
         "type": "object"
       },
       "TemplateDataResponse": {
-        "description": "Default settings an endpoint gets from the template.",
+        "description": "Settings stored in the template. With a workspace template, fields you leave out when you create an endpoint take these values. A serve template doesn't fill in values such as the image, registry and port, so read them here and send them yourself.",
         "properties": {
           "autoscaling_config": {
-            "$ref": "#/components/schemas/TemplateAutoscalingConfig",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateAutoscalingConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Autoscaling settings."
           },
           "container_env_var_names": {
@@ -10648,7 +10851,10 @@
             "items": {
               "$ref": "#/components/schemas/TemplatePort"
             },
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "description": "Extra web ports the image serves. Endpoints made from the template get them; you can change their access but not remove them."
           },
           "has_registry_password": {
@@ -10672,8 +10878,11 @@
             "items": {
               "type": "string"
             },
-            "type": "array",
-            "description": "Fields the template fixes. If you send them when you create an endpoint, you get 422 `TEMPLATE_FIELD_LOCKED`."
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Fields the template fixes. If you send them when you create a workspace, you get 422 `TEMPLATE_FIELD_LOCKED`."
           },
           "num_replicas": {
             "type": [
@@ -10687,7 +10896,7 @@
               "string",
               "null"
             ],
-            "description": "Instance type the template recommends. Used when you leave `instance_type_id` out."
+            "description": "Instance type the template recommends. Used when you create a workspace without `instance_type_id`."
           },
           "registry_region": {
             "type": [
@@ -10841,12 +11050,11 @@
           },
           "size_gb": {
             "exclusiveMinimum": 0.0,
-            "maximum": 1000.0,
             "type": [
               "integer",
               "null"
             ],
-            "description": "Size in GB, 1–1000."
+            "description": "Size in GB, up to your organization's volume size limit, 100 GB by default (otherwise 400 `VOLUME_SIZE_EXCEEDED`). If you leave it out, the volume is 30 GB."
           },
           "sync_replication": {
             "default": false,
@@ -10999,7 +11207,7 @@
         "additionalProperties": false,
         "properties": {
           "size_gb": {
-            "description": "New size in GB. Must be larger than the current size, up to 1000.",
+            "description": "New size in GB. Must be larger than the current size, up to your organization's volume size limit, 100 GB by default.",
             "exclusiveMinimum": 0.0,
             "type": "integer"
           }
@@ -11071,14 +11279,14 @@
             "example": 50
           },
           "status": {
-            "description": "`PENDING`, `READY`, `ERROR`, or `DELETING`. `UNKNOWN` if the status can't be read.",
+            "description": "`PENDING`, `READY`, `ERROR`, `DELETING`, `ROLLING_BACK` (going back to a snapshot), or `RESTORING` (being restored). `UNKNOWN` if the status can't be read.",
             "type": "string",
             "example": "READY"
           },
           "volume_id": {
             "type": "string",
             "description": "Volume ID, in the form `vol-…`.",
-            "example": "vol-7Kq2mX9pLs"
+            "example": "vol-1a2b3c4d-5e6"
           }
         },
         "required": [
@@ -11099,7 +11307,7 @@
           "frozen": {
             "default": false,
             "type": "boolean",
-            "description": "Whether the snapshot is frozen."
+            "description": "Whether writes to the volume were paused while the snapshot was taken. `true`: it has everything apps had written by then. `false`: it is like the disk after a sudden power loss."
           },
           "kind": {
             "description": "`scheduled` (taken automatically) or `manual`.",

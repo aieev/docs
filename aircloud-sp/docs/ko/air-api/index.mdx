@@ -28,23 +28,27 @@ Air API는 프로젝트 안에서 지원 모델을 선택하고, 시크릿 키�
 
 ## Quickstart
 
-### 1. 프로젝트 개요에서 Air API 선택
+### 1. 모델 목록 열기
 
-![Image](/images/image-18.png)
+{/* SCREENSHOT: air-api-models | /console/projects/:id/air-api | 모델 목록과 사이드바의 Air API 메뉴가 함께 보이게 */}
+<Frame>
+  <img src="/images/console/ko/air-api-models.webp" alt="프로젝트 사이드바의 Air API 모델 화면. 모델 이름, 타입, 상태, 가격이 목록으로 보입니다." />
+</Frame>
 
-조직과 프로젝트를 생성한 뒤, 프로젝트 개요 화면으로 이동하여 **Air API**를 선택합니다.
+조직과 프로젝트를 생성한 뒤, 프로젝트 사이드바에서 **Air API** \> **모델**을 선택합니다.
 
 ### 2. 사용할 모델 선택
 
-![Request Model](/images/request-model.png)
-
-API 워크로드를 생성하고 필요한 모델을 선택합니다. 필요한 모델이 목록에 없는 경우 피드백을 통해 요청할 수 있습니다.
+목록에서 사용할 모델을 선택합니다. 따로 만들거나 켜는 단계는 없습니다. 필요한 모델이 목록에 없는 경우 **원하는 모델이 없나요?** 에서 요청할 수 있습니다.
 
 ### 3. 시크릿 키 발급
 
-**API 키 \> 시크릿 키 생성** 으로 API 키를 생성합니다.
+모델 화면 오른쪽 위의 **API 키 발급**으로 키를 생성합니다. 프로젝트에 이미 키가 있으면 버튼이 **기존 키에 추가**로 바뀌고, 쓰던 키에 이 모델을 추가할 수 있습니다. **키** \> **API 키** \> **시크릿 키 생성**에서 만들 수도 있습니다.
 
-![Api Key Generate](/images/api-key-generate.png)
+{/* SCREENSHOT: keys-api-create | /console/projects/:id/keys/api | 「새 시크릿 키 생성」 창에서 이름과 접근 대상이 보이게 */}
+<Frame>
+  <img src="/images/console/ko/keys-api-create.webp" alt="키 메뉴에서 연 새 시크릿 키 생성 창" />
+</Frame>
 
 <Warning>
   시크릿 키는 생성 이후 다시 확인할 수 없습니다. 반드시 복사해 안전하게 보관하세요.
@@ -56,9 +60,18 @@ API 워크로드를 생성하고 필요한 모델을 선택합니다. 필요한 
 
 ### 5. Playground에서 테스트
 
-Playground를 선택하면 Web UI에서 직접 모델 테스트를 진행할 수 있습니다. 동일한 설정으로 Air Container 배포로 전환할 수 있어, latency나 GPU 스펙이 중요한 경우 안정적인 환경으로 확장할 수 있습니다.
+Playground를 선택하면 Web UI에서 직접 모델 테스트를 진행할 수 있습니다. Playground는 하루 50회까지 사용할 수 있고 크레딧이 들지 않습니다. 전용 GPU가 필요하면 [Air Container](/docs/ko/air-container)에서 모델을 직접 배포할 수 있습니다.
 
-![Playground Example](/images/playground-example.png)
+{/* SCREENSHOT: air-api-playground | /console/projects/:id/air-api/:modelId | Playground 탭. 질문과 답변 한 번, 오른쪽 채팅 설정이 보이게 */}
+<Frame>
+  <img src="/images/console/ko/air-api-playground.webp" alt="모델 화면의 Playground 탭. 왼쪽에 대화, 오른쪽에 채팅 설정이 있습니다." />
+</Frame>
+
+## 과금
+
+API 호출은 입력과 출력 토큰 수만큼 크레딧에서 차감됩니다. 100만 토큰당 가격은 모델 화면 위쪽에서 확인할 수 있습니다. 사용량은 10분마다 프로젝트와 모델별로 모아 1 C 단위로 반올림해 차감합니다.
+
+선불 조직은 잔액이 0 C 이하가 되면 호출이 `402` 오류로 중단되고, 충전하면 다시 호출할 수 있습니다.
 
 ## 다음에 읽으면 좋은 문서
 

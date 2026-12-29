@@ -11,11 +11,13 @@ If a GPU or template you need is missing, or you need a higher replica limit, se
 |---|---|---|
 | New GPU | You need a GPU that isn't listed | **Requests & feedback** › **Request a resource**, or "Can't find the GPU you need?" in the GPU list |
 | Template | The framework or image you need isn't in the template list | **Request a resource**, or "Can't find the template you need?" in the template list |
-| New model | There's a model you'd like to use on Air API | **Request a resource** |
+| New model | There's a model you'd like to use on Air API | **Request a resource**, or "Can't find the model you need?" in the model list |
 | Rental | You want to rent GPUs for a month or longer | **Request a resource**, or the **Long-term Rentals** screen. See [Long-term rentals](/docs/console/long-term-rentals) |
-| Waitlist | The GPU you picked is fully used, so you can't create it now | **Join the waitlist** on a create screen |
-| Quota increase | You need more replicas than your organization's limit | **Request limit increase** on a create screen or a serve |
+| Waitlist | The GPU you picked has no availability and you want to be notified when it frees up | **Just notify me when it frees up** on a create screen |
+| Quota increase | You need more replicas than your organization's limit | **Request a higher limit** on a create screen, or **Request more replicas** on a serve |
 | Deletion inquiry | You can't delete the organization directly in the console | **Send an inquiry** on the organization deletion screen |
+
+You need the credit management permission to send rental, quota increase, and deletion inquiries.
 
 ## Send a request
 
@@ -24,10 +26,10 @@ If a GPU or template you need is missing, or you need a higher replica limit, se
     In **Requests & feedback** in the organization sidebar, select **Request a resource** and choose a type (New GPU, Template, New model, Rental).
   </Step>
   <Step title="Enter what you need">
-    Enter the GPU, template, or model name and how many you need. Telling us what you'll run in **Message (optional)** helps us review it.
+    Enter the GPU, template, or model name. For GPUs and rentals, also enter how many you need. Telling us what you'll run in **Message (optional)** helps us review it.
   </Step>
   <Step title="Send">
-    Select **Send request**. Once it's received, you get a "Request received" notification and email.
+    Select **Send request**, or **Send inquiry** for a rental. Once it's received, you get a "Request received" notification and email.
   </Step>
 </Steps>
 
@@ -35,10 +37,10 @@ If your organization already sent the same request, no new one is created and yo
 
 ### Waitlist and quota increase
 
-When you create a workspace, job, or serve and the GPU you picked isn't available, the create screen tells you.
+When you create a workspace, job, or serve and the GPU you picked has no availability, the create screen tells you. You can still create it. Serves and workspaces start when a GPU frees up, and jobs wait up to 15 minutes for one.
 
-- **Join the waitlist**: Send it when that GPU is fully used. Enter **Replicas needed** (1 to 1000), **Volume size needed (GB)**, and **How long** (Short term, A month or more, Ongoing). When capacity frees up, you get a "Waitlisted GPU capacity available" notification and email.
-- **Request limit increase**: Send it when you'd exceed the number of replicas your organization can run at once. **Desired maximum limit** must be greater than your current limit. When it's approved, you get a "Replica limit increase approved" notification and email.
+- **Waitlist**: Use it when you only want to hear that a GPU freed up, without creating anything. Select **Just notify me when it frees up** and enter **How many** (1 to 1000). If you turned on a persistent volume, also enter **Volume size needed (GB)** and **How long** (Short term, A month or more, Ongoing). When capacity frees up, you get a "Waitlisted GPU capacity available" notification and email.
+- **Quota increase**: Send it when you'd exceed the number of replicas your organization can run at once. **Desired maximum limit** must be greater than your current limit. When it's approved, you get a "Replica limit increase approved" notification and email.
 
 If a waitlist entry or limit increase request for the same GPU is already pending, you can't send another.
 
@@ -69,7 +71,7 @@ When the status changes or a reply is added, you get a "Request outcome" notific
 
 ### Cancel a request
 
-Select **Cancel request** in the request menu to close it. It can't be reopened, but you can send the same request again.
+Select **Cancel request** in the request menu to close it. It can't be reopened, but you can send the same request again. To cancel a teammate's request, you need the organization settings permission.
 
 ## Send feedback
 

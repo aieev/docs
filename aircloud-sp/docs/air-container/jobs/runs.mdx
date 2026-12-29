@@ -12,7 +12,7 @@ You can run one job many times. Runs started with **Run now** or by a [schedule]
 - **Run**: one time the job ran. Deleted runs keep their numbers, so numbers may skip.
 - **Attempt**: one time a container was started within a run. If you set max retries, a failed run is tried again, and each retry adds an attempt.
 
-The job detail page shows the latest run by default. To see another run, click **Switch run** on the **Metrics** or **Logs** tab.
+The job detail page shows the latest run by default. To see another run, click its row on the **Overview** tab to expand it. On the **Metrics** and **Logs** tabs, click the button with the run number, such as **Logs of run #3**, to switch.
 
 ## View the job list
 
@@ -21,30 +21,29 @@ Open **Jobs** in your project to see the job list. Each row shows the name, late
 - **Search by name, image or command**: find jobs by name, image, or command.
 - **Filter by status**: choose from **All**, **Running**, **Preparing**, **Failed**, **Succeeded**, **Stopped**, and **Ready**.
 - **Sort**: sort by **Most recent run** or **Name**.
-- **Tags**: filter by tag, or select several jobs and tag them at once.
+- **Tags**: filter by tag. Add or remove tags on a job's **Settings** tab.
 
 Use the buttons at the end of a row to **Start**, **Stop**, or **Run now**. Click **More** for **Duplicate and edit** and **Add schedule**.
 
 ## Read the status
 
-The status chips in the list group the detailed statuses.
+The console shows these statuses. Filtering the list by **Preparing** also includes jobs that are **Waiting for GPU**.
 
-| List status | Detailed status | Meaning |
-|---|---|---|
-| Ready | Ready | The job was created without running. Click **Start** to run it. |
-| Preparing | Queued | It will start looking for a GPU shortly. |
-| | Waiting for resources | It's waiting for a GPU. If none frees up within 15 minutes, it fails without charge. |
-| | Starting | A GPU is reserved and the image is being pulled. Large images can take a few minutes. |
-| Running | Running | The command is running. |
-| Succeeded | Succeeded | The command exited successfully. |
-| Failed | Failed | The command exited with an error or couldn't run. See [Find why a run failed](#find-why-a-run-failed) below. |
-| Stopped | Stopping, Stopped | You stopped it. Billing stops once it's stopped. |
+| Status | Meaning |
+|---|---|
+| Ready | The job was created without running. Click **Start** to run it. |
+| Preparing | It will start looking for a GPU shortly, or a GPU is reserved and the image is being pulled. Large images can take a few minutes. |
+| Waiting for GPU | It's waiting for a GPU. If none frees up within 15 minutes, it fails without charge. |
+| Running | The command is running. |
+| Succeeded | The command exited successfully. |
+| Failed | The command exited with an error or couldn't run. See [Find why a run failed](#find-why-a-run-failed) below. |
+| Stopped | You stopped it. It also shows this while the container is shutting down. Billing stops once it's stopped. |
 
 For the status values used by the API and CLI, see [Status values](/docs/reference/status).
 
 ## Follow progress on the overview
 
-When you open a job, the **Overview** tab comes first. The card at the top sums up the current situation in one line, such as "Waiting for a GPU", "Running", or "Succeeded". While it runs, the card also shows how long it has run and how much time is left before the time limit.
+When you open a job, the **Overview** tab comes first. If the job has several runs, each one is a row, and the card in the expanded run sums up the current situation in one line, such as "Waiting for a GPU", "Running", or "Succeeded". While it runs, the card also shows how long it has run and how much time is left before the time limit.
 
 Below the card, you can see:
 
@@ -62,7 +61,7 @@ Below the card, you can see:
 When a run ends, the overview shows where its results were kept.
 
 - If you attached a volume, you see that the results are kept on the volume, along with **View files**. Click it to open the volume's files. To work with volume files, see [Upload and download files](/docs/storage/files).
-- If you didn't attach a volume, you see "No output files were kept." Files written inside the container were removed with the run. To keep results, duplicate the job with a volume attached.
+- If you didn't attach a volume, you see "No output files were kept." Files written inside the container were removed with the run. To keep results, create a new job with a volume attached. You can't attach a volume when you duplicate a job.
 
 To deploy a trained model right away, click **Deploy as serve**. The [Create a serve](/docs/air-container/serve/create) form opens with the GPU and volume from this run filled in.
 
@@ -74,7 +73,7 @@ If you don't see logs yet, wait a moment. Collection can lag by tens of seconds.
 
 ## View metrics
 
-On the **Metrics** tab, you can see charts of resource usage, such as GPU, CPU, and network, over the time the selected run ran. The default range is **Full run**.
+On the **Metrics** tab, you can see charts of resource usage, such as GPU, CPU, and network, over the time the selected run ran. The default range is **Run window**.
 
 - Runs shorter than 2 minutes may have no samples for some metrics because of the collection interval.
 - Runs past the retention period have no metrics.
@@ -96,10 +95,10 @@ There are three ways to run the same job again.
 
 <Steps>
   <Step title="Click stop">
-    Click **Stop run** at the top of the job detail page, or **Stop** on the job's row in the list.
+    On the **Overview** tab, click **Stop** on the card of the run you want to stop, or click **Stop** on the job's row in the list.
   </Step>
   <Step title="Confirm">
-    Confirm in the "Stop this run?" dialog. The running container stops, and the status moves through **Stopping** to **Stopped**.
+    Click **Stop run** in the confirmation dialog. The running container stops, and the status changes to **Stopped**.
   </Step>
 </Steps>
 
@@ -107,7 +106,7 @@ Stopping can't be undone. To run it again, click **Run now**. A run you stop you
 
 ## Delete a run
 
-On the job detail page, click **More actions** and select **Delete run**. Type `DELETE` in the confirmation dialog to delete it.
+On the **Overview** tab, expand the run you want to delete, open the more menu at the top right of its card, and select **Delete run**. Type `DELETE` in the confirmation dialog to delete it.
 
 - You can delete only finished runs and jobs that haven't run. Stop a run in progress first.
 - If the job has a schedule, delete the schedule first.
@@ -119,15 +118,17 @@ You can change a job's settings on the **Settings** tab. What you can change dep
 
 | State | What you can change | When it applies |
 |---|---|---|
-| Ready | All settings | When it starts |
-| In progress | Name, tags, failure handling (retries, time limit) | Name and tags right away, failure handling from the next attempt |
+| Ready | All settings except the volume, working directory, and shared memory | When it starts |
+| In progress | Name, tags, retries | Name and tags right away, retries from the next attempt |
 | Ended | Name, tags | Right away |
 
-To run a finished run with other settings, use **Duplicate and edit**.
+While a run is in progress, you can change its time limit only when it's waiting for the next retry.
+
+To run a finished run with other settings, use **Duplicate and edit**. To change the volume or the time limit, create a new job.
 
 ## Find why a run failed
 
-When a run fails, the overview card shows the cause and what to do. Click **Edit and run** on the card to fix the settings and run it again.
+When a run fails, the overview card shows the cause and what to do. If it failed because of memory, the image, the command, the time limit, or no available GPU, the card also shows **Edit and run**. Click it to change the name, GPU, command, image, or environment variables and run it as a new job.
 
 | Message on screen | Cause | What to do |
 |---|---|---|
@@ -135,7 +136,7 @@ When a run fails, the overview card shows the cause and what to do. Click **Edit
 | The command exited with an error | The command exited with a non-zero code. | Check the last log lines for the cause. |
 | Couldn't pull the image | The image address or registry credentials are wrong. | Fix the address and credentials, then run again. |
 | Couldn't start the container | The command or executable wasn't found, or the image's CPU architecture doesn't match. | Check the command and that the image is built for linux/amd64. |
-| Stopped at the time limit | An attempt ran past its time limit. | Raise the time limit and run again. |
+| Stopped at the time limit | An attempt ran past its time limit. | Create a new job with a longer time limit. |
 | No GPU became available | No GPU freed up within 15 minutes. You weren't charged. | Try again later or switch to another GPU. |
 | Stopped: out of credits | Your organization ran out of credits. | [Add credits](/docs/console/billing), then run again. |
 | Couldn't attach the volume | The volume couldn't be attached. | Check the volume's status, and contact us if it keeps happening. |
