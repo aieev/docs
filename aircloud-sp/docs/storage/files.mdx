@@ -100,6 +100,8 @@ Volumes are also available as S3-compatible storage. You can use a volume as a b
     export AWS_ACCESS_KEY_ID=<ACCESS_KEY_ID>
     export AWS_SECRET_ACCESS_KEY=<SECRET_ACCESS_KEY>
     export AWS_DEFAULT_REGION=us-east-1
+    # Without this line, uploads from recent aws-cli versions fail with NotImplemented
+    export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 
     # List files in the volume
     aws --endpoint-url https://s3-ap3.aieevcloud.com s3 ls s3://<VOLUME_ID>/
@@ -148,6 +150,8 @@ Volumes are also available as S3-compatible storage. You can use a volume as a b
 </Frame>
 
 The first request to a volume that isn't ready yet can return 503 for a few seconds. Try again shortly.
+
+If an upload fails with `NotImplemented`, set the environment variable `AWS_REQUEST_CHECKSUM_CALCULATION` to `when_required`. Recent aws-cli versions upload in a way that isn't supported yet. The same variable works when boto3 returns this error.
 
 ### Create a share link
 

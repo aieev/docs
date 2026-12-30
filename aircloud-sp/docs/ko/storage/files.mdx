@@ -100,6 +100,8 @@ description: "콘솔, S3 도구, CLI로 볼륨에 파일을 올리고 내려받�
     export AWS_ACCESS_KEY_ID=<ACCESS_KEY_ID>
     export AWS_SECRET_ACCESS_KEY=<SECRET_ACCESS_KEY>
     export AWS_DEFAULT_REGION=us-east-1
+    # 이 줄이 없으면 최근 버전의 aws-cli에서 업로드가 NotImplemented 오류로 실패해요
+    export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 
     # 볼륨의 파일 목록 보기
     aws --endpoint-url https://s3-ap3.aieevcloud.com s3 ls s3://<VOLUME_ID>/
@@ -148,6 +150,8 @@ description: "콘솔, S3 도구, CLI로 볼륨에 파일을 올리고 내려받�
 </Frame>
 
 아직 준비 전인 볼륨에 처음 요청하면 몇 초 동안 503 응답이 올 수 있어요. 잠시 뒤 다시 시도해 주세요.
+
+업로드가 `NotImplemented` 오류로 실패하면 환경 변수 `AWS_REQUEST_CHECKSUM_CALCULATION`을 `when_required`로 설정해 주세요. 최근 버전의 aws-cli가 기본으로 쓰는 업로드 방식을 아직 지원하지 않아서 나는 오류예요. boto3에서 같은 오류가 날 때도 같은 환경 변수를 쓰면 돼요.
 
 ### 공유 링크 만들기
 
